@@ -1,0 +1,120 @@
+// Разбор текста урока: облегчённый Markdown → список блоков. Работает и в браузере, и в Node (для проверки).
+//
+// Особые возможности:
+//   [[термин]] или [[id|слово]]     ссылка на глоссарий с подсказкой
+//   > [!life] …, [!tip], [!warn], [!rule]   выноски
+//   ```csharp flow in=2;5 | что сказать голосом   код C# (flow: сразу показать блок-схему, err: пример с ошибкой)
+//   ```flow            только блок-схема по коду
+//   ```terminal        команды и вывод терминала
+//   ```pipeline        цепочка «шаг -> шаг»
+//   ```shapes          фигуры блок-схем
+//   ```tree            дерево папок
+
+export function parseMarkdown(source) {
+  const lines = Array.isArray(source) ? source : String(source ?? '').split('\n');
+  const blocks = [];
+  let i = 0;
+  const isList = (l) => /^\s*([-*]|\d+[.)])\s+/.test(l);
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    const fence = /^```(\w*)([^|]*)(?:\|(.*))?$/.exec(line);
+    if (fence) {
+      const code = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
+      i++;
+      const flags = fence[2].trim().split(/\s+/).filter(Boolean);
+      const input = flags.find((f) => f.startsWith('in='));
+      blocks.push({
+        type: 'code', lang: fence[1] || 'text', flags: flags.filter((f) => !f.startsWith('in=')),
+        inputs: input ? input.slice(3).split(';') : [], say: fence[3]?.trim() ?? '', code: code.join('\n'),
+      });
+      continue;
+    }
+    const head = /^(#{2,4})\s+(.*)$/.exec(line);
+    if (head) {
+      blocks.push({ type: 'h', level: head[1].length, text: head[2] });
+      i++;
+      continue;
+    }
+    if (line.startsWith('>')) {
+      const text = [];
+      while (i < lines.length && lines[i].startsWith('>')) text.push(lines[i++].replace(/^>\s?/, ''));
+      const kind = /^\[!(\w+)\]\s*/.exec(text[0]);
+      if (kind) text[0] = text[0].slice(kind[0].length);
+      blocks.push({ type: 'note', kind: kind?.[1] ?? 'tip', text: text.join(' ') });
+      continue;
+    }
+    if (line.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(cells(lines[i++]));
+      const hasHead = rows[1]?.every((c) => /^:?-+:?$/.test(c));
+      blocks.push({ type: 'table', head: hasHead ? rows[0] : null, rows: hasHead ? rows.slice(2) : rows });
+      continue;
+    }
+    if (isList(line)) {
+      const ordered = /^\s*\d/.test(line);
+      const items = [];
+      while (i < lines.length && lines[i].trim()) {
+        if (isList(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+[.)])\s+/, ''));
+        else if (/^\s+/.test(lines[i])) items[items.length - 1] += ` ${lines[i].trim()}`;
+        else break;
+        i++;
+      }
+      blocks.push({ type: 'list', ordered, items });
+      continue;
+    }
+    const text = [];
+    while (i < lines.length && lines[i].trim() && !/^(```|#{2,4}\s|>|\|)/.test(lines[i]) && !isList(lines[i])) text.push(lines[i++].trim());
+    blocks.push({ type: 'p', text: text.join(' ') });
+  }
+  return blocks;
+}
+
+// Знак | внутри `кода` и внутри [[термин|слово]] ячейку не разделяет.
+function cells(line) {
+  const text = line.trim().replace(/^\||\|$/g, '');
+  const out = [''];
+  let code = false;
+  let link = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '`') code = !code;
+    if (!code && text.startsWith('[[', i)) link = true;
+    if (!code && text.startsWith(']]', i)) link = false;
+    if (ch === '|' && !code && !link) out.push('');
+    else out[out.length - 1] += ch;
+  }
+  return out.map((c) => c.trim());
+}
+
+const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Разметка внутри строки → HTML. */
+export function inline(text) {
+  const parts = String(text).split(/(`[^`]+`)/);
+  return parts.map((part) => {
+    if (/^`[^`]+`$/.test(part)) return `<code>${escape(part.slice(1, -1))}</code>`;
+    return escape(part)
+      .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, label) => `<button type="button" class="term" data-term="${id}">${label ?? id}</button>`)
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(«])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  }).join('');
+}
+
+/** Все термины, на которые ссылается текст. */
+export function termsIn(source) {
+  const text = Array.isArray(source) ? source.join('\n') : String(source ?? '');
+  return [...text.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)].map((m) => m[1]);
+}
+
+/** Строка без разметки. */
+export const plain = (text) => String(text)
+  .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .replace(/\*\*?/g, '');

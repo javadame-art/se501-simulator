@@ -1,0 +1,179 @@
+// Автотесты движков. Запуск: npm test (или node --test tests/run.mjs)
+// Контент проверяет отдельная команда: npm run check
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { outputOf, run } from '../js/sim/csharp/index.js';
+import { buildFlow } from '../js/sim/csharp/flow.js';
+import { World } from '../js/sim/world.js';
+import { strip } from '../js/sim/shell.js';
+import { parseMarkdown } from '../js/core/markdown.js';
+import { setPronunciation, speechOf } from '../js/core/speech.js';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const json = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+
+// ---------- C# ----------
+
+const lines = (code, inputs = []) => {
+  const r = run(code, { inputs });
+  assert.equal(r.error ?? null, null, `${code}\n${r.error?.message}`);
+  return outputOf(r).trimEnd().split('\n');
+};
+const code = (src, inputs = []) => run(src, { inputs }).error?.code;
+const print = (...list) => list.map((e) => `Console.WriteLine(${e});`).join('\n');
+
+test('C#: числа печатаются как в .NET', () => {
+  assert.deepEqual(lines(print('0.1 + 0.2', '0.1m + 0.2m', '10 / 4', '10 / 4.0', '-7 / 2', '-7 % 3', '1e15', '0.1f')),
+    ['0.30000000000000004', '0.3', '2', '2.5', '-3', '-1', '1E+15', '0.1']);
+});
+test('C#: преобразования и переполнение', () => {
+  assert.deepEqual(lines(`int x = int.MaxValue; x++; long y = int.MaxValue; y++;\n${print('x', 'y', '(int)3.99', 'Convert.ToInt32(3.99)', 'Convert.ToInt32(2.5)', "'A' + 1", '"A" + 1 + 2', '1 + 2 + "A"', '$"{3.14159:F2} {true}"')}`),
+    ['-2147483648', '2147483648', '3', '4', '2', '66', 'A12', '3A', '3.14 True']);
+});
+test('C#: циклы, break, continue, switch', () => {
+  assert.deepEqual(lines('int s = 0; for (int i = 1; i <= 5; i++) { if (i % 2 == 0) continue; s += i; } Console.WriteLine(s);'), ['9']);
+  assert.deepEqual(lines('int s = 0; int i = 1; do { s += i; i++; } while (i <= 3); Console.WriteLine(s);'), ['6']);
+  assert.deepEqual(lines('int d = 6; switch (d) { case 6: case 7: Console.WriteLine("выходной"); break; default: Console.WriteLine("будни"); break; }'), ['выходной']);
+});
+test('C#: ввод и полная программа', () => {
+  const src = 'using System;\nnamespace A\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int n = int.Parse(Console.ReadLine());\n            Console.WriteLine(n * 2);\n        }\n    }\n}';
+  assert.deepEqual(lines(src, ['21']), ['42']);
+});
+test('C#: ошибки новичка дают настоящие коды компилятора', () => {
+  const cases = [
+    ['int a = 5', 'CS1002'], ['int a = 3.5;', 'CS0266'], ['string s = 5;', 'CS0029'], ['int a = "5";', 'CS0029'],
+    ['int a; Console.WriteLine(a);', 'CS0165'], ['Console.Writeline(1);', 'CS0117'], ['int a = 1; int a = 2;', 'CS0128'],
+    ['decimal d = 1.5;', 'CS0664'], ['int x = 1; if (x = 2) { }', 'CS0029'],
+  ];
+  for (const [src, want] of cases) assert.equal(code(src), want, src);
+});
+test('C#: ошибки во время работы и бесконечный цикл', () => {
+  for (const [src, input] of [['int a = 0; Console.WriteLine(5 / a);', []], ['int n = int.Parse(Console.ReadLine());', ['abc']], ['while (true) { }', []]]) {
+    const { error } = run(src, { inputs: input });
+    assert.ok(error?.message && error.hint, src);
+  }
+});
+
+test('C#: массивы', () => {
+  assert.deepEqual(lines('int[] a = { 5, 2, 8 }; int max = a[0]; for (int i = 1; i < a.Length; i++) if (a[i] > max) max = a[i]; Console.WriteLine(max);'), ['8']);
+  assert.deepEqual(lines('int[] a = new int[3]; a[1] = 4; a[1] += 3; a[2]++; Console.WriteLine(string.Join(" ", a)); Console.WriteLine(a);'), ['0 7 1', 'System.Int32[]']);
+  assert.deepEqual(lines('string[] w = "б а в".Split(\' \'); Array.Sort(w); foreach (string s in w) Console.Write(s); Console.WriteLine(); foreach (var c in "ab") Console.WriteLine(c);'), ['абв', 'a', 'b']);
+  assert.deepEqual(lines('int[,] m = { { 1, 2 }, { 3, 4 } }; int s = 0; for (int i = 0; i < m.GetLength(0); i++) for (int j = 0; j < m.GetLength(1); j++) s += m[i, j]; Console.WriteLine(s); Console.WriteLine(m.Length);'), ['10', '4']);
+  assert.deepEqual(lines('double[] d = { 1, 2.5 }; decimal[] z = new decimal[2]; var v = new[] { 3, 1 }; Console.WriteLine(d.Sum()); Console.WriteLine(z[0]); Console.WriteLine(v.Average()); Console.WriteLine(v.Max()); int[] q = [7, 8]; Console.WriteLine(q[1]);'), ['3.5', '0', '2', '3', '8']);
+});
+test('C#: массив передаётся в метод по ссылке, число копией', () => {
+  assert.deepEqual(lines('void F(int[] a, int n) { a[0] = 9; n = 9; } int[] x = { 1 }; int k = 1; F(x, k); Console.WriteLine(x[0] + " " + k);'), ['9 1']);
+});
+test('C#: методы, рекурсия, перегрузка, значения по умолчанию', () => {
+  const src = 'using System;\nclass Program\n{\n    static int Max(int a, int b)\n    {\n        if (a > b) return a;\n        return b;\n    }\n    static double Max(double a, double b) => a > b ? a : b;\n    static void Hello(string name, int times = 2)\n    {\n        for (int i = 0; i < times; i++) Console.Write(name);\n        Console.WriteLine();\n    }\n    static void Main()\n    {\n        Console.WriteLine(Max(3, 7));\n        Console.WriteLine(Max(3, 7.5));\n        Hello("я");\n        Hello("я", 3);\n    }\n}';
+  assert.deepEqual(lines(src), ['7', '7.5', 'яя', 'яяя']);
+  assert.deepEqual(lines('long F(int n) { if (n <= 1) return 1; return n * F(n - 1); } Console.WriteLine(F(20));'), ['2432902008176640000']);
+  assert.deepEqual(lines('int Fib(int n) => n < 2 ? n : Fib(n - 1) + Fib(n - 2); Console.WriteLine(Fib(15)); int S(int n) { if (n == 0) return 0; return n + S(n - 1); } Console.WriteLine(S(500));'), ['610', '125250']);
+});
+test('C#: список, Random, TryParse', () => {
+  assert.deepEqual(lines('using System.Collections.Generic; List<int> l = new List<int>(); l.Add(3); l.Add(1); l.Insert(0, 7); l.Remove(3); l.Sort(); foreach (int x in l) Console.Write(x + ";"); Console.WriteLine(l.Count); var n = new List<string> { "a" }; Console.WriteLine(n[0] + n.Contains("b"));'), ['1;7;2', 'aFalse']);
+  const dice = lines('Random r = new Random(); for (int i = 0; i < 50; i++) Console.WriteLine(r.Next(1, 7));').map(Number);
+  assert.ok(dice.every((x) => x >= 1 && x <= 6) && new Set(dice).size > 3);
+  assert.deepEqual(lines('if (int.TryParse(Console.ReadLine(), out int n)) Console.WriteLine(n + 1); else Console.WriteLine("не число"); bool ok = int.TryParse("x", out n); Console.WriteLine(ok + " " + n);', ['41']), ['42', 'False 0']);
+});
+test('C#: ошибки с массивами и методами', () => {
+  const inClass = (methods, main) => `class Program { ${methods} static void Main() { ${main} } }`;
+  const cases = [
+    ['int[] a = new int[2]; string s = a[0];', 'CS0029'], ['int[] a = { 1, "2" };', 'CS0029'], ['int[] a = { 1 }; int x = a;', 'CS0029'], ['int x = 5; x[0] = 1;', 'CS0021'],
+    ['string s = "abc"; s[0] = \'x\';', 'CS0200'], ['int[] a; a[0] = 1;', 'CS0165'], ['foreach (int x in 5) { }', 'CS1579'], ['int[] a = { 1 }; foreach (int x in a) x = 2;', 'CS1656'],
+    ['int[] a = { 1 }; Console.WriteLine(a.Count);', 'CS1061'], ['int[5] a;', 'CS0270'],
+    [inClass('static int F(int a) { if (a > 0) return 1; }', 'F(1);'), 'CS0161'], [inClass('static void F() { return 1; }', 'F();'), 'CS0127'], [inClass('static int F() { return "a"; }', 'F();'), 'CS0029'],
+    [inClass('static int F(int a) { return a; }', 'F();'), 'CS7036'], [inClass('static int F(int a) { return a; }', 'F("1");'), 'CS1503'], [inClass('static void F() { Console.WriteLine(n); }', 'int n = 1; F();'), 'CS0103'],
+    [inClass('int F() { return 1; }', 'F();'), 'CS0120'], ['G(1);', 'CS0103'], [inClass('static void F() { }', 'int x = F();'), 'CS0029'],
+  ];
+  for (const [src, want] of cases) assert.equal(code(src), want, src);
+  assert.equal(code('int[] a = new int[3]; for (int i = 0; i <= a.Length; i++) a[i] = i;'), 'System.IndexOutOfRangeException');
+  assert.equal(code('int F(int n) { return F(n + 1); } F(1);'), 'System.StackOverflowException');
+  assert.equal(code('string[] a = new string[2]; Console.WriteLine(a[0].Length);'), 'System.NullReferenceException');
+});
+test('Визуализатор: шаги внутри метода и массив в таблице переменных', () => {
+  const src = 'int Sum(int[] a)\n{\n    int s = 0;\n    foreach (int x in a) s += x;\n    return s;\n}\nint[] n = { 4, 6 };\nint r = Sum(n);\nn[1] = 0;';
+  const r = run(src, { trace: true });
+  assert.equal(r.error, null);
+  const inside = r.steps.filter((s) => s.method === 'Sum');
+  assert.match(inside[0].note, /Заходим в метод/);
+  assert.match(inside.at(-1).note, /возвращает.*10/);
+  assert.deepEqual(inside.at(-1).vars.map((v) => v.name), ['a', 's']);
+  const last = r.steps.at(-2);
+  assert.deepEqual(last.vars.find((v) => v.name === 'n').items, ['4', '0']);
+  assert.deepEqual(last.vars.find((v) => v.name === 'n').changedItems, [1]);
+  assert.match(last.note, /n\[1\]/);
+  const ids = new Set(buildFlow(r.program, src).nodes.map((n) => n.id));
+  for (const s of r.steps) assert.ok(ids.has(s.node), `${s.node}: ${s.note}`);
+});
+
+// ---------- Терминал, Git, GitHub ----------
+
+const session = (world, ...commands) => {
+  let last = [];
+  for (const c of commands) last = world.act(c).lines.map(strip);
+  return last.join('\n');
+};
+
+test('Git: от init до push', () => {
+  const w = new World();
+  session(w, 'git config --global user.name "Аня"', 'git config --global user.email "a@example.com"', 'mkdir homework', 'cd homework');
+  assert.match(session(w, 'git status'), /not a git repository/);
+  session(w, 'git init', 'echo "Привет" > notes.txt');
+  assert.match(session(w, 'git status'), /Untracked files/);
+  session(w, 'git add notes.txt');
+  assert.match(session(w, 'git status'), /Changes to be committed/);
+  session(w, 'git commit -m "Первый"');
+  assert.match(session(w, 'git status'), /nothing to commit, working tree clean/);
+  session(w, { do: 'repo', name: 'homework' }, 'git remote add origin https://github.com/student/homework.git');
+  assert.match(session(w, 'git push'), /no upstream branch/);
+  assert.match(session(w, 'git push -u origin main'), /main -> main/);
+});
+test('Git: конфликт слияния и его решение', () => {
+  const w = new World();
+  session(w, 'git config --global user.name "Аня"', 'git config --global user.email "a@example.com"', 'mkdir p', 'cd p', 'git init', 'echo "1" > a.txt', 'git add .', 'git commit -m "1"',
+    'git switch -c x', 'echo "X" > a.txt', 'git commit -am "x"', 'git switch main', 'echo "Y" > a.txt', 'git commit -am "y"');
+  assert.match(session(w, 'git merge x'), /CONFLICT/);
+  assert.match(session(w, 'cat a.txt'), /<<<<<<< HEAD[\s\S]*=======[\s\S]*>>>>>>> x/);
+  session(w, 'echo "XY" > a.txt', 'git add a.txt', 'git commit -m "Решил конфликт"');
+  assert.match(session(w, 'git status'), /working tree clean/);
+  assert.match(session(w, 'git log --oneline'), /Решил конфликт/);
+});
+test('Терминал: опечатка в команде получает подсказку', () => {
+  assert.match(session(new World(), 'gti status'), /git/);
+});
+test('Терминал: Tab дописывает команду', () => {
+  const w = new World();
+  session(w, 'mkdir homework');
+  assert.match(JSON.stringify(w.shell.complete('cd homew')), /homework/);
+});
+
+// ---------- Озвучка ----------
+
+test('Озвучка: браузер и generate_audio.py готовят один и тот же текст', (t) => {
+  const python = ['python3', 'python'].find((name) => spawnSync(name, ['--version']).status === 0);
+  if (!python) return t.skip('Python не установлен');
+  const r = spawnSync(python, ['tools/generate_audio.py', '--print-texts'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  assert.equal(r.status, 0, r.stderr);
+  const python_texts = JSON.parse(r.stdout);
+  setPronunciation(json('content/pronunciation.json'));
+  for (const file of json('content/index.json').lessons) {
+    const lesson = json(`content/lessons/${file}`);
+    for (const step of lesson.sections.flatMap((s) => s.steps)) {
+      const text = step.voice ?? [`${step.title}.`, ...parseMarkdown(step.text).map(speechOf)].filter(Boolean).join('\n');
+      assert.equal([].concat(text).join('\n'), python_texts[`${lesson.id}/${step.id}`], `${lesson.id}/${step.id}`);
+    }
+  }
+});
+
+// ---------- Документация ----------
+
+test('README: пример урока совпадает с шаблоном', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8').replace(/\r/g, '');
+  const example = /<summary><b>Показать весь файл<\/b><\/summary>\s*```json\n([\s\S]*?)\n```\n\n<\/details>/.exec(readme)?.[1];
+  assert.deepEqual(JSON.parse(example), json('content/lessons/_template.json'));
+});

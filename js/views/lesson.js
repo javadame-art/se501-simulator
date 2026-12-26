@@ -1,0 +1,214 @@
+// Экран урока: панель сверху, объяснение слева, симулятор справа, «Назад» и «Далее» снизу.
+import { button, dialog, fill, h, plural, toast } from '../core/dom.js';
+import { icon } from '../core/icons.js';
+import { inline, parseMarkdown } from '../core/markdown.js';
+import { renderBlock, renderMarkdown } from '../core/render.js';
+import { go } from '../core/router.js';
+import { audioFor, bestVoice, speaker, speechOf, speechSupported } from '../core/speech.js';
+import { store } from '../core/store.js';
+import { lessonProgress, nextLesson } from '../core/progress.js';
+import { mountPractice } from '../panels/practice.js';
+import { openSettings, rateSelect, themeButton, voiceSelect } from './shell.js';
+import { pick, quizSession } from './quiz.js';
+
+let cleanup = () => {};
+let cameByNext = false;
+
+export function leaveLesson() {
+  cleanup();
+  cleanup = () => {};
+  speaker.stop();
+}
+
+const exit = () => {
+  toast('Место в уроке сохранено');
+  go('home');
+};
+
+function frame(lesson, position, content, nav) {
+  const total = lesson.steps.length + 1;
+  const bar = h('header.top.lesson-top.glass-bar',
+    button('', { icon: 'list', kind: 'glass round', title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }),
+    h('div.lesson-name', h('strong', lesson.title), h('span', position === 'quiz' ? 'Проверь себя' : `Шаг ${position + 1} из ${lesson.steps.length}`)),
+    h('div.top-actions', themeButton(), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings })),
+    h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс урока', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': position === 'quiz' ? total : position + 1 }, h('i', { style: `width:${((position === 'quiz' ? total : position + 1) / total) * 100}%` })));
+  return h('div.lesson', bar, content, nav);
+}
+
+function lessonMenu(lesson, position) {
+  const item = (id, title, done, now) => h('li', h('button', { type: 'button', class: `${done ? 'done' : ''} ${now ? 'now' : ''}`, 'aria-current': now ? 'step' : null, onclick: () => {
+    close();
+    go('lesson', lesson.id, id);
+  } }, icon(done ? 'check' : 'next', 16), title));
+  const close = dialog({ title: `Урок ${lesson.number}. ${lesson.title}`, body: h('div.toc',
+    button('Выйти к списку уроков', { icon: 'home', kind: 'wide-btn', onclick: () => {
+      close();
+      exit();
+    } }),
+    lesson.sections.map((s) => h('section', h('h3', s.title), h('ol', s.steps.map((st) => item(st.id, st.title, store.isDone(lesson.id, st.id), st.index === position))))),
+    h('section', h('h3', 'Проверка'), h('ol', item('quiz', 'Проверь себя: вопросы с объяснениями', store.quiz(lesson.id)?.passed, position === 'quiz')))) });
+  document.querySelector('.toc .now')?.scrollIntoView({ block: 'center' });
+}
+
+// На телефоне панель стоит не справа, а под текстом.
+const placed = (text) => {
+  if (!matchMedia('(max-width: 920px)').matches) return text;
+  return [].concat(text).map((l) => l.replace(/Справа(?! налево| внизу| вверху)/g, 'Ниже').replace(/справа(?! налево| внизу| вверху)/g, 'ниже'));
+};
+
+export function lessonView(lesson, step) {
+  leaveLesson();
+  store.setLast(lesson.id, step.id);
+  const prev = lesson.steps[step.index - 1];
+  const next = lesson.steps[step.index + 1];
+  const p = step.practice;
+  let solved = !p || store.isDone(lesson.id, step.id);
+  let hintAt = 0;
+
+  // ---------- Правая панель ----------
+  const forward = button('Далее', { icon: 'next', kind: 'primary big next', disabled: !solved, onclick: () => {
+    store.markDone(lesson.id, step.id);
+    cameByNext = true;
+    go('lesson', lesson.id, next?.id ?? 'quiz');
+  } });
+  const navNote = h('span.nav-note', solved ? null : h('button.link', { type: 'button', onclick: () => task.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, h('span.long', 'Выполни задание, и «Далее» включится'), h('span.short', 'К заданию')));
+  const success = h('div.success', { role: 'status' });
+  const panel = mountPractice(lesson, step, () => {
+    const first = !store.isDone(lesson.id, step.id);
+    solved = true;
+    store.markDone(lesson.id, step.id);
+    forward.disabled = false;
+    fill(navNote);
+    fill(success, h('p.verdict.ok', icon('check', 24), p.done ?? 'Получилось!'), p.review ? h('details', { open: first }, h('summary', 'Разбор: правильный порядок шагов'), renderMarkdown(p.review)) : null);
+    if (first) forward.classList.add('ready');
+  });
+
+  // ---------- Объяснение ----------
+  const blocks = parseMarkdown(placed(step.text));
+  const body = blocks.map((b, i) => {
+    const el = renderBlock(b);
+    el.dataset.block = i;
+    return el;
+  });
+  const hints = h('div.hints', { 'aria-live': 'polite' });
+  const hintBtn = p?.hints?.length ? button('Подсказка', { icon: 'hint', kind: 'glass', onclick: () => {
+    const list = p.hints;
+    if (hintAt >= list.length) {
+      return;
+    }
+    store.recordHelp(lesson.id, step.id, 'hint');
+    hints.append(h('p.hint-item', icon('hint', 18), h('span', { html: inline(list[hintAt++]) })));
+    hints.lastChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (hintAt >= list.length) hintBtn.disabled = true;
+  } }) : null;
+
+  const task = p ? h('section.task',
+    h('h2', p.type === 'questions' ? 'Проверь себя' : 'Твоя задача'),
+    p.task ? renderMarkdown(placed(p.task)) : null,
+    p.memo ? h('details.memo', h('summary', 'Памятка: с чего начать и в каком порядке'), h('ol', p.memo.map((m) => h('li', { html: inline(m) })))) : null,
+    panel.goals ?? null, hints,
+    h('div.row.start',
+      p.type === 'questions' ? null : button('Показать решение', { icon: 'key', kind: 'quiet', onclick: () => {
+        store.recordHelp(lesson.id, step.id, 'solution');
+        const body2 = panel.solution();
+        dialog({ title: 'Решение', wide: true, body: [body2, p.type === 'trace' ? null : h('p.muted', 'Прочитай, закрой окно и повтори сам. Так запоминается намного лучше.')], actions: [{ label: 'Понятно', kind: 'primary' }] });
+      } }),
+      panel.reset ? button('Начать задание заново', { icon: 'reset', kind: 'quiet', onclick: () => {
+        panel.reset();
+        fill(success);
+      } }) : null),
+    success) : null;
+
+  const voice = voicePlayer(lesson, step, blocks);
+  const text = h('article.lesson-text',
+    h('p.section-name', step.section), h('h1', step.title),
+    h('div.voice', voice.el, hintBtn),
+    h('div.prose', body), task);
+  if (solved && p) fill(success, h('p.verdict.ok', icon('check', 24), 'Задание выполнено'), p.review ? h('details', h('summary', 'Разбор: правильный порядок шагов'), renderMarkdown(p.review)) : null);
+
+  const main = h('main.lesson-main', { id: 'main', class: panel ? `two ${p?.type === 'questions' ? 'ask' : ''}` : 'one' }, text, panel ? h('section.lesson-panel', { 'aria-label': 'Практика' }, panel.el) : null);
+  const nav = h('footer.lesson-nav', button('Назад', { icon: 'back', kind: 'glass big', disabled: !prev, onclick: () => go('lesson', lesson.id, prev.id) }), navNote, forward);
+  cleanup = () => {
+    panel?.destroy?.();
+    voice.off();
+    offSpeech();
+  };
+
+  // Подсвечиваем абзац, который звучит сейчас.
+  const offSpeech = speaker.onChange(({ state, block }) => {
+    body.forEach((el, i) => el.classList.toggle('speaking', state === 'playing' && i === block));
+  });
+  if (cameByNext && store.settings.autoVoice) setTimeout(() => speak(lesson, step, blocks), 350);
+  cameByNext = false;
+  return frame(lesson, step.index, main, nav);
+}
+
+// ---------- Озвучка ----------
+
+function speak(lesson, step, blocks) {
+  const items = step.voice
+    ? [{ block: -1, text: [].concat(step.voice).join(' ') }]
+    : [{ block: -1, text: `${step.title}.` }, ...blocks.map((b, i) => ({ block: i, text: speechOf(b) })).filter((x) => x.text)];
+  speaker.start(items, { url: audioFor(lesson.id, step.id, store.settings.voice), rate: store.settings.rate });
+}
+
+function voicePlayer(lesson, step, blocks) {
+  const slider = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Место в озвучке', oninput: (e) => speaker.seek(Number(e.target.value) / 1000) });
+  const restart = () => {
+    if (speaker.state !== 'idle') speak(lesson, step, blocks);
+  };
+  const extra = h('div.player', { hidden: true }, slider, rateSelect(), voiceSelect(restart), button('', { icon: 'stop', kind: 'quiet small', title: 'Остановить', onclick: () => speaker.stop() }));
+  const main = button('Озвучить', { icon: 'sound', kind: 'glass', onclick: () => {
+    if (speaker.state === 'playing') speaker.pause();
+    else if (speaker.state === 'paused') speaker.resume();
+    else {
+      speak(lesson, step, blocks);
+      if (speaker.source !== 'audio' && !(speechSupported() && bestVoice())) toast('Записи для этого шага ещё нет, а русский голос в браузере не найден. Попробуй Edge или Chrome.', 'bad');
+    }
+  } });
+  const el = h('div.voice-box', main, extra);
+  const off = speaker.onChange(({ state, progress }) => {
+    if (!el.isConnected && state === 'idle') return;
+    fill(main, icon({ playing: 'pause', paused: 'play', idle: 'sound' }[state]), h('span', { playing: 'Пауза', paused: 'Дальше', idle: 'Озвучить' }[state]));
+    extra.hidden = state === 'idle';
+    if (document.activeElement !== slider) slider.value = Math.round(progress * 1000);
+  });
+  return { el, off };
+}
+
+// ---------- Тест в конце урока ----------
+
+export function lessonQuizView(lesson) {
+  leaveLesson();
+  store.setLast(lesson.id, 'quiz');
+  const { quiz } = lesson;
+  const pass = quiz.pass ?? 70;
+  const main = h('main.lesson-main.one', { id: 'main' });
+  const saved = store.quiz(lesson.id);
+  const start = () => fill(main, h('article.lesson-text', h('h1', 'Проверь себя'), quizSession({
+    questions: pick(quiz.questions, quiz.size ?? 8), pass,
+    onFinish: ({ percent, right, total }) => store.saveScore('quiz', lesson.id, percent, pass, right, total),
+    actions: ({ passed }) => finishActions(lesson, passed, start),
+  })));
+  fill(main, h('article.lesson-text', h('h1', 'Проверь себя'),
+    h('p', `${plural(quiz.size ?? 8, 'вопрос', 'вопроса', 'вопросов')} по уроку. После каждого ответа сразу будет объяснение. Чтобы урок засчитался, нужно ${pass}%.`),
+    saved ? h('p.verdict', { class: saved.passed ? 'ok' : 'bad' }, icon(saved.passed ? 'check' : 'reset', 22), `Прошлый результат: ${saved.last}%, лучший: ${saved.best}%`) : null,
+    h('div.row.start', button(saved ? 'Пройти ещё раз' : 'Начать тест', { kind: 'primary big', onclick: start }), ...(saved?.passed ? finishActions(lesson, true, null) : []))));
+  const last = lesson.steps.at(-1);
+  return frame(lesson, 'quiz', main, h('footer.lesson-nav', button('Назад', { icon: 'back', kind: 'glass big', onclick: () => go('lesson', lesson.id, last.id) }), h('span.nav-note'), button('К списку уроков', { icon: 'home', kind: 'glass big', onclick: exit })));
+}
+
+function finishActions(lesson, passed, retry) {
+  const out = [];
+  const missing = lesson.steps.filter((s) => !store.isDone(lesson.id, s.id));
+  const next = nextLesson(lesson);
+  if (passed && missing.length) {
+    out.push(h('p.note-line', `Тест сдан, но часть шагов пропущена: ${missing.length}. Урок засчитается, когда выполнишь их все.`),
+      button(`Пройти пропущенное: ${missing[0].title}`, { icon: 'steps', onclick: () => go('lesson', lesson.id, missing[0].id) }));
+  }
+  if (passed && lesson.test) out.push(button(`Тест урока ${lesson.number} без подсказок`, { icon: 'check', onclick: () => go('test', lesson.id) }));
+  if (passed && next) out.push(button(`Урок ${next.number}: ${next.title}`, { icon: 'next', kind: 'primary', onclick: () => go('lesson', next.id, store.position(next.id) ?? next.steps[0].id) }));
+  if (passed && !next && lessonProgress(lesson).done) out.push(button('К итоговым экзаменам', { icon: 'next', kind: 'primary', onclick: () => go('exams') }));
+  if (retry) out.push(button('Пройти ещё раз', { icon: 'reset', kind: passed ? 'quiet' : 'primary', onclick: retry }));
+  return out;
+}

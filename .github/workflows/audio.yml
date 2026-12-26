@@ -1,0 +1,33 @@
+# Озвучка без установки Python на свой компьютер.
+# GitHub → вкладка Actions → «Озвучка уроков» → Run workflow.
+name: Озвучка уроков
+
+on:
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: Голоса через запятую
+        default: svetlana,dmitry
+
+permissions:
+  contents: write
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - run: python tools/generate_audio.py --voices "$VOICES"
+        env:
+          VOICES: ${{ inputs.voices }}
+      - name: Сохранить новые файлы в репозиторий
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio
+          git diff --cached --quiet || git commit -m "Обновил озвучку"
+          git push

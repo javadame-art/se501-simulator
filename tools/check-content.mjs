@@ -1,0 +1,216 @@
+// Проверка контента. Запуск: node tools/check-content.mjs
+// Проигрывает решения всех заданий, считает ответы на все вопросы и ищет термины без вопросов.
+// Ошибки (✖) нужно исправить, предупреждения (▲) показывают, что стоит дополнить.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assemble } from '../js/core/content.js';
+import { parseMarkdown, termsIn } from '../js/core/markdown.js';
+import { checkCode } from '../js/core/code-check.js';
+import { answerOf, answerText, instantiate, isRight, shellWorld, traceRows } from '../js/core/questions.js';
+import { buildWorld, isWorkspace } from '../js/sim/practice-world.js';
+import { describe } from '../js/sim/world.js';
+import { compile } from '../js/sim/csharp/index.js';
+import { buildFlow } from '../js/sim/csharp/flow.js';
+import { checkFlow } from '../js/sim/flow-run.js';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
+const errors = [];
+const warnings = [];
+const ci = Boolean(process.env.GITHUB_ACTIONS);
+const err = (where, text) => errors.push(`${where}: ${text}`);
+const warn = (text) => warnings.push(text);
+const attempt = (where, fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    err(where, e.message);
+    return null;
+  }
+};
+const read = (file) => {
+  const full = path.join(root, file);
+  if (!fs.existsSync(full)) {
+    err(file, 'файл не найден. Проверь имя в content/index.json');
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch (e) {
+    err(file, `ошибка записи JSON: ${e.message}`);
+    return null;
+  }
+};
+
+const index = read('index.json');
+const lessons = index.lessons.map((f) => read(`lessons/${f}`)).filter(Boolean);
+for (const f of fs.readdirSync(path.join(root, 'lessons'))) {
+  if (f.endsWith('.json') && !f.startsWith('_') && !index.lessons.includes(f)) warn(`Файл lessons/${f} лежит в папке, но не записан в content/index.json: на сайте его не видно.`);
+}
+const extra = read('glossary.json')?.terms ?? [];
+const { terms, questions } = assemble(lessons, extra);
+const ids = new Set();
+const stats = { steps: 0, practices: 0, questions: 0, tests: 0 };
+
+// ---------- Вопросы ----------
+const TYPES = ['choice', 'input', 'order', 'bug', 'match', 'status', 'output', 'count', 'code', 'shell'];
+function checkQuestion(where, q0, lesson) {
+  if (!TYPES.includes(q0.type)) return err(where, `неизвестный тип вопроса «${q0.type}»`);
+  if (!q0.q) err(where, 'нет текста вопроса (поле q)');
+  if (q0.step && !lesson.steps.some((s) => s.id === q0.step)) err(where, `шага ${q0.step} в уроке нет`);
+  for (const t of q0.terms ?? []) if (!terms.has(t)) err(where, `термина «${t}» нет в глоссарии`);
+  // Вопрос со случайными значениями проверяем несколько раз.
+  for (let i = 0; i < (q0.vars ? 6 : 1); i++) {
+    const q = instantiate(q0);
+    if (/\{\{\w+\}\}/.test(JSON.stringify(q))) return err(where, 'осталась незаполненная подстановка {{…}}');
+    attempt(where, () => {
+      answerText(q);
+      switch (q.type) {
+        case 'choice':
+          for (const a of [].concat(q.answer)) if (!q.options[a]) err(where, `правильный ответ ${a} не попадает в список вариантов`);
+          if (new Set(q.options).size !== q.options.length) err(where, `варианты ответа повторяются: ${q.options.join(' | ')}`);
+          break;
+        case 'input': if (!isRight(q, [].concat(q.answer)[0])) err(where, 'правильный ответ не проходит проверку'); break;
+        case 'order': if (new Set(q.items).size !== q.items.length) err(where, 'в списке для порядка есть одинаковые строки'); break;
+        case 'bug': if (!(q.line >= 1 && q.line <= [].concat(q.code).length)) err(where, 'строки с ошибкой нет в коде'); break;
+        case 'match': if (new Set(q.pairs.map((p) => p[1])).size !== q.pairs.length) err(where, 'объяснения в парах повторяются'); break;
+        case 'status': if (answerOf(q).includes('none')) err(where, `файл не найден: ${answerOf(q).join(', ')}`); break;
+        case 'output': case 'count': if (!isRight(q, answerOf(q))) err(where, 'ответ не проходит проверку'); break;
+        case 'code': checkSolution(where, q); break;
+        case 'shell': {
+          const w = shellWorld(q);
+          if (q.goals.every((g) => w.check(g))) err(where, 'задача выполнена ещё до начала');
+          w.run(q.solution);
+          q.goals.forEach((g) => w.check(g) || err(where, `решение не выполняет цель «${g.label}»`));
+          break;
+        }
+        default:
+      }
+    });
+    if (errors.length > 60) return undefined;
+  }
+  return undefined;
+}
+function checkSolution(where, p) {
+  const code = [].concat(p.solution).join('\n');
+  const r = checkCode(code, p);
+  if (r.error) err(where, `решение не собирается, строка ${r.error.line}: ${r.error.message}`);
+  r.rules.forEach((t) => err(where, `решение нарушает правило: ${t}`));
+  r.results.filter((t) => !t.ok).forEach((t) => err(where, `решение на входе [${t.input}] вывело «${t.actual.trim()}», ожидалось «${t.expected}». ${t.error?.message ?? t.say}`));
+  if (p.starter && checkCode([].concat(p.starter).join('\n'), p).ok) err(where, 'начальный код уже проходит проверку');
+}
+
+// ---------- Уроки ----------
+for (const lesson of lessons) {
+  const L = `Урок ${lesson.number} (${lesson.id})`;
+  for (const key of ['id', 'number', 'title', 'summary', 'sections', 'quiz']) if (lesson[key] === undefined) err(L, `нет поля ${key}`);
+  if (!/^[a-z0-9-]+$/.test(lesson.id) || lesson.id.includes('--')) err(L, 'id может состоять только из маленьких английских букв, цифр и дефисов');
+  if (ids.has(lesson.id)) err(L, 'такой id уже есть у другого урока');
+  ids.add(lesson.id);
+  const seen = new Set();
+  for (const step of lesson.steps) {
+    const W = `${L}, шаг ${step.id}`;
+    stats.steps++;
+    if (seen.has(step.id)) err(W, 'id шага повторяется');
+    seen.add(step.id);
+    if (!/^[a-z0-9-]+$/.test(step.id) || step.id.includes('--') || step.id === 'quiz') err(W, 'неподходящий id шага');
+    for (const src of [step.text, step.practice?.task, step.practice?.review].filter(Boolean)) {
+      for (const t of termsIn(src)) if (!terms.has(t)) err(W, `ссылка на термин [[${t}]], которого нет в глоссарии`);
+      for (const b of parseMarkdown(src)) {
+        if (b.type !== 'code' || !['csharp', 'flow'].includes(b.lang)) continue;
+        const { program, error } = compile(b.code);
+        if (b.flags.includes('err')) {
+          if (!error) err(W, 'пример помечен err, но собирается без ошибок');
+        } else if (error && !b.flags.includes('plain')) err(W, `пример кода не собирается, строка ${error.line}: ${error.message}`);
+        else if (program) attempt(W, () => buildFlow(program, b.code));
+      }
+    }
+    if (step.demo) {
+      const { error } = compile([].concat(step.demo.code).join('\n'));
+      if (error) err(W, `код демонстрации не собирается: ${error.message}`);
+    }
+    const p = step.practice;
+    if (!p) continue;
+    stats.practices++;
+    switch (p.type) {
+      case 'workspace':
+        attempt(W, () => {
+          const world = buildWorld(lesson, step);
+          if (p.goals.every((g) => world.check(g))) err(W, 'задание выполнено ещё до начала');
+          else if (!p.final) p.goals.forEach((g) => !g.after && world.check(g) && warn(`${W}: цель «${g.label}» выполнена ещё до начала. Добавь "after": true, чтобы она ждала предыдущие.`));
+          for (const a of p.solution) {
+            describe(a);
+            const r = world.act(a);
+            if (!r.ok) throw new Error(`команда решения «${a}» не сработала: ${r.lines.join(' / ')}`);
+            // Промежуточные цели засчитываются по ходу дела, как на сайте.
+            p.goals.forEach((g, i) => {
+              g.met ||= !p.final && (!g.after || p.goals.slice(0, i).every((x) => x.met)) && world.check(g);
+            });
+          }
+          p.goals.forEach((g) => {
+            if (!g.met && (!p.final || !world.check(g))) err(W, `решение не выполняет цель «${g.label}»`);
+            delete g.met;
+          });
+        });
+        break;
+      case 'code': attempt(W, () => checkSolution(W, p)); break;
+      case 'flow':
+        attempt(W, () => {
+          const r = checkFlow(p.solution, p);
+          r.issues.forEach((i) => err(W, i.text));
+          r.results.filter((t) => !t.ok).forEach((t) => err(W, `схема-решение на входе [${t.input}]: ${t.error?.message ?? t.actual}, ожидалось ${t.expected}`));
+          const { error } = compile([].concat(p.solutionCode).join('\n'));
+          if (error) err(W, `solutionCode не собирается: ${error.message}`);
+        });
+        break;
+      case 'trace': attempt(W, () => {
+        const { rows } = traceRows(p.code, p.input ?? [], p.counter, p.sums ?? ['sum'], p.loop ?? 0);
+        if (!rows.length || rows.some((r) => r.counter === '' || r.sums.includes(''))) err(W, 'таблица не заполняется: проверь имена counter и sums');
+      }); break;
+      case 'questions': p.questions.forEach((q, i) => checkQuestion(`${W}, вопрос ${i + 1}`, q, lesson)); break;
+      default: err(W, `неизвестный тип практики «${p.type}»`);
+    }
+  }
+  for (const hw of lesson.homework ?? []) if (!lesson.steps.some((s) => s.id === hw.step)) err(L, `домашнее задание «${hw.title}» ссылается на шаг ${hw.step}, которого нет`);
+  for (const t of lesson.glossary ?? []) if (t.step && !lesson.steps.some((s) => s.id === t.step)) err(L, `термин ${t.id} ссылается на шаг ${t.step}, которого нет`);
+  (lesson.quiz?.questions ?? []).forEach((q, i) => {
+    stats.questions++;
+    checkQuestion(`${L}, вопрос урока ${i + 1}`, q, lesson);
+  });
+  if (!lesson.test) warn(`${L}: нет отдельного теста (поле test).`);
+  else {
+    const { size = 8, questions: bank } = lesson.test;
+    bank.forEach((q, i) => {
+      stats.tests++;
+      checkQuestion(`${L}, тест, вопрос ${i + 1}`, q, lesson);
+      if (!q.step) warn(`${L}, тест, вопрос ${i + 1}: не указан шаг урока (step), ссылка в разборе поведёт в начало.`);
+    });
+    if (bank.length < size * 2) warn(`${L}: в банке теста ${bank.length} вопросов на ${size} в одном тесте. Нужно минимум ${size * 2}.`);
+  }
+}
+
+// ---------- Тренажёр, экзамены, шпаргалка ----------
+const trainer = read('trainer.json') ?? { templates: [], tasks: [] };
+for (const q of [...trainer.templates, ...trainer.tasks.map((t) => ({ ...t, type: 'code' }))]) {
+  const lesson = lessons.find((l) => l.id === q.lesson);
+  if (!lesson) err(`Тренажёр, ${q.id}`, `урока ${q.lesson} нет`);
+  else checkQuestion(`Тренажёр, ${q.id}`, q, lesson);
+}
+for (const e of read('exams.json')?.exams ?? []) {
+  for (const id of e.lessons) if (!ids.has(id)) err(`Экзамен ${e.id}`, `урока ${id} нет`);
+  for (const p of e.practice ?? []) if (!lessons.find((l) => l.id === p.lesson)?.steps.some((s) => s.id === p.step)) err(`Экзамен ${e.id}`, `шага ${p.step} нет`);
+}
+read('cheatsheet.json');
+read('pronunciation.json');
+
+// ---------- Термины без вопросов ----------
+const asked = new Set([...questions, ...lessons.flatMap((l) => [...(l.test?.questions ?? []), ...l.steps.flatMap((s) => s.practice?.questions ?? [])])].flatMap((q) => q.terms ?? []));
+const silent = [...terms.values()].filter((t) => !asked.has(t.id));
+if (silent.length) warn(`Термины без вопросов (${silent.length}): ${silent.map((t) => `${t.term} [${t.id}]`).join(', ')}`);
+for (const t of terms.values()) if (t.lesson && !t.step) warn(`Термин ${t.id}: не указан шаг, где он объясняется.`);
+
+for (const w of warnings) console.log(ci ? `::warning::${w}` : `▲ ${w}`);
+for (const e of errors) console.log(ci ? `::error::${e}` : `✖ ${e}`);
+console.log(`\nУроков: ${lessons.length}, шагов: ${stats.steps}, практик: ${stats.practices}, терминов: ${terms.size}, вопросов в уроках: ${stats.questions}, вопросов в тестах: ${stats.tests}.`);
+console.log(errors.length ? `Ошибок: ${errors.length}.` : 'Ошибок нет, все решения проходят проверку.');
+process.exitCode = errors.length ? 1 : 0;

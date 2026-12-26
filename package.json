@@ -1,0 +1,14 @@
+{
+  "name": "se501-simulator",
+  "version": "1.0.0",
+  "description": "Симулятор курса SE501: Git, GitHub и основы C# с нуля",
+  "author": "Mehdiyev Cavad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "check": "node tools/check-content.mjs",
+    "test": "node --test tests/run.mjs",
+    "audio": "python tools/generate_audio.py"
+  }
+}

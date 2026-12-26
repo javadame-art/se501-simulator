@@ -1,0 +1,186 @@
+// Прогресс и настройки. Всё лежит в localStorage этого браузера.
+const KEY = 'se501.progress.v1';
+
+const blank = () => ({
+  steps: {}, // 'урок/шаг': время
+  quiz: {}, // урок: { best, last, passed }
+  tests: {}, // отдельный тест урока: { best, last, passed, attempts: [{ at, percent, right, total }] }
+  exams: {}, // экзамен: { best, last, passed }
+  code: {}, // 'урок/шаг': последний код студента
+  worlds: {}, // 'урок/мир': снимок учебного компьютера
+  terms: {}, // термин: { box, due, right, wrong }
+  mistakes: {}, // вопрос: { lesson, topic, q, given, right, times, fixed }
+  commands: [], // неудачные команды терминала: { lesson, step, line, say, times }
+  help: {}, // 'урок/шаг': { hints, solution }
+  last: null, // { lesson, step }
+  places: {}, // урок: шаг, на котором остановились
+});
+const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true };
+
+let data = blank();
+let settings = { ...defaults };
+const listeners = new Set();
+
+export function loadStore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (saved) {
+      data = { ...blank(), ...saved.data };
+      settings = { ...defaults, ...saved.settings };
+    }
+  } catch {
+    // Повреждённые данные не должны мешать учиться: начинаем с чистого прогресса.
+  }
+}
+
+let timer = 0;
+function save() {
+  clearTimeout(timer);
+  timer = setTimeout(flush, 150);
+  for (const fn of listeners) fn();
+}
+export function flush() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ data, settings }));
+  } catch {
+    // Хранилище переполнено или запрещено: убираем самое тяжёлое и пробуем ещё раз.
+    data.worlds = {};
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ data, settings }));
+    } catch {
+      /* прогресс останется только до закрытия вкладки */
+    }
+  }
+}
+addEventListener('pagehide', flush);
+
+export const onStore = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+export const store = {
+  get settings() {
+    return settings;
+  },
+  set(key, value) {
+    settings[key] = value;
+    save();
+  },
+
+  isDone: (lesson, step) => Boolean(data.steps[`${lesson}/${step}`]),
+  markDone(lesson, step) {
+    if (data.steps[`${lesson}/${step}`]) return;
+    data.steps[`${lesson}/${step}`] = Date.now();
+    save();
+  },
+  get last() {
+    return data.last;
+  },
+  setLast(lesson, step) {
+    data.last = { lesson, step };
+    data.places[lesson] = step;
+    save();
+  },
+  position: (lesson) => data.places[lesson] ?? null,
+
+  quiz: (lesson) => data.quiz[lesson] ?? null,
+  exam: (id) => data.exams[id] ?? null,
+  test: (lesson) => data.tests[lesson] ?? null,
+  /** kind: quiz, tests или exams. Лучший результат и все попытки сохраняются. */
+  saveScore(kind, id, percent, pass, right = 0, total = 0) {
+    const old = data[kind][id];
+    data[kind][id] = { best: Math.max(old?.best ?? 0, percent), last: percent, passed: Boolean(old?.passed) || percent >= pass, attempts: [...(old?.attempts ?? []), { at: Date.now(), percent, right, total }].slice(-50) };
+    save();
+  },
+
+  code: (key) => data.code[key] ?? null,
+  saveCode(key, text) {
+    data.code[key] = text;
+    save();
+  },
+  dropCode(key) {
+    delete data.code[key];
+    save();
+  },
+
+  world: (key) => data.worlds[key] ?? null,
+  saveWorld(key, snapshot) {
+    data.worlds[key] = snapshot;
+    save();
+  },
+
+  term: (id) => data.terms[id] ?? null,
+  get terms() {
+    return data.terms;
+  },
+  /** Коробки Лейтнера: ошибка возвращает термин в начало, верный ответ отодвигает повторение. */
+  recordTerms(ids, right) {
+    const minute = 60000;
+    const pauses = [0, 10 * minute, 24 * 60 * minute, 3 * 24 * 60 * minute, 7 * 24 * 60 * minute, 21 * 24 * 60 * minute];
+    for (const id of ids ?? []) {
+      const t = data.terms[id] ?? { box: 0, right: 0, wrong: 0, due: 0 };
+      t.box = right ? Math.min(t.box + 1, pauses.length - 1) : 0;
+      t[right ? 'right' : 'wrong']++;
+      t.due = Date.now() + pauses[t.box];
+      data.terms[id] = t;
+    }
+    save();
+  },
+
+  // ---------- Записи для отчёта ----------
+
+  /** note: { id, lesson, topic, q, given, right } */
+  recordMistake(note) {
+    const old = data.mistakes[note.id];
+    const { id, ...rest } = note;
+    data.mistakes[id] = { ...rest, times: (old?.times ?? 0) + 1, fixed: false };
+    save();
+  },
+  fixMistake(id) {
+    if (!data.mistakes[id]) return;
+    data.mistakes[id].fixed = true;
+    save();
+  },
+  recordCommand(lesson, step, line, say) {
+    const old = data.commands.find((c) => c.lesson === lesson && c.step === step && c.line === line);
+    if (old) old.times++;
+    else data.commands.push({ lesson, step, line, say, times: 1 });
+    if (data.commands.length > 300) data.commands.shift();
+    save();
+  },
+  recordHelp(lesson, step, kind) {
+    const h = (data.help[`${lesson}/${step}`] ??= { hints: 0, solution: false });
+    if (kind === 'solution') h.solution = true;
+    else h.hints++;
+    save();
+  },
+  get mistakes() {
+    return data.mistakes;
+  },
+  get commands() {
+    return data.commands;
+  },
+  get help() {
+    return data.help;
+  },
+
+  /** Всё, что нужно для переноса на другое устройство. Снимки учебного компьютера восстановятся сами. */
+  export() {
+    const { worlds, ...rest } = data;
+    return structuredClone({ data: rest, settings });
+  },
+  import(saved) {
+    if (!saved?.data || typeof saved.data !== 'object') throw new Error('В файле нет сохранённого прогресса.');
+    data = { ...blank(), ...structuredClone(saved.data), worlds: {} };
+    settings = { ...defaults, ...saved.settings };
+    save();
+    flush();
+  },
+
+  reset() {
+    data = blank();
+    save();
+    flush();
+  },
+};

@@ -1,0 +1,936 @@
+{
+  "templates": [
+    {
+      "id": "tpl-ls",
+      "lesson": "computer",
+      "type": "input",
+      "q": "Перейди в папку `{{d}}`, которая лежит рядом с текущей (на том же уровне).",
+      "answer": "cd ../{{d}}",
+      "vars": {
+        "d": [
+          "photos",
+          "lab",
+          "music"
+        ]
+      },
+      "explain": "Сначала вверх, потом в соседнюю папку.",
+      "terms": [
+        "relative-path"
+      ]
+    },
+    {
+      "id": "tpl-branch",
+      "lesson": "git",
+      "type": "input",
+      "q": "Создай ветку `{{b}}` и сразу перейди в неё.",
+      "answer": [
+        "git switch -c {{b}}",
+        "git checkout -b {{b}}"
+      ],
+      "vars": {
+        "b": [
+          "fix-menu",
+          "week4",
+          "new-logo"
+        ]
+      },
+      "explain": "Ключ `-c` от create.",
+      "terms": [
+        "branch"
+      ]
+    },
+    {
+      "id": "tpl-status",
+      "lesson": "git",
+      "type": "status",
+      "q": "Что покажет `git status` после этих команд?",
+      "setup": [
+        "mkdir p",
+        "cd p",
+        "git init"
+      ],
+      "commands": [
+        "echo \"1\" > {{a}}",
+        "git add {{a}}",
+        "git commit -m \"первый\"",
+        "echo \"2\" > {{b}}",
+        "git add {{b}}",
+        "echo \"3\" >> {{a}}"
+      ],
+      "files": [
+        "{{a}}",
+        "{{b}}"
+      ],
+      "vars": {
+        "a": [
+          "x.txt",
+          "main.cs"
+        ],
+        "b": [
+          "y.txt",
+          "util.cs"
+        ]
+      },
+      "explain": "Первый файл изменён после коммита, второй новый и лежит в индексе.",
+      "terms": [
+        "git-status",
+        "modified",
+        "staged"
+      ]
+    },
+    {
+      "id": "tpl-div",
+      "lesson": "operators",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "int a = {{a}};",
+        "int b = {{b}};",
+        "Console.WriteLine(a / b);"
+      ],
+      "vars": {
+        "a": [
+          10,
+          60
+        ],
+        "b": [
+          3,
+          8
+        ]
+      },
+      "explain": "Целое деление отбрасывает дробную часть.",
+      "terms": [
+        "integer-division"
+      ]
+    },
+    {
+      "id": "tpl-mod",
+      "lesson": "operators",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "Console.WriteLine({{a}} % {{b}});"
+      ],
+      "vars": {
+        "a": [
+          11,
+          80
+        ],
+        "b": [
+          2,
+          9
+        ]
+      },
+      "explain": "Остаток от деления нацело.",
+      "terms": [
+        "remainder"
+      ]
+    },
+    {
+      "id": "tpl-assign",
+      "lesson": "variables",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "int x = {{a}};",
+        "int y = x;",
+        "x = x + {{b}};",
+        "Console.WriteLine(x + \" \" + y);"
+      ],
+      "vars": {
+        "a": [
+          1,
+          20
+        ],
+        "b": [
+          1,
+          9
+        ]
+      },
+      "explain": "`y` получил копию старого значения.",
+      "terms": [
+        "assignment",
+        "variable"
+      ]
+    },
+    {
+      "id": "tpl-if",
+      "lesson": "conditions",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "int n = {{n}};",
+        "if (n % 2 == 0)",
+        "    Console.WriteLine(\"чётное\");",
+        "else",
+        "    Console.WriteLine(\"нечётное\");"
+      ],
+      "vars": {
+        "n": [
+          1,
+          50
+        ]
+      },
+      "explain": "Смотрим на остаток от деления на 2.",
+      "terms": [
+        "if",
+        "even"
+      ]
+    },
+    {
+      "id": "tpl-sum",
+      "lesson": "loops",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "int sum = 0;",
+        "for (int i = {{m}}; i <= {{n}}; i++)",
+        "{",
+        "    sum += i;",
+        "}",
+        "Console.WriteLine(sum);"
+      ],
+      "vars": {
+        "m": [
+          1,
+          5
+        ],
+        "n": [
+          5,
+          9
+        ]
+      },
+      "explain": "Сложи все числа, границы входят.",
+      "terms": [
+        "accumulator",
+        "bounds"
+      ]
+    },
+    {
+      "id": "tpl-count",
+      "lesson": "loops",
+      "type": "count",
+      "q": "Сколько раз выполнится тело цикла?",
+      "code": [
+        "for (int i = {{m}}; i < {{n}}; i++)",
+        "{",
+        "    Console.WriteLine(i);",
+        "}"
+      ],
+      "vars": {
+        "m": [
+          0,
+          5
+        ],
+        "n": [
+          6,
+          14
+        ]
+      },
+      "explain": "Последнее число не входит.",
+      "terms": [
+        "iteration",
+        "bounds"
+      ]
+    },
+    {
+      "id": "tpl-while",
+      "lesson": "loops",
+      "type": "count",
+      "q": "Сколько раз выполнится тело цикла?",
+      "code": [
+        "int k = {{k}};",
+        "while (k > 0)",
+        "{",
+        "    k -= {{s}};",
+        "}"
+      ],
+      "vars": {
+        "k": [
+          5,
+          25
+        ],
+        "s": [
+          2,
+          6
+        ]
+      },
+      "explain": "Выпиши значения `k` по шагам.",
+      "terms": [
+        "while"
+      ]
+    },
+    {
+      "id": "tpl-odd",
+      "lesson": "practice-loops",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "int s = 0;",
+        "for (int i = {{a}}; i <= {{b}}; i++)",
+        "{",
+        "    if (i % 2 != 0) s += i;",
+        "}",
+        "Console.WriteLine(s);"
+      ],
+      "vars": {
+        "a": [
+          1,
+          6
+        ],
+        "b": [
+          7,
+          12
+        ]
+      },
+      "explain": "Только нечётные числа.",
+      "terms": [
+        "even",
+        "accumulator"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-square",
+      "lesson": "first-program",
+      "q": "Прочитай слово и выведи его два раза через пробел.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "ура"
+          ],
+          "output": "ура ура"
+        },
+        {
+          "input": [
+            "да"
+          ],
+          "output": "да да"
+        }
+      ],
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            string s = Console.ReadLine();",
+        "            Console.WriteLine(s + \" \" + s);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Склеиваем текст знаком `+`, пробел в кавычках.",
+      "terms": [
+        "console-class"
+      ]
+    },
+    {
+      "id": "task-area",
+      "lesson": "variables",
+      "q": "Прочитай длину и ширину (целые числа), выведи площадь прямоугольника.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "4",
+            "5"
+          ],
+          "numbers": [
+            20
+          ]
+        },
+        {
+          "input": [
+            "7",
+            "1"
+          ],
+          "numbers": [
+            7
+          ]
+        }
+      ],
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int a = int.Parse(Console.ReadLine());",
+        "            int b = int.Parse(Console.ReadLine());",
+        "            Console.WriteLine(a * b);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Два ввода, умножение, вывод.",
+      "terms": [
+        "int",
+        "parse"
+      ]
+    },
+    {
+      "id": "task-last",
+      "lesson": "operators",
+      "q": "Прочитай положительное целое число и выведи его последнюю цифру.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "2026"
+          ],
+          "numbers": [
+            6
+          ]
+        },
+        {
+          "input": [
+            "9"
+          ],
+          "numbers": [
+            9
+          ]
+        },
+        {
+          "input": [
+            "50"
+          ],
+          "numbers": [
+            0
+          ]
+        }
+      ],
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int n = int.Parse(Console.ReadLine());",
+        "            Console.WriteLine(n % 10);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Остаток от деления на 10.",
+      "terms": [
+        "remainder"
+      ]
+    },
+    {
+      "id": "task-sign",
+      "lesson": "conditions",
+      "q": "Прочитай число. Выведи `плюс`, если оно больше нуля, `минус`, если меньше, и `ноль`, если равно.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "5"
+          ],
+          "output": "плюс"
+        },
+        {
+          "input": [
+            "-2"
+          ],
+          "output": "минус"
+        },
+        {
+          "input": [
+            "0"
+          ],
+          "output": "ноль"
+        }
+      ],
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int n = int.Parse(Console.ReadLine());",
+        "            if (n > 0) Console.WriteLine(\"плюс\");",
+        "            else if (n < 0) Console.WriteLine(\"минус\");",
+        "            else Console.WriteLine(\"ноль\");",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Три варианта: if, else if, else.",
+      "terms": [
+        "else-if"
+      ]
+    },
+    {
+      "id": "task-max3",
+      "lesson": "conditions",
+      "q": "Прочитай три числа и выведи самое большое.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "1",
+            "7",
+            "3"
+          ],
+          "numbers": [
+            7
+          ]
+        },
+        {
+          "input": [
+            "9",
+            "2",
+            "4"
+          ],
+          "numbers": [
+            9
+          ]
+        },
+        {
+          "input": [
+            "-5",
+            "-1",
+            "-1"
+          ],
+          "numbers": [
+            -1
+          ]
+        }
+      ],
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int a = int.Parse(Console.ReadLine());",
+        "            int b = int.Parse(Console.ReadLine());",
+        "            int c = int.Parse(Console.ReadLine());",
+        "            int max = a;",
+        "            if (b > max) max = b;",
+        "            if (c > max) max = c;",
+        "            Console.WriteLine(max);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Считаем первое самым большим и сравниваем с остальными.",
+      "terms": [
+        "if"
+      ]
+    },
+    {
+      "id": "task-factorial",
+      "lesson": "loops",
+      "q": "Прочитай `n` и выведи произведение чисел от 1 до `n` (факториал).",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "5"
+          ],
+          "numbers": [
+            120
+          ]
+        },
+        {
+          "input": [
+            "1"
+          ],
+          "numbers": [
+            1
+          ]
+        },
+        {
+          "input": [
+            "10"
+          ],
+          "numbers": [
+            3628800
+          ]
+        }
+      ],
+      "rules": {
+        "must": [
+          {
+            "re": "\\b(for|while)\\b",
+            "say": "Нужен цикл."
+          }
+        ]
+      },
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int n = int.Parse(Console.ReadLine());",
+        "            long p = 1;",
+        "            for (int i = 1; i <= n; i++) p *= i;",
+        "            Console.WriteLine(p);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Копилка для произведения начинается с 1, а не с 0.",
+      "terms": [
+        "accumulator"
+      ]
+    },
+    {
+      "id": "task-table",
+      "lesson": "loops",
+      "q": "Прочитай число и выведи его таблицу умножения от 1 до 10: десять строк, в каждой результат.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "7"
+          ],
+          "numbers": [
+            7,
+            14,
+            21,
+            28,
+            35,
+            42,
+            49,
+            56,
+            63,
+            70
+          ]
+        },
+        {
+          "input": [
+            "3"
+          ],
+          "numbers": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ]
+        }
+      ],
+      "rules": {
+        "must": [
+          {
+            "re": "\\b(for|while)\\b",
+            "say": "Нужен цикл."
+          }
+        ]
+      },
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int n = int.Parse(Console.ReadLine());",
+        "            for (int i = 1; i <= 10; i++) Console.WriteLine(n * i);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Количество повторов известно, значит `for`.",
+      "terms": [
+        "for"
+      ]
+    },
+    {
+      "id": "task-digits",
+      "lesson": "loops",
+      "q": "Прочитай положительное число и выведи сумму его цифр. Для 253 это 10.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "253"
+          ],
+          "numbers": [
+            10
+          ]
+        },
+        {
+          "input": [
+            "8"
+          ],
+          "numbers": [
+            8
+          ]
+        },
+        {
+          "input": [
+            "1001"
+          ],
+          "numbers": [
+            2
+          ]
+        }
+      ],
+      "rules": {
+        "must": [
+          {
+            "re": "\\b(for|while)\\b",
+            "say": "Нужен цикл."
+          }
+        ]
+      },
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int n = int.Parse(Console.ReadLine());",
+        "            int sum = 0;",
+        "            while (n > 0)",
+        "            {",
+        "                sum += n % 10;",
+        "                n /= 10;",
+        "            }",
+        "            Console.WriteLine(sum);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "`% 10` берёт последнюю цифру, `/ 10` отбрасывает её.",
+      "terms": [
+        "while",
+        "remainder"
+      ]
+    },
+    {
+      "id": "task-three",
+      "lesson": "practice-loops",
+      "q": "Прочитай два числа и выведи, сколько чисел между ними делится на 3. Границы включаются, порядок любой.",
+      "starter": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            // Пиши код здесь",
+        "",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "tests": [
+        {
+          "input": [
+            "1",
+            "10"
+          ],
+          "numbers": [
+            3
+          ]
+        },
+        {
+          "input": [
+            "10",
+            "1"
+          ],
+          "numbers": [
+            3
+          ]
+        },
+        {
+          "input": [
+            "4",
+            "5"
+          ],
+          "numbers": [
+            0
+          ]
+        }
+      ],
+      "rules": {
+        "must": [
+          {
+            "re": "\\b(for|while)\\b",
+            "say": "Нужен цикл."
+          }
+        ]
+      },
+      "solution": [
+        "using System;",
+        "",
+        "namespace Trainer",
+        "{",
+        "    class Program",
+        "    {",
+        "        static void Main(string[] args)",
+        "        {",
+        "            int a = int.Parse(Console.ReadLine());",
+        "            int b = int.Parse(Console.ReadLine());",
+        "            if (a > b)",
+        "            {",
+        "                int temp = a;",
+        "                a = b;",
+        "                b = temp;",
+        "            }",
+        "            int count = 0;",
+        "            for (int i = a; i <= b; i++)",
+        "                if (i % 3 == 0) count++;",
+        "            Console.WriteLine(count);",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "explain": "Обмен, цикл, проверка остатка.",
+      "terms": [
+        "counter",
+        "temp-variable"
+      ]
+    }
+  ]
+}

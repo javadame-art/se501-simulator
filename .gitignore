@@ -1,0 +1,14 @@
+# Служебные папки редакторов
+.vs/
+.vscode/
+.idea/
+
+# Python и Node
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# Система
+.DS_Store
+Thumbs.db

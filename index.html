@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Симулятор курса SE501</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Интерактивный курс для новичка: компьютер с нуля, Git и GitHub, C#, алгоритмы, блок-схемы и циклы. Терминал, проводник, GitHub и редактор C# прямо в браузере.">
+<meta name="author" content="Mehdiyev Cavad">
+<meta name="theme-color" content="#fbfbf9">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/panels.css">
+<script>
+// Тема ставится до первой отрисовки, чтобы экран не мигал.
+try {
+  const t = JSON.parse(localStorage.getItem('se501.progress.v1') || '{}').settings?.theme || 'auto';
+  document.documentElement.dataset.theme = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+} catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main')?.scrollIntoView()">К содержанию</a>
+<div id="app"><p class="loading"><b>Симулятор курса SE501</b><br>Сделано: Mehdiyev Cavad<br>Загружаем уроки…</p></div>
+<noscript>Для работы курса нужен включённый JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

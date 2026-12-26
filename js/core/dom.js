@@ -1,0 +1,118 @@
+// Маленькие помощники для сборки интерфейса без фреймворка.
+import { icon } from './icons.js';
+
+/** h('button.primary', { onclick }, 'Текст') создаёт элемент. */
+export function h(spec, props, ...children) {
+  if (props instanceof Node || typeof props !== 'object' || Array.isArray(props)) {
+    children.unshift(props);
+    props = null;
+  }
+  const [tag, ...classes] = spec.split('.');
+  const el = document.createElement(tag || 'div');
+  if (classes.length) el.className = classes.join(' ');
+  for (const [key, value] of Object.entries(props ?? {})) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else if (key === 'html') el.innerHTML = value;
+    else if (key === 'class') el.className = `${el.className} ${value}`.trim();
+    else if (key === 'dataset') Object.assign(el.dataset, value);
+    else if (key in el && !['list', 'form', 'role'].includes(key) && typeof value !== 'string') el[key] = value;
+    else if (key === 'value') el.value = value;
+    else el.setAttribute(key, value === true ? '' : value);
+  }
+  add(el, children);
+  return el;
+}
+
+export function add(el, children) {
+  for (const c of children.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+export function fill(el, ...children) {
+  el.replaceChildren();
+  return add(el, children);
+}
+
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** Кнопка с иконкой. */
+export function button(label, { icon: name, kind = '', onclick, title, disabled, type = 'button', ...rest } = {}) {
+  return h(`button.btn${kind ? `.${kind.split(' ').join('.')}` : ''}`, { type, onclick, title, disabled, 'aria-label': label ? undefined : title, ...rest }, name && icon(name), label && h('span', label));
+}
+
+/** Короткое сообщение внизу экрана. */
+export function toast(text, kind = '') {
+  let box = document.querySelector('.toasts');
+  if (!box) {
+    box = h('div.toasts', { role: 'status', 'aria-live': 'polite', popover: 'manual' });
+    document.body.append(box);
+  }
+  // popover держит сообщение поверх открытых окон.
+  if (box.showPopover) {
+    if (box.matches(':popover-open')) box.hidePopover();
+    box.showPopover();
+  }
+  while (box.children.length > 1) box.firstChild.remove();
+  const el = h('div.toast', { class: kind }, text);
+  box.append(el);
+  setTimeout(() => {
+    el.classList.add('leaving');
+    setTimeout(() => el.remove(), 220);
+  }, 2600);
+}
+
+/** Окно поверх страницы. Возвращает функцию закрытия. */
+export function dialog({ title, body, actions = [], wide = false, full = false, onclose }) {
+  const el = h('dialog.dialog', { class: `${wide ? 'wide' : ''} ${full ? 'full' : ''}`, 'aria-label': title });
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    el.close();
+    el.remove();
+    onclose?.();
+  };
+  el.addEventListener('close', close); // окно закрыли переходом на другую страницу
+  add(el, [
+    h('header', h('h2', title), button('', { icon: 'close', kind: 'quiet round', title: 'Закрыть', onclick: close })),
+    h('div.dialog-body', body),
+    actions.length ? h('footer', actions.map((a) => button(a.label, { kind: a.kind, onclick: () => (a.onclick?.() === false ? null : close()) }))) : null,
+  ]);
+  el.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  el.addEventListener('mousedown', (e) => {
+    if (e.target === el) close();
+  });
+  document.body.append(el);
+  el.showModal();
+  return close;
+}
+
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Скопировано', 'ok');
+  } catch {
+    toast('Браузер не дал скопировать. Выдели текст и нажми Ctrl+C.', 'bad');
+  }
+}
+
+export const plural = (n, one, few, many) => {
+  const [a, b] = [Math.abs(n) % 10, Math.abs(n) % 100];
+  return `${n} ${a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many}`;
+};
+
+export function shuffle(list, random = Math.random) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}

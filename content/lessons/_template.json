@@ -1,0 +1,147 @@
+{
+  "id": "arrays",
+  "number": 10,
+  "title": "Массивы",
+  "shape": "process",
+  "minutes": 40,
+  "summary": "Много значений под одним именем: создаём, читаем и перебираем массив.",
+  "sections": [
+    {
+      "title": "Что такое массив",
+      "steps": [
+        {
+          "id": "what",
+          "title": "Ряд ячеек под одним именем",
+          "text": [
+            "[[array|Массив]] хранит много значений одного типа. Имя у них общее, а отличаются они номером.",
+            "",
+            "```csharp flow | Создаём массив из трёх оценок. Выводим первую оценку и количество оценок.",
+            "int[] marks = { 5, 4, 3 };",
+            "Console.WriteLine(marks[0]);",
+            "Console.WriteLine(marks.Length);",
+            "```",
+            "",
+            "Номер ячейки называют [[index|индексом]]. Отсчёт начинается **с нуля**, поэтому у трёх элементов индексы 0, 1 и 2.",
+            "",
+            "> [!life] Массив как ряд шкафчиков в раздевалке. Ряд один, а нужный шкафчик находят по номеру.",
+            "",
+            "> [!warn] `marks[3]` здесь не существует. Программа остановится с ошибкой `IndexOutOfRangeException`."
+          ]
+        },
+        {
+          "id": "sum",
+          "title": "Практика: сумма элементов",
+          "text": [
+            "Чтобы пройти весь массив, возьми цикл `for` со счётчиком от 0 до `Length`.",
+            "",
+            "Условие строгое: `i < a.Length`. Со знаком `<=` цикл выйдет за границу."
+          ],
+          "practice": {
+            "type": "code",
+            "task": "Прочитай `n`, потом `n` целых чисел в массив. Выведи их сумму.",
+            "starter": [
+              "int n = int.Parse(Console.ReadLine());",
+              "int[] a = new int[n];",
+              "// Прочитай числа в массив и посчитай сумму"
+            ],
+            "tests": [
+              { "input": ["3", "5", "10", "1"], "output": "16" },
+              { "input": ["1", "7"], "output": "7", "mistakes": [{ "output": "0", "say": "Сумма осталась нулевой. Проверь, что `sum += a[i]` стоит внутри цикла." }] }
+            ],
+            "rules": { "must": [{ "re": "\\[\\s*i\\s*\\]", "say": "Реши через массив: обращайся к элементам по индексу `a[i]`." }] },
+            "hints": ["Внутри цикла читай так: `a[i] = int.Parse(Console.ReadLine());`", "Заведи `int sum = 0;` до цикла и прибавляй `a[i]`."],
+            "solution": [
+              "int n = int.Parse(Console.ReadLine());",
+              "int[] a = new int[n];",
+              "int sum = 0;",
+              "for (int i = 0; i < a.Length; i++)",
+              "{",
+              "    a[i] = int.Parse(Console.ReadLine());",
+              "    sum += a[i];",
+              "}",
+              "Console.WriteLine(sum);"
+            ]
+          }
+        },
+        {
+          "id": "trace",
+          "title": "Посчитай вручную",
+          "text": ["Пройди цикл с карандашом: какой индекс, верно ли условие, чему равна сумма."],
+          "practice": {
+            "type": "trace",
+            "task": "Заполни таблицу для цикла справа.",
+            "code": [
+              "int[] a = { 4, 1, 6 };",
+              "int sum = 0;",
+              "for (int i = 0; i < a.Length; i++)",
+              "{",
+              "    sum += a[i];",
+              "}",
+              "Console.WriteLine(sum);"
+            ],
+            "counter": "i",
+            "sums": ["sum"],
+            "hints": ["Первая строка: `i` равно 0, условие `0 < 3` верно, сумма стала 4."]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Сдаём работу",
+      "steps": [
+        {
+          "id": "commit",
+          "title": "Сохрани решение в Git",
+          "text": ["Программа готова. Сохраним её [[commit|коммитом]], как в уроке про Git."],
+          "practice": {
+            "type": "workspace",
+            "windows": ["terminal", "explorer"],
+            "open": "terminal",
+            "setup": ["mkdir arrays", "cd arrays", "git init", { "do": "write", "path": "~/arrays/Program.cs", "text": ["int[] a = { 1, 2, 3 };"] }],
+            "task": "Добавь `Program.cs` в индекс и сделай коммит с понятным сообщением.",
+            "goals": [
+              { "check": "commits", "min": 1, "label": "Есть коммит" },
+              { "check": "committed", "file": "Program.cs", "label": "`Program.cs` попал в снимок" }
+            ],
+            "hints": ["Сначала `git add Program.cs`.", "Потом `git commit -m \"Сумма элементов массива\"`."],
+            "solution": ["git add Program.cs", "git commit -m \"Сумма элементов массива\""]
+          }
+        }
+      ]
+    }
+  ],
+  "homework": [
+    { "title": "Сумма элементов массива", "step": "sum", "text": "Ввод в массив и цикл по индексам." }
+  ],
+  "glossary": [
+    { "id": "array", "term": "Массив", "en": "array", "text": "Несколько значений одного типа под одним именем.", "example": "`int[] marks = { 5, 4, 3 };`", "step": "what" },
+    { "id": "index", "term": "Индекс элемента", "en": "index", "text": "Номер элемента в массиве. Первый элемент имеет номер 0.", "example": "`marks[0]`", "step": "what" }
+  ],
+  "quiz": {
+    "size": 5,
+    "pass": 70,
+    "questions": [
+      { "type": "choice", "q": "Какой индекс у первого элемента?", "options": ["0", "1", "-1", "Любой"], "answer": 0, "explain": "Отсчёт в C# начинается с нуля.", "terms": ["index"] },
+      { "type": "output", "q": "Что выведет программа?", "code": ["int[] a = { 7, 8, 9 };", "Console.WriteLine(a[1]);"], "explain": "Индекс 1 у второго элемента.", "terms": ["index"] },
+      { "type": "count", "q": "Сколько раз выполнится тело цикла?", "code": ["int[] a = { 2, 4, 6, 8 };", "for (int i = 0; i < a.Length; i++)", "{", "    Console.WriteLine(a[i]);", "}"], "explain": "В массиве четыре элемента, `i` принимает значения 0, 1, 2 и 3.", "terms": ["array"] },
+      { "type": "bug", "q": "В какой строке ошибка?", "code": ["int[] a = new int[3];", "a[0] = 5;", "a[3] = 7;"], "line": 3, "explain": "В массиве из трёх элементов последний индекс равен 2.", "terms": ["index"] },
+      { "type": "input", "q": "Допиши: количество элементов массива `a` это `a.…`", "answer": "Length", "strict": true, "explain": "Свойство `Length` пишется с большой буквы и без скобок.", "terms": ["array"] }
+    ]
+  },
+  "test": {
+    "size": 5,
+    "pass": 70,
+    "questions": [
+      { "type": "output", "q": "Что выведет программа?", "code": ["int[] a = { {{x}}, 10, 20 };", "Console.WriteLine(a[0] + a[2]);"], "vars": { "x": [1, 9] }, "explain": "Складываем первый и третий элементы.", "terms": ["index"], "step": "what" },
+      { "type": "output", "q": "Что выведет программа?", "code": ["int[] a = new int[{{n}}];", "Console.WriteLine(a.Length);"], "vars": { "n": [2, 9] }, "explain": "Размер указан в квадратных скобках.", "terms": ["array"], "step": "what" },
+      { "type": "choice", "q": "Что хранится в `new int[4]` сразу после создания?", "options": ["Четыре нуля", "Ничего, будет ошибка", "Случайные числа", "Числа 1, 2, 3, 4"], "answer": 0, "explain": "Новый массив чисел заполнен нулями.", "terms": ["array"], "step": "what" },
+      { "type": "input", "q": "В массиве 5 элементов. Какой индекс у последнего?", "answer": "4", "explain": "Последний индекс на единицу меньше длины.", "terms": ["index"], "step": "what" },
+      { "type": "count", "q": "Сколько раз выполнится тело цикла?", "code": ["int[] a = new int[{{n}}];", "for (int i = 1; i < a.Length; i++)", "{", "    a[i] = i;", "}"], "vars": { "n": [3, 8] }, "explain": "Счёт начинается с 1, поэтому повторов на один меньше, чем элементов.", "terms": ["array"], "step": "sum" },
+      { "type": "bug", "q": "В какой строке ошибка?", "code": ["int[] {{a}} = { 1, 2, 3 };", "for (int i = 0; i <= {{a}}.Length; i++)", "{", "    Console.WriteLine({{a}}[i]);", "}"], "vars": { "a": ["marks", "prices"] }, "line": 2, "explain": "Нужно строго меньше: при `i`, равном длине, элемента уже нет.", "terms": ["index"], "step": "sum" },
+      { "type": "match", "q": "Соедини запись и смысл", "pairs": [["`a[0]`", "первый элемент"], ["`a.Length`", "количество элементов"], ["`new int[5]`", "новый массив из пяти чисел"]], "explain": "Квадратные скобки после имени выбирают элемент.", "terms": ["array", "index"], "step": "what" },
+      { "type": "order", "q": "Расставь по порядку: сумма элементов", "items": ["`int sum = 0;`", "`for (int i = 0; i < a.Length; i++)`", "`sum += a[i];`", "`Console.WriteLine(sum);`"], "explain": "Копилку создают до цикла, результат выводят после.", "terms": ["array"], "step": "sum" },
+      { "type": "code", "q": "Прочитай три числа в массив и выведи наибольшее.", "tests": [{ "input": ["4", "9", "2"], "output": "9" }, { "input": ["-5", "-1", "-3"], "output": "-1" }], "solution": ["int[] a = new int[3];", "for (int i = 0; i < 3; i++) a[i] = int.Parse(Console.ReadLine());", "int max = a[0];", "for (int i = 1; i < 3; i++) if (a[i] > max) max = a[i];", "Console.WriteLine(max);"], "explain": "Начинай с первого элемента, а не с нуля: все числа могут быть отрицательными.", "terms": ["array"], "step": "sum" },
+      { "type": "shell", "q": "Файл `Program.cs` уже в индексе. Сделай коммит.", "setup": ["mkdir arrays", "cd arrays", "git init", { "do": "write", "path": "~/arrays/Program.cs", "text": ["int[] a = { 1 };"] }, "git add Program.cs"], "goals": [{ "check": "commits", "min": 1, "label": "Есть коммит" }], "solution": ["git commit -m \"Урок про массивы\""], "explain": "Команда `git commit -m` сохраняет всё, что лежит в индексе.", "terms": ["commit"], "step": "commit" }
+    ]
+  }
+}

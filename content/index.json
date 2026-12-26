@@ -1,0 +1,17 @@
+{
+  "title": "Симулятор курса SE501",
+  "subtitle": "Программирование на C# с нуля",
+  "author": "Mehdiyev Cavad",
+  "lessons": [
+    "00-computer.json",
+    "01-platforms.json",
+    "02-git.json",
+    "03-first-program.json",
+    "04-variables.json",
+    "05-operators.json",
+    "06-conditions.json",
+    "07-algorithms.json",
+    "08-loops.json",
+    "09-practice-loops.json"
+  ]
+}

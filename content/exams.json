@@ -1,0 +1,67 @@
+{
+  "exams": [
+    {
+      "id": "git",
+      "title": "Экзамен по Git",
+      "text": "Все темы урока про Git и GitHub: статусы, коммиты, ветки, конфликты, форки.",
+      "lessons": [
+        "git"
+      ],
+      "size": 25,
+      "pass": 70,
+      "practice": [
+        {
+          "lesson": "git",
+          "step": "exam-new"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-change"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-branch"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-conflict"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-fork-pr"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-upstream"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-wrong-file"
+        },
+        {
+          "lesson": "git",
+          "step": "exam-gist"
+        }
+      ]
+    },
+    {
+      "id": "course",
+      "title": "Экзамен по всему курсу",
+      "text": "Вопросы из каждого урока, от файлов и папок до циклов.",
+      "lessons": [
+        "computer",
+        "platforms",
+        "git",
+        "first-program",
+        "variables",
+        "operators",
+        "conditions",
+        "algorithms",
+        "loops",
+        "practice-loops"
+      ],
+      "size": 40,
+      "pass": 70
+    }
+  ]
+}
