@@ -141,5 +141,6 @@ input[type=range]{accent-color:var(--accent);min-height:28px}
 .popover{position:fixed;z-index:95;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 50px rgba(10,15,30,.24);display:grid;gap:6px;font-size:17px;line-height:1.5;animation:rise .15s var(--ease)}
 .popover b{font-size:19px}
 
-@media (max-width:640px){.toasts{bottom:88px}}
+body:has(.lesson-nav) .toasts{bottom:92px}
+@media (max-width:640px){.toasts{bottom:88px}body:has(.lesson-nav) .toasts{bottom:138px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

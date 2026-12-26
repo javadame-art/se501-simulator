@@ -38,7 +38,7 @@ function mountDemo(demo) {
 function workspace(lesson, step, onSolved) {
   const p = step.practice;
   const key = `${lesson.id}/${worldName(step)}`;
-  let world = prepareWorld(lesson, step, store.world(key));
+  let world = prepareWorld(lesson, step, store.world(key), store.isDone(lesson.id, step.id));
   let ws;
   let solved = false;
   const reached = new Set();

@@ -2,7 +2,7 @@
 import { button, copyText, dialog, fill, h, plural, toast } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { course } from '../core/content.js';
-import { STATUS, courseProgress, currentLesson, lessonProgress, resumeStep } from '../core/progress.js';
+import { STATUS, courseProgress, currentLesson, lessonProgress, progressText, resumeStep } from '../core/progress.js';
 import { buildReport, reportFile, reportText, restoreFrom } from '../core/report.js';
 import { go } from '../core/router.js';
 import { store } from '../core/store.js';
@@ -28,7 +28,9 @@ export function openLesson(lesson, card) {
     addEventListener('hashchange', () => setTimeout(done, 0), { once: true });
     move();
   }));
-  t.finished.finally(() => {
+  // Браузер отменяет анимацию, если экран повернули или изменили размер. Урок при этом всё равно откроется.
+  t.ready.catch(() => {});
+  t.finished.catch(() => {}).finally(() => {
     card.style.viewTransitionName = '';
   });
   return t;
@@ -42,6 +44,7 @@ export function homeView() {
   const card = h('article.hero-card', { onclick: (e) => !e.target.closest('button') && openLesson(lesson, card) },
     lessonShape(lesson, true),
     h('h1', lesson.title), h('p', lesson.summary),
+    p.status === 'started' ? h('div.hero-progress', h('p', progressText(p)), h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс урока', 'aria-valuenow': p.percent, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${p.percent}%` }))) : null,
     p.status === 'started' && step ? h('p.muted', `Остановились на шаге ${step.index + 1} из ${lesson.steps.length}: ${step.title}`) : null,
     button(p.done ? `Повторить урок ${lesson.number}` : p.status === 'started' ? `Продолжить урок ${lesson.number}` : `Начать урок ${lesson.number}`, { kind: 'primary big', onclick: () => openLesson(lesson, card) }));
 
@@ -57,7 +60,7 @@ export function homeView() {
       const row = h('li', { class: `${lp.status} ${l === lesson ? 'now' : ''}` }, h('button.lesson-row', { type: 'button', onclick: () => openLesson(l, row) },
         lessonShape(l),
         h('span.lesson-info', h('strong', l.title), h('span', l.summary), lp.status === 'started' ? h('span.track', h('i', { style: `width:${lp.percent}%` })) : null),
-        h('span.lesson-state', { class: lp.status }, lp.done ? icon('check', 18) : null, STATUS[lp.status])),
+        h('span.lesson-state', { class: lp.status }, lp.done ? icon('check', 18) : null, lp.status === 'started' ? `сделано ${lp.percent}%` : STATUS[lp.status], lp.skipped.length ? h('small', `пропущено: ${lp.skipped.length}`) : null)),
       l.test ? h('div.test-side', button(`Тест урока ${l.number}`, { icon: 'edit', kind: 'glass small', onclick: () => go('test', l.id) }), h('small', { class: t?.passed ? 'ok' : '' }, testStatus(t))) : null);
       return row;
     }))),

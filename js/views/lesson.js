@@ -6,7 +6,7 @@ import { renderBlock, renderMarkdown } from '../core/render.js';
 import { go } from '../core/router.js';
 import { audioFor, bestVoice, speaker, speechOf, speechSupported } from '../core/speech.js';
 import { store } from '../core/store.js';
-import { lessonProgress, nextLesson } from '../core/progress.js';
+import { lessonProgress, nextLesson, progressText } from '../core/progress.js';
 import { mountPractice } from '../panels/practice.js';
 import { openSettings, rateSelect, themeButton, voiceSelect } from './shell.js';
 import { pick, quizSession } from './quiz.js';
@@ -20,8 +20,8 @@ export function leaveLesson() {
   speaker.stop();
 }
 
-const exit = () => {
-  toast('Место в уроке сохранено');
+const exit = (lesson) => {
+  toast(`Место в уроке сохранено. ${progressText(lessonProgress(lesson))}`);
   go('home');
 };
 
@@ -36,16 +36,17 @@ function frame(lesson, position, content, nav) {
 }
 
 function lessonMenu(lesson, position) {
-  const item = (id, title, done, now) => h('li', h('button', { type: 'button', class: `${done ? 'done' : ''} ${now ? 'now' : ''}`, 'aria-current': now ? 'step' : null, onclick: () => {
+  const item = (id, title, done, now, skipped = false) => h('li', h('button', { type: 'button', class: `${done ? 'done' : ''} ${now ? 'now' : ''}`, 'aria-current': now ? 'step' : null, onclick: () => {
     close();
     go('lesson', lesson.id, id);
-  } }, icon(done ? 'check' : 'next', 16), title));
+  } }, icon(done ? 'check' : 'next', 16), h('span', title), skipped ? h('small.skipped', 'пропущено') : null));
   const close = dialog({ title: `Урок ${lesson.number}. ${lesson.title}`, body: h('div.toc',
     button('Выйти к списку уроков', { icon: 'home', kind: 'wide-btn', onclick: () => {
       close();
-      exit();
+      exit(lesson);
     } }),
-    lesson.sections.map((s) => h('section', h('h3', s.title), h('ol', s.steps.map((st) => item(st.id, st.title, store.isDone(lesson.id, st.id), st.index === position))))),
+    h('p.muted', progressText(lessonProgress(lesson))),
+    lesson.sections.map((s) => h('section', h('h3', s.title), h('ol', s.steps.map((st) => item(st.id, st.title, store.isDone(lesson.id, st.id), st.index === position, store.isSkipped(lesson.id, st.id)))))),
     h('section', h('h3', 'Проверка'), h('ol', item('quiz', 'Проверь себя: вопросы с объяснениями', store.quiz(lesson.id)?.passed, position === 'quiz')))) });
   document.querySelector('.toc .now')?.scrollIntoView({ block: 'center' });
 }
@@ -66,12 +67,24 @@ export function lessonView(lesson, step) {
   let hintAt = 0;
 
   // ---------- Правая панель ----------
-  const forward = button('Далее', { icon: 'next', kind: 'primary big next', disabled: !solved, onclick: () => {
-    store.markDone(lesson.id, step.id);
+  const skipped = !solved && store.isSkipped(lesson.id, step.id);
+  // Пропущенный шаг не засчитывается, но идти дальше можно.
+  const forward = button('Далее', { icon: 'next', kind: 'primary big next', disabled: !solved && !skipped, onclick: () => {
+    if (solved) store.markDone(lesson.id, step.id);
     cameByNext = true;
     go('lesson', lesson.id, next?.id ?? 'quiz');
   } });
-  const navNote = h('span.nav-note', solved ? null : h('button.link', { type: 'button', onclick: () => task.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, h('span.long', 'Выполни задание, и «Далее» включится'), h('span.short', 'К заданию')));
+  const skip = () => {
+    const first = !lesson.steps.some((s) => store.isSkipped(lesson.id, s.id));
+    store.markSkipped(lesson.id, step.id);
+    if (first) toast('Задание пропущено. Вернуться к нему можно через меню урока');
+    cameByNext = true;
+    go('lesson', lesson.id, next?.id ?? 'quiz');
+  };
+  const navNote = h('span.nav-note', solved ? null : [
+    h('button.link', { type: 'button', onclick: () => task.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, h('span.long', skipped ? 'Задание пропущено. Выполни его, и шаг засчитается' : 'Выполни задание, и «Далее» включится'), h('span.short', skipped ? 'Пропущено' : 'К заданию')),
+    skipped ? null : button('Пропустить задание', { kind: 'glass small skip-task', onclick: skip }),
+  ]);
   const success = h('div.success', { role: 'status' });
   const panel = mountPractice(lesson, step, () => {
     const first = !store.isDone(lesson.id, step.id);
@@ -195,7 +208,7 @@ export function lessonQuizView(lesson) {
     saved ? h('p.verdict', { class: saved.passed ? 'ok' : 'bad' }, icon(saved.passed ? 'check' : 'reset', 22), `Прошлый результат: ${saved.last}%, лучший: ${saved.best}%`) : null,
     h('div.row.start', button(saved ? 'Пройти ещё раз' : 'Начать тест', { kind: 'primary big', onclick: start }), ...(saved?.passed ? finishActions(lesson, true, null) : []))));
   const last = lesson.steps.at(-1);
-  return frame(lesson, 'quiz', main, h('footer.lesson-nav', button('Назад', { icon: 'back', kind: 'glass big', onclick: () => go('lesson', lesson.id, last.id) }), h('span.nav-note'), button('К списку уроков', { icon: 'home', kind: 'glass big', onclick: exit })));
+  return frame(lesson, 'quiz', main, h('footer.lesson-nav', button('Назад', { icon: 'back', kind: 'glass big', onclick: () => go('lesson', lesson.id, last.id) }), h('span.nav-note'), button('К списку уроков', { icon: 'home', kind: 'glass big', onclick: () => exit(lesson) })));
 }
 
 function finishActions(lesson, passed, retry) {

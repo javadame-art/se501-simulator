@@ -22,10 +22,13 @@ export function buildWorld(lesson, step) {
   return settle(world);
 }
 
-export function prepareWorld(lesson, step, saved) {
+/** solved: студент сам выполнил этот шаг. */
+export function prepareWorld(lesson, step, saved, solved = false) {
   const group = groupOf(lesson, step);
   const before = group.slice(0, group.indexOf(step)).map((s) => s.id);
-  if (saved && before.every((id) => saved.done?.includes(id))) {
+  // Решение пропущенного шага уже проиграно ради следующих. Для возврата к нему компьютер нужен таким, каким он был до решения.
+  const played = !solved && saved?.done?.includes(step.id);
+  if (saved && !played && before.every((id) => saved.done?.includes(id))) {
     const world = new World(saved);
     if (!world.done.includes(`${step.id}:setup`)) {
       world.run(step.practice.setup ?? []);

@@ -3,6 +3,7 @@ const KEY = 'se501.progress.v1';
 
 const blank = () => ({
   steps: {}, // 'урок/шаг': время
+  skipped: {}, // 'урок/шаг': время. Пропущенное задание не считается сделанным
   quiz: {}, // урок: { best, last, passed }
   tests: {}, // отдельный тест урока: { best, last, passed, attempts: [{ at, percent, right, total }] }
   exams: {}, // экзамен: { best, last, passed }
@@ -72,6 +73,12 @@ export const store = {
   markDone(lesson, step) {
     if (data.steps[`${lesson}/${step}`]) return;
     data.steps[`${lesson}/${step}`] = Date.now();
+    delete data.skipped[`${lesson}/${step}`];
+    save();
+  },
+  isSkipped: (lesson, step) => Boolean(data.skipped[`${lesson}/${step}`]),
+  markSkipped(lesson, step) {
+    data.skipped[`${lesson}/${step}`] = Date.now();
     save();
   },
   get last() {

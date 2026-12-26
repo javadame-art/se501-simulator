@@ -21,6 +21,7 @@
 .hero-card>p{font-size:20px;color:var(--soft);max-width:44ch}
 .hero-card>p.muted{font-size:17px}
 .hero-card .btn{margin-top:10px}
+.hero-progress{text-wrap:balance;display:grid;gap:10px;width:min(340px,100%);font-size:18px;font-weight:600}
 .shape{position:relative;display:inline-grid;place-items:center;flex:none}
 .shape svg{fill:var(--surface);stroke:var(--line-strong);stroke-width:2.2;stroke-linejoin:round;transition:fill .2s,stroke .2s}
 .shape b{position:absolute;font:680 21px/1 var(--head);color:var(--soft)}
@@ -134,7 +135,7 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
 .next .icon{order:2}
 .next.ready{animation:ready .5s var(--ease)}
 @keyframes ready{40%{transform:scale(1.07)}}
-.nav-note{font-size:16px;color:var(--soft);text-align:center}
+.nav-note{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;font-size:16px;color:var(--soft);text-align:center}
 .nav-note .link{font-size:16px;pointer-events:auto}
 .toc{display:grid;gap:20px}
 .toc section{display:grid;gap:6px}
@@ -144,6 +145,7 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
 .toc li button:hover{background:var(--sunken)}
 .toc li .icon{color:var(--line-strong)}
 .toc .done .icon{color:var(--ok)}
+.toc .skipped{margin-left:auto;flex:none;font-size:15px;font-weight:400;color:var(--soft)}
 .toc .now{background:var(--accent-bg);font-weight:600}
 
 /* ---------- Вопросы и экзамены ---------- */
@@ -259,6 +261,8 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
   .task{padding:19px 17px;border-radius:19px}
   .nav-note .long{display:none}
   .nav-note .short{display:inline}
+  .lesson-nav:has(.nav-note>*){flex-wrap:wrap;padding-top:22px;background:linear-gradient(transparent,var(--bg) 20px)}
+  .nav-note:has(>*){order:-1;flex:0 0 100%;justify-content:space-between}
   .lesson-nav{padding-inline:14px;gap:8px;background:linear-gradient(transparent,var(--bg) 34%)}
   .lesson-nav .btn.big{padding:11px 19px;font-size:18px}
   .match{grid-template-columns:1fr}

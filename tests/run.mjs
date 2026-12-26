@@ -10,6 +10,7 @@ import { outputOf, run } from '../js/sim/csharp/index.js';
 import { buildFlow } from '../js/sim/csharp/flow.js';
 import { World } from '../js/sim/world.js';
 import { strip } from '../js/sim/shell.js';
+import { groupOf, isWorkspace, prepareWorld } from '../js/sim/practice-world.js';
 import { parseMarkdown } from '../js/core/markdown.js';
 import { setPronunciation, speechOf } from '../js/core/speech.js';
 
@@ -150,6 +151,22 @@ test('Терминал: Tab дописывает команду', () => {
   const w = new World();
   session(w, 'mkdir homework');
   assert.match(JSON.stringify(w.shell.complete('cd homew')), /homework/);
+});
+
+test('Пропуск: возврат к пропущенному шагу не засчитывает его сам', () => {
+  const lesson = json('content/lessons/02-git.json');
+  lesson.steps = lesson.sections.flatMap((s) => s.steps);
+  let checked = 0;
+  for (const step of lesson.steps.filter(isWorkspace)) {
+    const next = groupOf(lesson, step)[groupOf(lesson, step).indexOf(step) + 1];
+    if (!next) continue;
+    const saved = prepareWorld(lesson, next, null).snapshot(); // перешли дальше, решение шага проиграно
+    assert.ok(saved.done.includes(step.id));
+    const back = prepareWorld(lesson, step, structuredClone(saved));
+    assert.ok(!step.practice.goals.every((g) => back.check(g)), step.id);
+    checked++;
+  }
+  assert.ok(checked > 10);
 });
 
 // ---------- Озвучка ----------

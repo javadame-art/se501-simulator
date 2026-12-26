@@ -8,6 +8,7 @@ import { page } from './shell.js';
 export function homeworkView() {
   const status = (hw) => {
     if (store.isDone(hw.lesson, hw.step)) return ['done', 'сдано'];
+    if (store.isSkipped(hw.lesson, hw.step)) return ['none', 'пропущено'];
     const key = `${hw.lesson}/${hw.step}`;
     return store.code(key) || store.help[key] ? ['started', 'начато'] : ['none', 'не начато'];
   };

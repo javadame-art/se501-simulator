@@ -6,17 +6,21 @@ export const STATUS = { done: 'пройден', started: 'начат', none: 'н
 
 export function lessonProgress(lesson) {
   const doneSteps = lesson.steps.filter((s) => store.isDone(lesson.id, s.id)).length;
+  const skipped = lesson.steps.filter((s) => store.isSkipped(lesson.id, s.id));
   const quiz = store.quiz(lesson.id);
   const total = lesson.steps.length + 1;
   const done = doneSteps === lesson.steps.length && Boolean(quiz?.passed);
   const place = store.position(lesson.id);
   const opened = Boolean(place) && place !== lesson.steps[0].id;
   return {
-    doneSteps, steps: lesson.steps.length, quiz, done,
-    status: done ? 'done' : doneSteps || quiz || opened ? 'started' : 'none',
+    doneSteps, skipped, steps: lesson.steps.length, quiz, done,
+    status: done ? 'done' : doneSteps || skipped.length || quiz || opened ? 'started' : 'none',
     percent: Math.round(((doneSteps + (quiz?.passed ? 1 : 0)) / total) * 100),
   };
 }
+
+/** Подпись под уроком: сколько сделано на самом деле и сколько заданий пропущено. */
+export const progressText = (p) => `Сделано ${p.percent}%${p.skipped.length ? `, пропущено заданий: ${p.skipped.length}` : ''}`;
 
 /** Процент курса: только полностью пройденные уроки. */
 export function courseProgress() {
