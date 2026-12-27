@@ -1,5 +1,5 @@
 // Что считать пройденным. Все страницы берут статусы отсюда, чтобы цифры везде совпадали.
-import { course } from './content.js';
+import { course, partsOf } from './content.js';
 import { store } from './store.js';
 
 export const STATUS = { done: 'пройден', started: 'начат', none: 'не пройден' };
@@ -30,17 +30,33 @@ export function courseProgress() {
 
 export const nextLesson = (lesson) => course.lessons[course.lessons.indexOf(lesson) + 1] ?? null;
 
-/** Урок для большой карточки: начатый последним, а если он пройден, следующий по порядку. */
-export function currentLesson() {
-  const last = course.lessons.find((l) => l.id === store.last?.lesson);
-  if (last && !lessonProgress(last).done) return last;
-  const from = last ? course.lessons.indexOf(last) + 1 : 0;
-  return course.lessons.slice(from).find((l) => !lessonProgress(l).done) ?? course.lessons.find((l) => !lessonProgress(l).done) ?? course.lessons.at(-1);
+// ---------- Части урока ----------
+export function partProgress(lesson, part) {
+  const done = part.steps.filter((s) => store.isDone(lesson.id, s.id)).length;
+  const skipped = part.steps.filter((s) => store.isSkipped(lesson.id, s.id));
+  return { done, skipped, total: part.steps.length, status: done === part.steps.length ? 'done' : done || skipped.length ? 'started' : 'none', left: part.steps.length - done - skipped.length };
 }
+/** С какого шага открыть часть: первый несделанный, а в пройденной части самый первый. */
+export const partStart = (lesson, part) => part.steps.find((s) => !store.isDone(lesson.id, s.id) && !store.isSkipped(lesson.id, s.id)) ?? part.steps.find((s) => !store.isDone(lesson.id, s.id)) ?? part.steps[0];
 
-/** Шаг, с которого продолжать урок. */
-export function resumeStep(lesson) {
-  const saved = store.position(lesson.id);
-  if (saved === 'quiz' || lesson.steps.some((s) => s.id === saved)) return saved;
-  return lesson.steps[0].id;
+/** Дорожка курса: части урока, вопросы по уроку, отдельный тест. */
+export function trail() {
+  const nodes = course.lessons.flatMap((lesson) => {
+    const quiz = store.quiz(lesson.id);
+    const test = store.test(lesson.id);
+    return [
+      ...partsOf(lesson).map((part) => {
+        const p = partProgress(lesson, part);
+        return { lesson, kind: 'part', part, status: p.status, p, passed: p.left === 0 };
+      }),
+      { lesson, kind: 'quiz', status: quiz?.passed ? 'done' : quiz ? 'started' : 'none', result: quiz, passed: Boolean(quiz?.passed) },
+      lesson.test ? { lesson, kind: 'test', status: test?.passed ? 'done' : test ? 'started' : 'none', result: test, passed: Boolean(test?.passed) } : null,
+    ].filter(Boolean);
+  });
+  // Текущая часть: первая несделанная в уроке, где занимались в последний раз. Просто открытый урок не считается.
+  const last = nodes.findIndex((n) => n.lesson.id === store.last?.lesson && n.status !== 'none');
+  const place = nodes.findIndex((n) => n.kind === 'part' && n.status !== 'none' && n.lesson.id === store.last?.lesson && n.part.steps.some((s) => s.id === store.last.step));
+  const from = Math.max(0, place >= 0 ? place : last);
+  const now = nodes.slice(from).find((n) => !n.passed) ?? nodes.find((n) => !n.passed) ?? nodes.find((n) => n.status !== 'done') ?? null;
+  return { nodes, now };
 }

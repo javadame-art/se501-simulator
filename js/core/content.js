@@ -59,3 +59,26 @@ export function assemble(lessons, extraTerms = []) {
 
 export const lessonById = (id) => course.lessons.find((l) => l.id === id);
 export const stepById = (lesson, id) => lesson?.steps.find((s) => s.id === id);
+
+// ---------- Части урока ----------
+// Урок пройти за один раз трудно, поэтому он делится на короткие части: в каждой не больше пяти шагов одного раздела.
+
+const PART = 5;
+const partCache = new WeakMap();
+/** [{ n, title, piece, pieces, steps }]. Длинный раздел делится поровну: 11 шагов это 4, 4 и 3. */
+export function partsOf(lesson) {
+  if (partCache.has(lesson)) return partCache.get(lesson);
+  const parts = [];
+  for (const { title, steps } of lesson.sections) {
+    const pieces = Math.ceil(steps.length / PART);
+    let from = 0;
+    for (let piece = 1; piece <= pieces; piece++) {
+      const size = Math.floor(steps.length / pieces) + (piece <= steps.length % pieces ? 1 : 0);
+      parts.push({ n: parts.length + 1, title, piece, pieces, steps: steps.slice(from, from + size) });
+      from += size;
+    }
+  }
+  partCache.set(lesson, parts);
+  return parts;
+}
+export const partOf = (lesson, step) => partsOf(lesson).find((p) => p.steps.includes(step));

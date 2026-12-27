@@ -7,9 +7,9 @@ import { route, startRouter } from './core/router.js';
 import { loadAudioManifest } from './core/speech.js';
 import { keepStill } from './core/still.js';
 import { loadStore, store } from './core/store.js';
-import { applyTheme } from './views/shell.js';
-import { homeView } from './views/home.js';
-import { leaveLesson, lessonQuizView, lessonView } from './views/lesson.js';
+import { applyTheme } from './core/theme.js';
+import { homeView, leaveHome } from './views/home.js';
+import { leaveLesson, lessonQuizView, lessonView, partDoneView } from './views/lesson.js';
 import { testView } from './views/test.js';
 import { homeworkView } from './views/homework.js';
 import { trainerView } from './views/trainer.js';
@@ -25,13 +25,14 @@ const TITLES = { homework: 'Домашние задания', trainer: 'Трен
 function show({ name, parts }) {
   leaveLesson();
   leaveSandbox();
+  leaveHome();
   let view;
   let title = TITLES[name];
   if (name === 'lesson') {
     const lesson = lessonById(parts[0]);
     if (lesson) {
       title = lesson.title;
-      view = parts[1] === 'quiz' ? lessonQuizView(lesson) : lessonView(lesson, stepById(lesson, parts[1]) ?? lesson.steps[0]);
+      view = parts[1] === 'quiz' ? lessonQuizView(lesson) : /^part-\d+$/.test(parts[1] ?? '') ? partDoneView(lesson, Number(parts[1].slice(5))) : lessonView(lesson, stepById(lesson, parts[1]) ?? lesson.steps[0]);
     }
   }
   if (name === 'test' && lessonById(parts[0])?.test) {

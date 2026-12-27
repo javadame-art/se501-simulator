@@ -15,6 +15,7 @@ const blank = () => ({
   help: {}, // 'урок/шаг': { hints, solution }
   last: null, // { lesson, step }
   places: {}, // урок: шаг, на котором остановились
+  days: [], // дни, когда было что-то сделано: '2026-12-27'
 });
 const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true, lang: 'ru' };
 
@@ -34,6 +35,15 @@ export function loadStore() {
   } catch {
     // Повреждённые данные не должны мешать учиться: начинаем с чистого прогресса.
   }
+}
+
+const dayOf = (time) => {
+  const d = new Date(time);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+function markToday() {
+  const today = dayOf(Date.now());
+  if (!data.days.includes(today)) data.days = [...data.days, today].slice(-400);
 }
 
 let timer = 0;
@@ -76,6 +86,7 @@ export const store = {
     if (data.steps[`${lesson}/${step}`]) return;
     data.steps[`${lesson}/${step}`] = Date.now();
     delete data.skipped[`${lesson}/${step}`];
+    markToday();
     save();
   },
   isSkipped: (lesson, step) => Boolean(data.skipped[`${lesson}/${step}`]),
@@ -92,6 +103,16 @@ export const store = {
     save();
   },
   position: (lesson) => data.places[lesson] ?? null,
+  /** Сколько дней подряд идут занятия. Сегодняшний день ещё не прошёл, поэтому серия не обрывается, если сегодня ничего не сделано. */
+  get streak() {
+    const days = new Set([...data.days, ...Object.values(data.steps).map(dayOf)]);
+    const at = new Date();
+    const today = days.has(dayOf(at));
+    if (!today) at.setDate(at.getDate() - 1);
+    let count = 0;
+    for (; days.has(dayOf(at)); at.setDate(at.getDate() - 1)) count++;
+    return { count, today };
+  },
 
   quiz: (lesson) => data.quiz[lesson] ?? null,
   exam: (id) => data.exams[id] ?? null,
@@ -100,6 +121,7 @@ export const store = {
   saveScore(kind, id, percent, pass, right = 0, total = 0) {
     const old = data[kind][id];
     data[kind][id] = { best: Math.max(old?.best ?? 0, percent), last: percent, passed: Boolean(old?.passed) || percent >= pass, attempts: [...(old?.attempts ?? []), { at: Date.now(), percent, right, total }].slice(-50) };
+    markToday();
     save();
   },
 

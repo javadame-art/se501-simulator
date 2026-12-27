@@ -64,7 +64,7 @@ export function quizSession({ questions, exam = false, pass = 70, repeat = false
       fill(foot, button(at >= queue.length && !endless ? 'Показать результат' : 'Следующий вопрос', { icon: 'next', kind: 'primary', onclick: next }));
       foot.querySelector('button').focus({ preventScroll: true });
     } });
-    fill(stage, card, foot);
+    fill(stage, answers.some((a) => a.q === q) ? h('p.again', icon('reset', 18), 'Здесь была ошибка. Попробуй ещё раз') : null, card, foot);
     if (el.isConnected && stage.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
     return undefined;
   };

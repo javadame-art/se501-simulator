@@ -6,7 +6,8 @@ import { renderBlock, renderMarkdown } from '../core/render.js';
 import { go } from '../core/router.js';
 import { audioFor, bestVoice, speaker, speechOf, speechSupported } from '../core/speech.js';
 import { store } from '../core/store.js';
-import { lessonProgress, nextLesson, progressText } from '../core/progress.js';
+import { partOf, partsOf } from '../core/content.js';
+import { lessonProgress, nextLesson, partProgress, partStart, progressText } from '../core/progress.js';
 import { mountPractice } from '../panels/practice.js';
 import { openSettings, rateSelect, voiceSelect } from './shell.js';
 import { pick, quizSession } from './quiz.js';
@@ -26,25 +27,30 @@ const exit = (lesson) => {
 };
 
 function frame(lesson, position, content, nav) {
-  const total = lesson.steps.length + 1;
+  // Полоска и счёт показывают короткую часть урока, а не весь урок.
+  const part = position === 'quiz' ? null : partOf(lesson, lesson.steps[position]);
+  const total = part?.steps.length ?? 1;
+  const now = part ? position - part.steps[0].index + 1 : 1;
   const bar = h('header.top.lesson-top.glass-bar',
     button('Уроки', { icon: 'back', kind: 'glass leave', title: 'Выйти к списку уроков', onclick: () => exit(lesson) }),
-    h('div.lesson-name', h('strong', lesson.title), h('span', position === 'quiz' ? 'Проверь себя' : `Шаг ${position + 1} из ${lesson.steps.length}`)),
+    h('div.lesson-name', h('strong', lesson.title), h('span', part ? `Шаг ${now} из ${total}` : 'Проверь себя')),
     h('div.top-actions', button('', { icon: 'list', kind: 'glass round', title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings })),
-    h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс урока', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': position === 'quiz' ? total : position + 1 }, h('i', { style: `width:${((position === 'quiz' ? total : position + 1) / total) * 100}%` })));
+    h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс части', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': now }, h('i', { style: `width:${(now / total) * 100}%` })));
   return h('div.lesson', bar, content, nav);
 }
 
-function lessonMenu(lesson, position) {
+/** Все шаги урока списком. Из него можно открыть любой. */
+export function lessonMenu(lesson, position) {
   const item = (id, title, done, now, skipped = false) => h('li', h('button', { type: 'button', class: `${done ? 'done' : ''} ${now ? 'now' : ''}`, 'aria-current': now ? 'step' : null, onclick: () => {
     close();
     go('lesson', lesson.id, id);
   } }, icon(done ? 'check' : 'next', 16), h('span', title), skipped ? h('small.skipped', 'пропущено') : null));
   const close = dialog({ title: `Урок ${lesson.number}. ${lesson.title}`, body: h('div.toc',
-    button('Выйти к списку уроков', { icon: 'home', kind: 'wide-btn', onclick: () => {
+    position === -1 ? null : button('Выйти к списку уроков', { icon: 'home', kind: 'wide-btn', onclick: () => {
       close();
       exit(lesson);
     } }),
+    position === -1 ? h('p', lesson.summary) : null,
     h('p.muted', progressText(lessonProgress(lesson))),
     lesson.sections.map((s) => h('section', h('h3', s.title), h('ol', s.steps.map((st) => item(st.id, st.title, store.isDone(lesson.id, st.id), st.index === position, store.isSkipped(lesson.id, st.id)))))),
     h('section', h('h3', 'Проверка'), h('ol', item('quiz', 'Проверь себя: вопросы с объяснениями', store.quiz(lesson.id)?.passed, position === 'quiz')))) });
@@ -61,7 +67,9 @@ export function lessonView(lesson, step) {
   leaveLesson();
   store.setLast(lesson.id, step.id);
   const prev = lesson.steps[step.index - 1];
-  const next = lesson.steps[step.index + 1];
+  const part = partOf(lesson, step);
+  // После последнего шага части показываем итог, а не сразу следующий раздел.
+  const forwardTo = part.steps.at(-1) === step ? `part-${part.n}` : lesson.steps[step.index + 1].id;
   const p = step.practice;
   let solved = !p || store.isDone(lesson.id, step.id);
   let hintAt = 0;
@@ -72,14 +80,14 @@ export function lessonView(lesson, step) {
   const forward = button('Далее', { icon: 'next', kind: 'primary big next', disabled: !solved && !skipped, onclick: () => {
     if (solved) store.markDone(lesson.id, step.id);
     cameByNext = true;
-    go('lesson', lesson.id, next?.id ?? 'quiz');
+    go('lesson', lesson.id, forwardTo);
   } });
   const skip = () => {
     const first = !lesson.steps.some((s) => store.isSkipped(lesson.id, s.id));
     store.markSkipped(lesson.id, step.id);
     if (first) toast('Задание пропущено. Вернуться к нему можно через меню урока');
     cameByNext = true;
-    go('lesson', lesson.id, next?.id ?? 'quiz');
+    go('lesson', lesson.id, forwardTo);
   };
   const navNote = h('span.nav-note', solved ? null : [
     h('button.link', { type: 'button', onclick: () => task.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, h('span.long', skipped ? 'Задание пропущено. Выполни его, и шаг засчитается' : 'Выполни задание, и «Далее» включится'), h('span.short', skipped ? 'Пропущено' : 'К заданию')),
@@ -189,6 +197,29 @@ function voicePlayer(lesson, step, blocks) {
   return { el, off };
 }
 
+// ---------- Часть пройдена ----------
+
+export function partDoneView(lesson, n) {
+  leaveLesson();
+  const parts = partsOf(lesson);
+  const part = parts[n - 1] ?? parts[0];
+  const p = partProgress(lesson, part);
+  const next = parts[part.n];
+  const { count } = store.streak;
+  const rest = p.total - p.done;
+  const title = p.status === 'done' ? 'Часть пройдена!' : 'Почти готово';
+  const forward = next ? { label: `Дальше: ${next.title}`, to: partStart(lesson, next).id } : { label: 'Дальше: проверь себя', to: 'quiz' };
+  return h('main.part-end', { id: 'main', class: p.status },
+    h('div.part-mark', icon(p.status === 'done' ? 'check' : 'steps', 54)),
+    h('h1', title),
+    h('p.lead', p.status === 'done' ? [part.title, part.pieces > 1 ? ['. ', `Часть ${part.piece} из ${part.pieces}`] : null] : p.skipped.length ? `Пропущено заданий: ${p.skipped.length}. Когда выполнишь их, часть станет зелёной.` : `Осталось шагов: ${rest}. Когда пройдёшь их, часть станет зелёной.`),
+    count ? h('p.streak.on', icon('flame', 26), h('b', plural(count, 'день подряд', 'дня подряд', 'дней подряд'))) : null,
+    h('div.part-actions',
+      button(forward.label, { icon: 'next', kind: 'primary big', onclick: () => go('lesson', lesson.id, forward.to) }),
+      rest ? button(p.skipped.length ? 'Сделать пропущенное' : 'Пройти оставшееся', { icon: 'steps', kind: 'glass big', onclick: () => go('lesson', lesson.id, partStart(lesson, part).id) }) : null,
+      button('На главную', { icon: 'home', kind: 'quiet big', onclick: () => go('home') })));
+}
+
 // ---------- Тест в конце урока ----------
 
 export function lessonQuizView(lesson) {
@@ -199,12 +230,12 @@ export function lessonQuizView(lesson) {
   const main = h('main.lesson-main.one', { id: 'main' });
   const saved = store.quiz(lesson.id);
   const start = () => fill(main, h('article.lesson-text', h('h1', 'Проверь себя'), quizSession({
-    questions: pick(quiz.questions, quiz.size ?? 8), pass,
+    questions: pick(quiz.questions, quiz.size ?? 8), pass, repeat: true,
     onFinish: ({ percent, right, total }) => store.saveScore('quiz', lesson.id, percent, pass, right, total),
     actions: ({ passed }) => finishActions(lesson, passed, start),
   })));
   fill(main, h('article.lesson-text', h('h1', 'Проверь себя'),
-    h('p', `${plural(quiz.size ?? 8, 'вопрос', 'вопроса', 'вопросов')} по уроку. После каждого ответа сразу будет объяснение. Чтобы урок засчитался, нужно ${pass}%.`),
+    h('p', `${plural(quiz.size ?? 8, 'вопрос', 'вопроса', 'вопросов')} по уроку. После каждого ответа сразу будет объяснение, а вопрос с ошибкой вернётся ещё раз. Чтобы урок засчитался, нужно ${pass}%.`),
     saved ? h('p.verdict', { class: saved.passed ? 'ok' : 'bad' }, icon(saved.passed ? 'check' : 'reset', 22), `Прошлый результат: ${saved.last}%, лучший: ${saved.best}%`) : null,
     h('div.row.start', button(saved ? 'Пройти ещё раз' : 'Начать тест', { kind: 'primary big', onclick: start }), ...(saved?.passed ? finishActions(lesson, true, null) : []))));
   const last = lesson.steps.at(-1);

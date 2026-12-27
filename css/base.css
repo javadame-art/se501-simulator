@@ -153,3 +153,5 @@ input[type=range]{accent-color:var(--accent);min-height:28px}
 body:has(.lesson-nav) .toasts{bottom:92px}
 @media (max-width:640px){.toasts{bottom:88px}body:has(.lesson-nav) .toasts{bottom:138px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+/* Заголовок только для программ чтения с экрана. */
+.only-read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

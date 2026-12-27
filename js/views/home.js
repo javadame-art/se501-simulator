@@ -1,116 +1,120 @@
-// Главный экран: карточка текущего урока, прогресс и лента всех уроков.
-import { button, copyText, dialog, fill, h, plural, saveFile, toast } from '../core/dom.js';
+// Главный экран: дорожка курса. Каждый урок поделён на короткие части, открытая сейчас часть выделена.
+import { button, dialog, h, plural } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { course } from '../core/content.js';
-import { STATUS, courseProgress, currentLesson, lessonProgress, progressText, resumeStep } from '../core/progress.js';
-import { buildReport, reportFile, reportText, restoreFrom } from '../core/report.js';
+import { lessonProgress, partStart, trail } from '../core/progress.js';
 import { go } from '../core/router.js';
 import { store } from '../core/store.js';
 import { shapePath } from '../panels/flow-shapes.js';
-import { applyTheme, page } from './shell.js';
+import { lessonMenu } from './lesson.js';
+import { page } from './shell.js';
 
-// Урок на карте отмечен фигурой блок-схемы, которая ему подходит по смыслу.
-export function lessonShape(lesson, big = false) {
-  const [w, hh] = big ? [132, 92] : [72, 50];
-  const shape = lesson.shape ?? 'process';
-  const { status } = lessonProgress(lesson);
-  const el = h('span.shape', { class: status });
-  el.innerHTML = `<svg viewBox="-3 -3 ${w + 6} ${hh + 6}" width="${w + 6}" height="${hh + 6}" aria-hidden="true"><path d="${shapePath(shape, w, hh)}"/></svg><b>${lesson.number}</b>`;
-  return el;
+// Дорожка читается как блок-схема: части урока это действия, вопросы это ромб, тест это конец.
+const SHAPES = { part: ['process', 86, 60], quiz: ['decision', 108, 76], test: ['terminal', 102, 60], exam: ['terminal', 102, 60] };
+const BEND = [-64, -26, 26, 64, 26, -26];
+const ROW = 116;
+const outline = (shape, w, hh) => (shape === 'process' ? `M16 0H${w - 16}Q${w} 0 ${w} 16V${hh - 16}Q${w} ${hh} ${w - 16} ${hh}H16Q0 ${hh} 0 ${hh - 16}V16Q0 0 16 0Z` : shapePath(shape, w, hh));
+let cleanup = () => {};
+export function leaveHome() {
+  cleanup();
+  cleanup = () => {};
 }
 
-/** Плавно превращает карточку в экран урока. */
-export function openLesson(lesson, card) {
-  const move = () => go('lesson', lesson.id, resumeStep(lesson));
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return move();
-  card.style.viewTransitionName = 'lesson';
-  const t = document.startViewTransition(() => new Promise((done) => {
-    addEventListener('hashchange', () => setTimeout(done, 0), { once: true });
-    move();
+export function open(node) {
+  const { lesson, kind, part } = node;
+  if (kind === 'exam') go('exams');
+  else if (kind === 'test') go('test', lesson.id);
+  else go('lesson', lesson.id, kind === 'quiz' ? 'quiz' : partStart(lesson, part).id);
+}
+const nameOf = ({ kind, part, lesson }) => (kind === 'part' ? part.title : kind === 'quiz' ? 'Проверь себя' : kind === 'test' ? `Тест урока ${lesson.number}` : 'Итоговые экзамены');
+const noteOf = ({ kind, status, p, part, result }) => {
+  if (kind === 'exam') return '';
+  if (kind === 'quiz' || kind === 'test') return status === 'done' ? `пройден на ${result.best}%` : status === 'started' ? `лучший результат ${result.best}%` : kind === 'quiz' ? 'вопросы с объяснениями' : 'без подсказок';
+  if (status === 'done') return 'пройдено';
+  if (p.skipped.length) return `пропущено: ${p.skipped.length}`;
+  if (status === 'started') return `сделано ${p.done} из ${p.total}`;
+  return part.pieces > 1 ? `часть ${part.piece} из ${part.pieces}` : plural(p.total, 'шаг', 'шага', 'шагов');
+};
+
+/** Окно части: что внутри и кнопка. Закрытых частей нет, вперёд тоже можно. */
+function preview(node, ahead) {
+  const { lesson, kind, part, status } = node;
+  const label = status === 'done' ? 'Повторить' : status === 'started' ? 'Продолжить' : ahead ? 'Перейти сюда' : 'Начать';
+  const close = dialog({ title: nameOf(node), body: h('div.node-info',
+    h('p.muted', `Урок ${lesson.number}. ${lesson.title}`),
+    kind === 'part' ? h('ul', part.steps.map((s) => h('li', { class: store.isDone(lesson.id, s.id) ? 'done' : '' }, icon(store.isDone(lesson.id, s.id) ? 'check' : 'next', 16), h('span', s.title), store.isSkipped(lesson.id, s.id) ? h('small.skipped', 'пропущено') : null)))
+      : h('p', kind === 'quiz' ? 'Вопросы по всему уроку. После каждого ответа сразу будет объяснение, а ошибки вернутся ещё раз.' : 'Отдельный тест без подсказок. Правильные ответы откроются в конце.'),
+    ahead && status === 'none' ? h('p.muted', 'Обычно сюда приходят после предыдущих частей, но можно начать и сейчас.') : null),
+  actions: [{ label, kind: 'primary big', onclick: () => {
+    close();
+    open(node);
+    return false;
+  } }] });
+}
+
+function unit(title, head, nodes, now, passedNow) {
+  const rows = nodes.map((n) => (n === now ? ROW + 34 : ROW));
+  const points = nodes.map((_, i) => [130 + BEND[i % BEND.length], rows.slice(0, i).reduce((a, b) => a + b, 0) + rows[i] / 2]);
+  const height = rows.reduce((a, b) => a + b, 0);
+  const lines = points.slice(1).map(([x, y], i) => {
+    const [px, py] = points[i];
+    const mid = (py + y) / 2;
+    return `<path class="${nodes[i].status === 'done' ? 'done' : ''}" d="M${px} ${py}C${px} ${mid} ${x} ${mid} ${x} ${y}"/>`;
+  }).join('');
+  const track = h('div.unit-line', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 260 ${height}" width="260" height="${height}">${lines}</svg>` });
+  const list = h('ol.unit-nodes', { style: `height:${height}px` }, nodes.map((node, i) => {
+    const x = BEND[i % BEND.length];
+    const [shape, w, hh] = SHAPES[node.kind];
+    const ahead = passedNow(node);
+    const go2 = () => (node.kind === 'exam' ? open(node) : preview(node, ahead));
+    const btn = h('button.node-btn', { type: 'button', 'aria-label': [node.lesson ? t(`Урок ${node.lesson.number}.`) : '', t(nameOf(node))].join(' ').trim(), onclick: go2 });
+    btn.innerHTML = `<svg viewBox="-4 -4 ${w + 8} ${hh + 8}" width="${w + 8}" height="${hh + 8}" aria-hidden="true"><path d="${outline(shape, w, hh)}"/></svg>`;
+    btn.append(node.status === 'done' ? icon('check', 28) : node.kind === 'part' ? h('b', String(node.part.n)) : icon({ quiz: 'hint', test: 'edit', exam: 'cup' }[node.kind], 26));
+    return h('li.node', { class: `${node.status} ${node.p?.skipped.length ? 'missed' : ''} ${node === now ? 'now' : ''} ${x < 0 ? 'right' : 'left'}`, 'aria-current': node === now ? 'step' : null, style: `--x:${x}px;--half:${w / 2}px;height:${rows[i]}px` }, btn,
+      h('div.node-label', { onclick: (e) => !e.target.closest('button') && go2() }, h('strong', nameOf(node)), h('small', noteOf(node)),
+        node === now ? button(node.status === 'started' ? 'Продолжить' : 'Начать', { kind: 'primary small', onclick: () => open(node) }) : null));
   }));
-  // Браузер отменяет анимацию, если экран повернули или изменили размер. Урок при этом всё равно откроется.
-  t.ready.catch(() => {});
-  t.finished.catch(() => {}).finally(() => {
-    card.style.viewTransitionName = '';
-  });
-  return t;
+  return h('section.unit', { 'aria-label': title }, head, h('div.unit-path', track, list));
 }
 
 export function homeView() {
-  const lesson = currentLesson();
-  const p = lessonProgress(lesson);
-  const all = courseProgress();
-  const step = lesson.steps.find((s) => s.id === resumeStep(lesson));
-  const card = h('article.hero-card', { onclick: (e) => !e.target.closest('button') && openLesson(lesson, card) },
-    lessonShape(lesson, true),
-    h('h1', lesson.title), h('p', lesson.summary),
-    p.status === 'started' ? h('div.hero-progress', h('p', progressText(p)), h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс урока', 'aria-valuenow': p.percent, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${p.percent}%` }))) : null,
-    p.status === 'started' && step ? h('p.muted', `Остановились на шаге ${step.index + 1} из ${lesson.steps.length}: ${step.title}`) : null,
-    button(p.done ? `Повторить урок ${lesson.number}` : p.status === 'started' ? `Продолжить урок ${lesson.number}` : `Начать урок ${lesson.number}`, { kind: 'primary big', onclick: () => openLesson(lesson, card) }));
+  const { nodes, now } = trail();
+  const at = now ? nodes.indexOf(now) : nodes.length;
+  const ahead = (n) => nodes.indexOf(n) > at;
+  const parts = nodes.filter((n) => n.kind === 'part');
+  const { count, today } = store.streak;
+
+  const units = course.lessons.map((lesson) => {
+    const p = lessonProgress(lesson);
+    const head = h('header.unit-head', { class: p.status },
+      h('div', h('small', `Урок ${lesson.number}`), h('h2', lesson.title)),
+      h('b.unit-percent', p.done ? icon('check', 22) : `${p.percent}%`),
+      button('', { icon: 'list', kind: 'glass round', title: 'Все шаги урока', onclick: () => lessonMenu(lesson, -1) }));
+    return unit(lesson.title, head, nodes.filter((n) => n.lesson === lesson), now, ahead);
+  });
+  const exam = { kind: 'exam', status: 'none' };
+  units.push(unit('Итоговые экзамены', h('header.unit-head', h('div', h('small', 'Конец курса'), h('h2', 'Экзамены'))), [exam], now ?? exam, ahead));
+
+  const root = h('div.trail', units);
+  const jump = button('', { icon: 'down', kind: 'glass round jump', title: 'К текущей части', hidden: true, onclick: () => root.querySelector('.node.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) });
+  requestAnimationFrame(() => {
+    const target = root.querySelector('.node.now');
+    if (!root.isConnected || !target) return;
+    if (target.getBoundingClientRect().bottom > innerHeight - 40) target.scrollIntoView({ block: 'center' });
+    const watch = new IntersectionObserver(([e]) => {
+      jump.hidden = e.isIntersecting;
+      jump.classList.toggle('to-top', e.boundingClientRect.top < 0);
+    });
+    watch.observe(target);
+    cleanup = () => watch.disconnect();
+  });
 
   return page('home', [
+    h('h1.only-read', course.title),
     course.author ? h('p.author', 'Сделано: ', h('b', course.author)) : null,
-    h('div.hero', card),
-    h('section.progress-row',
-      h('div.progress-main', h('p', h('b', `${all.percent}%`), ` пройдено ${all.done} из ${plural(all.total, 'урока', 'уроков', 'уроков')}`), h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс курса', 'aria-valuenow': all.percent, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${all.percent}%` }))),
-      h('div.row.start', button('Отчёт для разбора', { icon: 'file', kind: 'glass', onclick: makeReport }), button('Загрузить прогресс', { icon: 'up', kind: 'glass', onclick: loadProgress }), button('Сбросить', { icon: 'reset', kind: 'quiet', title: 'Сбросить прогресс', onclick: resetProgress }))),
-    h('section.map', h('h2', 'Все уроки по порядку'), h('ol.lessons', course.lessons.map((l) => {
-      const lp = lessonProgress(l);
-      const t = store.test(l.id);
-      const row = h('li', { class: `${lp.status} ${l === lesson ? 'now' : ''}` }, h('button.lesson-row', { type: 'button', onclick: () => openLesson(l, row) },
-        lessonShape(l),
-        h('span.lesson-info', h('strong', l.title), h('span', l.summary), lp.status === 'started' ? h('span.track', h('i', { style: `width:${lp.percent}%` })) : null),
-        h('span.lesson-state', { class: lp.status }, lp.done ? icon('check', 18) : null, lp.status === 'started' ? `сделано ${lp.percent}%` : STATUS[lp.status], lp.skipped.length ? h('small', `пропущено: ${lp.skipped.length}`) : null)),
-      l.test ? h('div.test-side', button(`Тест урока ${l.number}`, { icon: 'edit', kind: 'glass small', onclick: () => go('test', l.id) }), h('small', { class: t?.passed ? 'ok' : '' }, testStatus(t))) : null);
-      return row;
-    }))),
+    h('p.streak', { class: today ? 'on' : '' }, icon('flame', 24), h('span', count ? h('b', plural(count, 'день подряд', 'дня подряд', 'дней подряд')) : 'Начни серию дней сегодня'),
+      h('span.muted', `Частей пройдено: ${parts.filter((n) => n.status === 'done').length} из ${parts.length}`)),
+    root, jump,
   ]);
-}
-
-export const testStatus = (t) => (t?.passed ? `пройден на ${t.best}%` : t ? `не пройден, лучший ${t.best}%` : 'не пройден');
-
-function makeReport() {
-  const report = buildReport();
-  const text = reportText(report);
-  const file = () => saveFile('progress-report.json', reportFile(report), 'application/json');
-  const phone = matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare);
-  if (!phone) file();
-  copyText(text);
-  dialog({ title: 'Отчёт готов', wide: true, body: [
-    h('p', phone ? 'Нажми «Сохранить файл» и выбери «Сохранить в Файлы»: из этого файла можно вернуть весь прогресс. А текст отчёта уже скопирован, его можно вставить в чат.' : 'Файл progress-report.json скачивается, а этот текст уже в буфере обмена. Вставь его в чат сочетанием Ctrl+V.'),
-    h('textarea.field.mono', { rows: 14, readOnly: true, 'aria-label': 'Текст отчёта', value: text }),
-  ], actions: [{ label: phone ? 'Сохранить файл' : 'Скачать ещё раз', onclick: () => (file(), false) }, { label: 'Скопировать ещё раз', onclick: () => (copyText(text), false) }, { label: 'Готово', kind: 'primary' }] });
-}
-
-function loadProgress() {
-  const input = h('input', { type: 'file', accept: '.json,application/json' });
-  const note = h('p', { role: 'status' });
-  const close = dialog({ title: 'Загрузить прогресс', body: [
-    h('p', 'Выбери файл progress-report.json с другого устройства. Прогресс на этом устройстве заменится тем, что в файле.'),
-    h('label.drop', input, h('span', 'Выбрать файл')), note,
-  ], actions: [{ label: 'Отмена' }] });
-  input.addEventListener('change', async () => {
-    try {
-      restoreFrom(await input.files[0].text());
-      close();
-      applyTheme();
-      toast('Прогресс восстановлен', 'ok');
-      go('home');
-      dispatchEvent(new Event('app:refresh'));
-    } catch (e) {
-      note.className = 'bad-text';
-      fill(note, e.message);
-    }
-  });
-}
-
-function resetProgress() {
-  dialog({ title: 'Сбросить прогресс?', body: h('p', 'Пройденные шаги, результаты тестов и твой код удалятся на этом устройстве. Вернуть их можно только из файла отчёта, поэтому сначала скачай его.'), actions: [
-    { label: 'Отмена' },
-    { label: 'Сбросить всё', kind: 'danger', onclick: () => {
-      store.reset();
-      toast('Прогресс сброшен');
-      dispatchEvent(new Event('app:refresh'));
-    } },
-  ] });
 }

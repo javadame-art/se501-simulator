@@ -15,6 +15,7 @@ import { strip } from '../js/sim/shell.js';
 import { groupOf, isWorkspace, prepareWorld } from '../js/sim/practice-world.js';
 import { localize, setLanguage, t } from '../js/core/i18n.js';
 import { checkCode } from '../js/core/code-check.js';
+import { partsOf } from '../js/core/content.js';
 import { inline, parseMarkdown } from '../js/core/markdown.js';
 import { setPronunciation, speechOf } from '../js/core/speech.js';
 
@@ -321,6 +322,18 @@ test('GitHub: Pull Request засчитывается, только если с�
   };
   assert.equal(make('echo "Анна" >> names.txt'), true);
   assert.equal(make('echo "Анна" > names.txt'), false);
+});
+
+// ---------- Дорожка курса ----------
+
+test('Части урока: не больше пяти шагов, ни один шаг не потерян, порядок прежний', () => {
+  for (const f of json('content/index.json').lessons) {
+    const lesson = json(`content/lessons/${f}`);
+    const parts = partsOf(lesson);
+    assert.ok(parts.every((p) => p.steps.length >= 1 && p.steps.length <= 5), f);
+    assert.deepEqual(parts.flatMap((p) => p.steps.map((x) => x.id)), lesson.sections.flatMap((x) => x.steps.map((y) => y.id)));
+    assert.ok(lesson.sections.every((x) => x.steps.every((y) => !/^part-\d+$/.test(y.id) && y.id !== 'quiz')), 'эти имена заняты экранами урока');
+  }
 });
 
 // ---------- Перевод ----------

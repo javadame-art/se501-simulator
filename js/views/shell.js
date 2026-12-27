@@ -4,16 +4,10 @@ import { LANGUAGES } from '../core/i18n.js';
 import { href } from '../core/router.js';
 import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
 import { flush, store } from '../core/store.js';
+import { applyTheme } from '../core/theme.js';
+import { progressTools } from './progress-tools.js';
 
 const NAV = [['home', 'Уроки'], ['homework', 'Домашние задания'], ['trainer', 'Тренажёр'], ['exams', 'Экзамены'], ['cheatsheet', 'Шпаргалка'], ['glossary', 'Глоссарий'], ['sandbox', 'Песочница']];
-
-export function applyTheme() {
-  const { theme } = store.settings;
-  const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#12171b' : '#fbfbf9');
-}
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 export function page(name, content) {
   const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, label)));
@@ -66,6 +60,7 @@ export function openSettings() {
     h('section', h('h3', 'Тема'), theme),
     h('section', h('h3', 'Озвучка'), h('div.row.start', h('label.stack', 'Голос', voiceSelect()), h('label.stack', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),
-    h('section', h('h3', 'Терминал'), toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.'))) });
+    h('section', h('h3', 'Терминал'), toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.')),
+    h('section', h('h3', 'Прогресс'), progressTools())) });
 }
 export { toast };
