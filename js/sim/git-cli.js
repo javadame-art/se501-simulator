@@ -1,7 +1,7 @@
 // Команда git: разбирает аргументы, меняет репозиторий и печатает то же, что настоящий Git.
 import {
   addCommit, ancestors, compareTrees, copyCommits, currentBranch, diffLines, headId, headTree, history, ignoreMatcher,
-  isAncestor, isClean, mergeBase, mergeTrees, newRepo, refNames, resolveRef, setHead, short, status,
+  isAncestor, isClean, makeId, mergeBase, mergeTrees, newRepo, refNames, resolveRef, setHead, short, status,
 } from './git.js';
 import { base, join, resolve } from './fs.js';
 import { ME } from './github.js';
@@ -16,7 +16,7 @@ export const C = paint('c');
 export const B = paint('b');
 export const HINT = paint('h');
 
-const SUB = ['init', 'status', 'add', 'commit', 'log', 'diff', 'show', 'branch', 'checkout', 'switch', 'merge', 'rebase', 'remote', 'push', 'pull', 'fetch', 'clone', 'config', 'restore', 'reset', 'rm', 'tag', 'revert', 'help', 'mv'];
+const SUB = ['init', 'status', 'add', 'commit', 'log', 'diff', 'show', 'branch', 'checkout', 'switch', 'merge', 'rebase', 'remote', 'push', 'pull', 'fetch', 'clone', 'config', 'restore', 'reset', 'rm', 'tag', 'revert', 'stash', 'cherry-pick', 'help', 'mv'];
 export { SUB as GIT_COMMANDS };
 
 export class GitFail extends Error {
@@ -65,7 +65,7 @@ class GitCli {
       fail('fatal: not a git repository (or any of the parent directories): .git', 'Эта папка не репозиторий. Перейди в нужную папку командой cd или создай репозиторий: git init.');
     }
     this.repo = this.fs.get(this.root).git;
-    this[{ switch: 'switchCmd', rm: 'remove', mv: 'moveCmd' }[cmd] ?? cmd](rest);
+    this[{ switch: 'switchCmd', rm: 'remove', mv: 'moveCmd', 'cherry-pick': 'cherryPick' }[cmd] ?? cmd](rest);
     return this.out;
   }
 
@@ -76,7 +76,9 @@ class GitCli {
       'Каждый день:      git status, git add, git commit, git diff, git log, git show',
       'Ветки:            git branch, git switch, git checkout, git merge, git rebase, git tag',
       'Удалённый:        git remote, git push, git fetch, git pull',
-      'Исправить ошибку: git restore, git reset, git rm, git revert',
+      'Исправить ошибку: git restore, git reset, git rm, git revert, git commit --amend',
+      'Отложить:         git stash, git stash pop',
+      'Взять коммит:     git cherry-pick',
     ];
   }
 
@@ -138,7 +140,7 @@ class GitCli {
       return this.out;
     }
     node.git = newRepo();
-    if (b) node.git.head = { branch: b };
+    if (b ?? this.world.cfg.branch) node.git.head = { branch: b ?? this.world.cfg.branch };
     this.print(`Initialized empty Git repository in ${this.world.show(path)}/.git/`);
     this.hint('Создан пустой репозиторий: в папке появилась скрытая папка .git, в ней Git хранит всю историю.');
     return this.out;
@@ -148,12 +150,12 @@ class GitCli {
     const { cfg } = this.world;
     const plain = args.filter((a) => !a.startsWith('-'));
     if (args.includes('--list') || args.includes('-l')) {
-      this.print(...(cfg.name ? [`user.name=${cfg.name}`] : []), ...(cfg.email ? [`user.email=${cfg.email}`] : []), 'init.defaultbranch=main', 'core.autocrlf=true');
+      this.print(...(cfg.name ? [`user.name=${cfg.name}`] : []), ...(cfg.email ? [`user.email=${cfg.email}`] : []), `init.defaultbranch=${cfg.branch ?? 'main'}`, 'core.autocrlf=true');
       if (!cfg.name || !cfg.email) this.hint('Имя или почта ещё не настроены.');
       return this.out;
     }
     const [key, value] = plain;
-    const field = { 'user.name': 'name', 'user.email': 'email' }[key?.toLowerCase()];
+    const field = { 'user.name': 'name', 'user.email': 'email', 'init.defaultbranch': 'branch' }[key?.toLowerCase()];
     if (!key) fail('usage: git config [--global] <name> <value>', 'Например: git config --global user.name "Анна"');
     if (value === undefined) {
       this.print(field ? cfg[field] || '' : '');
@@ -430,9 +432,13 @@ class GitCli {
       : names.length ? names.map((r) => resolveRef(repo, r) ?? fail(`fatal: ambiguous argument '${r}': unknown revision or path not in the working tree.`, 'Такой ветки или коммита нет.')) : [headId(repo)];
     let list = history(repo, ...starts);
     if (n) list = list.slice(0, Number(n));
-    const graph = args.includes('--graph');
+    const graph = args.includes('--graph') ? new Lanes() : null;
     list.forEach((c, i) => {
-      const star = graph ? `${R('*')} ` : '';
+      if (graph) {
+        this.logGraph(graph, c, oneline);
+        return;
+      }
+      const star = '';
       if (oneline) {
         this.print(`${star}${Y(short(c.id))}${this.decorate(c.id)} ${c.msg.split('\n')[0]}`);
         return;
@@ -442,6 +448,16 @@ class GitCli {
       if (c.parents.length > 1) this.print(`Merge: ${c.parents.map(short).join(' ')}`);
       this.print(`Author: ${c.author} <${c.email}>`, `Date:   ${gitDate(c.time)}`, '', ...c.msg.split('\n').map((l) => `    ${l}`));
     });
+  }
+
+  // Одна запись журнала с рисунком веток слева.
+  logGraph(lanes, c, oneline) {
+    this.print(...lanes.join(c.id));
+    const [star, side] = lanes.place(c.id, c.parents.length > 1);
+    const title = c.msg.split('\n')[0];
+    if (oneline) this.print(`${star}${Y(short(c.id))}${this.decorate(c.id)} ${title}`);
+    else this.print(`${star}${Y(`commit ${c.id}`)}${this.decorate(c.id)}`, `${side}Author: ${c.author} <${c.email}>`, `${side}Date:   ${gitDate(c.time)}`, side, `${side}    ${title}`, side);
+    this.print(...lanes.next(c));
   }
 
   printDiff(path, before, after) {
@@ -867,6 +883,100 @@ class GitCli {
     this.hint('Создан новый коммит, который отменяет изменения старого. История не переписана, это безопасно и после push.');
   }
 
+  // Переносит в текущую ветку один коммит из другой.
+  cherryPick(args) {
+    const { repo } = this;
+    const name = args.find((a) => !a.startsWith('-'));
+    const id = name && resolveRef(repo, name);
+    if (!id) fail(`fatal: bad revision '${name ?? ''}'`, 'Напиши хеш коммита, который хочешь взять: git cherry-pick 4fb7f02. Хеш видно в git log --oneline имя-ветки.');
+    this.requireClean('cherry-pick');
+    const c = repo.commits[id];
+    const before = headTree(repo);
+    const { tree, conflicts } = mergeTrees(repo.commits[c.parents[0]]?.tree ?? {}, before, c.tree, 'HEAD', short(id));
+    const title = c.msg.split('\n')[0];
+    if (conflicts.length) fail([`error: could not apply ${short(id)}... ${title}`, ...conflicts.map((f) => `CONFLICT (content): Merge conflict in ${f}`)], 'Эти строки в твоей ветке уже другие. Симулятор вернул всё как было, перенеси правку руками.');
+    if (!compareTrees(before, tree).length) fail('The previous cherry-pick is now empty, possibly due to conflict resolution.', 'Эти изменения в текущей ветке уже есть.');
+    this.checkoutTree(before, tree);
+    repo.index = { ...tree };
+    const next = this.commit_(tree, c.msg, [headId(repo)]);
+    setHead(repo, next);
+    this.print(`[${currentBranch(repo)} ${short(next)}] ${title}`);
+    this.stat(compareTrees(before, tree).map((f) => ({ ...f, before: before[f.path], after: tree[f.path] })));
+    this.hint('Коммит скопирован в твою ветку. У копии новый хеш, а в старой ветке всё осталось как было.');
+  }
+
+  // Прячет несохранённые изменения и возвращает их обратно.
+  stash(args) {
+    const { repo } = this;
+    repo.stash ??= [];
+    const at = args.findIndex((a) => !a.startsWith('-'));
+    const sub = at < 0 ? 'push' : args[at];
+    const rest = args.filter((a, i) => i !== at);
+    const label = (s, i) => `stash@{${i}}: ${s.msg}`;
+    if (sub === 'list') {
+      this.print(...repo.stash.map(label));
+      if (!repo.stash.length) this.hint('Ничего не отложено.');
+      return;
+    }
+    if (['pop', 'apply', 'drop', 'show'].includes(sub)) {
+      const n = Number(/\d+/.exec(rest.find((a) => /^(stash@)?\{?\d+\}?$/.test(a)) ?? '0')[0]);
+      const item = repo.stash[n];
+      if (!item) fail(repo.stash.length ? `error: stash@{${n}} is not a valid reference` : 'No stash entries found.', 'Отложенных изменений нет. Список: git stash list.');
+      if (sub === 'show') {
+        this.stat(compareTrees(item.base, item.work).map((f) => ({ ...f, before: item.base[f.path], after: item.work[f.path] })));
+        return;
+      }
+      const drop = () => {
+        repo.stash.splice(n, 1);
+        this.print(`Dropped refs/stash@{${n}} (${item.id})`);
+      };
+      if (sub === 'drop') {
+        drop();
+        this.hint('Отложенные изменения удалены.');
+        return;
+      }
+      const work = this.work();
+      const touched = compareTrees(item.base, item.work).map((f) => f.path);
+      const st = status(repo, work);
+      const dirty = [...st.staged, ...st.unstaged].map((f) => f.path).filter((f) => touched.includes(f));
+      if (dirty.length) fail(['error: Your local changes to the following files would be overwritten by merge:', ...dirty.map((f) => `\t${f}`), 'Please commit your changes or stash them before you merge.', 'Aborting'], 'В этих файлах уже есть новые правки. Сначала сделай коммит.');
+      const { tree, conflicts } = mergeTrees(item.base, headTree(repo), item.work, 'Updated upstream', 'Stashed changes');
+      this.checkoutTree(headTree(repo), tree);
+      for (const f of touched) if (!(f in headTree(repo)) && item.tracked.includes(f)) repo.index[f] = tree[f];
+      if (conflicts.length) {
+        this.print(...conflicts.map((f) => R(`CONFLICT (content): Merge conflict in ${f}`)), 'The stash entry is kept in case you need it again.');
+        this.hint('Отложенная правка и новая версия меняют одно место. Открой файл, оставь нужный текст и убери маркеры.');
+        return;
+      }
+      this.status([]);
+      this.out = this.out.filter((l) => !l.startsWith('\u0001h'));
+      if (sub === 'pop') drop();
+      this.hint(sub === 'pop' ? 'Изменения вернулись в файлы, из списка отложенных они убраны.' : 'Изменения вернулись в файлы. В списке отложенных они тоже остались.');
+      return;
+    }
+    if (!['push', 'save'].includes(sub)) fail(`fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token '${sub}'`, 'Отложить: git stash. Вернуть: git stash pop. Список: git stash list.');
+    if (!headId(repo)) fail('You do not have the initial commit yet', 'Сначала сделай первый коммит.');
+    if (this.busy()) fail('error: could not write index', 'Сначала закончи слияние.');
+    const work = this.work();
+    const st = status(repo, work);
+    const withNew = args.some((a) => a === '-u' || a === '--include-untracked');
+    if (isClean(st) && !(withNew && st.untracked.length)) {
+      this.print('No local changes to save');
+      this.hint(st.untracked.length ? 'Новые файлы git stash не берёт. С ними: git stash -u.' : 'Откладывать нечего: новых изменений нет.');
+      return;
+    }
+    const base = headTree(repo);
+    const taken = Object.fromEntries(Object.entries(work).filter(([f]) => f in repo.index || (withNew && st.untracked.includes(f))));
+    const m = args.findIndex((a) => a === '-m' || a === '--message');
+    const cur = currentBranch(repo) ?? '(no branch)';
+    const msg = m >= 0 && args[m + 1] ? `On ${cur}: ${args[m + 1]}` : `WIP on ${cur}: ${short(headId(repo))} ${repo.commits[headId(repo)].msg.split('\n')[0]}`;
+    repo.stash.unshift({ id: makeId(`${msg}${this.world.now()}`), msg, base: { ...base }, work: taken, tracked: Object.keys(repo.index) });
+    this.checkoutTree(taken, base);
+    repo.index = { ...base };
+    this.print(`Saved working directory and index state ${msg}`);
+    this.hint(`Изменения спрятаны, папка чистая. Вернуть их: git stash pop.${!withNew && st.untracked.length ? ' Новые файлы остались на месте: их берёт только git stash -u.' : ''}`);
+  }
+
   tag(args) {
     const { repo } = this;
     const names = args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '-m');
@@ -1076,6 +1186,41 @@ class GitCli {
     } else this.print('warning: You appear to have cloned an empty repository.');
     this.hint(`Готово: репозиторий лежит в папке ${folder}, origin уже настроен. Зайди в неё: cd ${folder}.`);
     return this.out;
+  }
+}
+
+// Рисунок веток для git log --graph. Дорожка это коммит, который ещё предстоит напечатать.
+class Lanes {
+  constructor() {
+    this.open = [];
+  }
+  bars(from = 0, to = this.open.length) {
+    return this.open.slice(from, to).map(() => '| ').join('');
+  }
+  // Две дорожки пришли к одному коммиту: справа налево сводим их вместе.
+  join(id) {
+    const out = [];
+    const first = this.open.indexOf(id);
+    for (let j = this.open.lastIndexOf(id); first >= 0 && j > first; j = this.open.lastIndexOf(id)) {
+      out.push(R(`${this.bars(0, j - 1)}|/${this.bars(j + 1) ? ` ${this.bars(j + 1)}` : ''}`.trimEnd()));
+      this.open.splice(j, 1);
+    }
+    return out;
+  }
+  place(id, merge) {
+    if (!this.open.includes(id)) this.open.push(id);
+    const i = this.open.indexOf(id);
+    const row = this.open.map((_, k) => (k === i ? '* ' : '| ')).join('');
+    return [R(row) + (merge ? '  ' : ''), R(this.bars()) + (merge ? '  ' : '')];
+  }
+  next({ id, parents: [a, b] }) {
+    const i = this.open.indexOf(id);
+    if (!a) this.open.splice(i, 1);
+    else this.open[i] = a;
+    if (!b) return [];
+    const row = R(`${this.bars(0, i)}|\\ ${this.bars(i + 1)}`.trimEnd());
+    this.open.splice(i + 1, 0, b);
+    return [row];
   }
 }
 

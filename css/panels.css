@@ -94,6 +94,7 @@
 .diff .plus{background:var(--ok-bg);color:var(--ok)}.diff .minus{background:var(--bad-bg);color:var(--bad)}
 .readme{padding:16px 18px;display:grid;gap:9px}
 .hub fieldset{display:grid;gap:9px}
+.hub .stack>.pill{justify-self:start}
 .hub legend{font-weight:550;margin-bottom:7px}
 .option{display:grid;grid-template-columns:22px 1fr;gap:11px;padding:11px 14px;border:1px solid var(--line);border-radius:12px}
 .option small{display:block}
@@ -264,7 +265,14 @@ tr.changed td{animation:changed .8s var(--ease)}
   .pr-pick{grid-template-columns:1fr}
   .pr-pick>.icon{display:none}
   .hub-page{padding:16px 14px 28px}
-  .hub-nav .btn{margin-left:0}
+  .hub-nav .btn{margin-left:auto}
+  /* Меню GitHub на телефоне занимает две строки, остальное место отдано странице. */
+  .hub-nav{gap:2px;padding:5px 8px}
+  .hub-tabs{gap:2px}
+  .hub-nav>button:not(.btn),.hub-tabs button{padding:9px 7px;font-size:15px}
+  .hub-nav .btn,.hub-actions .btn{padding:6px 11px;font-size:15px}
+  .hub-nav .icon,.hub-tabs .icon{display:none}
+  .hub-head{gap:9px}
   .fe-palette{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ed-input,.console-input,.term-input,.trace .cell{font-size:16px}
   .editor{font-size:16px}

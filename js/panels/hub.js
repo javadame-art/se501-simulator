@@ -7,6 +7,8 @@ import { diffLines, history, short } from '../sim/git.js';
 
 const when = (t) => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const firstLine = (m) => m.split('\n')[0];
+const LABELS = [['bug', 'ошибка'], ['enhancement', 'улучшение'], ['documentation', 'документация']];
+const METHODS = [['merge', 'Create a merge commit'], ['squash', 'Squash and merge'], ['rebase', 'Rebase and merge']];
 
 export class HubView {
   constructor(world) {
@@ -50,11 +52,11 @@ export class HubView {
     const p = this.page;
     const repo = p.repo && this.hub.repo(p.repo);
     if (p.repo && !repo) this.page = { name: 'home' };
-    const address = { home: ME, new: 'new', gists: `gist/${ME}`, explore: 'explore' }[this.page.name] ?? [p.repo, { commits: 'commits', issues: 'issues', pulls: 'pulls', releases: 'releases', file: `blob/${p.branch ?? 'main'}/${p.path}`, pull: `pull/${p.n}`, issue: `issues/${p.n}` }[p.name]].filter(Boolean).join('/');
+    const address = { home: ME, new: 'new', gists: `gist/${ME}`, explore: 'explore', settings: 'settings/keys' }[this.page.name] ?? [p.repo, { commits: 'commits', issues: 'issues', pulls: 'pulls', releases: 'releases', file: `blob/${p.branch ?? 'main'}/${p.path}`, pull: `pull/${p.n}`, issue: `issues/${p.n}` }[p.name]].filter(Boolean).join('/');
     const tab = (id, label) => h('button', { type: 'button', 'aria-current': this.page.name === id ? 'page' : null, onclick: () => this.go(id) }, label);
     fill(this.el,
       h('div.win-bar', h('div.address', icon('lock', 15), `github.com/${address}`), h('span.sim-note', 'учебная копия')),
-      h('nav.hub-nav', { 'aria-label': 'Разделы GitHub' }, tab('home', 'Мои репозитории'), tab('explore', 'Чужие репозитории'), tab('gists', 'Gist'), button('Новый репозиторий', { icon: 'plus', kind: 'small', onclick: () => this.go('new') })),
+      h('nav.hub-nav', { 'aria-label': 'Разделы GitHub' }, tab('home', 'Мои репозитории'), tab('explore', 'Чужие репозитории'), tab('gists', 'Gist'), tab('settings', 'Настройки'), button('Новый репозиторий', { icon: 'plus', kind: 'small', onclick: () => this.go('new') })),
       h('div.hub-page', repo ? this.repoFrame(repo) : this[`${this.page.name}Page`]()));
   }
 
@@ -108,6 +110,17 @@ export class HubView {
         : h('div.empty', h('p', 'Gist это маленькая заметка с кодом по ссылке, без целого репозитория.'))];
   }
 
+  settingsPage() {
+    const title = h('input.field', { type: 'text', placeholder: 'Мой ноутбук', autocomplete: 'off' });
+    const key = h('textarea.field.mono', { rows: 4, spellcheck: 'false', placeholder: 'ssh-ed25519 AAAA…' });
+    return h('div.stack', h('h3', 'SSH-ключи'), h('p', 'Открытый ключ показывает GitHub, что на связи именно твой компьютер.'),
+      this.hub.keys.length ? h('ul.hub-list', this.hub.keys.map((k) => h('li', h('b', k.title), h('p', h('code', `${k.key.slice(0, 34)}…`))))) : null,
+      h('form.stack', { onsubmit: (e) => {
+        e.preventDefault();
+        if (this.attempt(() => this.hub.addKey({ title: title.value, key: key.value }), 'Ключ добавлен')) this.go('settings');
+      } }, h('label.stack', 'Название', title), h('label.stack', 'Текст из файла id_ed25519.pub', key), h('div', button('Добавить SSH-ключ', { kind: 'primary', type: 'submit' }))));
+  }
+
   // ---------- Страницы репозитория ----------
 
   repoFrame(repo) {
@@ -120,6 +133,7 @@ export class HubView {
         h('div', h('h3', h('button.link', { type: 'button', onclick: () => this.go(repo.owner === ME ? 'home' : 'explore') }, repo.owner), ' / ', h('button.link.strong', { type: 'button', onclick: () => this.go('code', { repo: repo.full }) }, repo.name), h('span.tag', repo.private ? 'Private' : 'Public')),
           repo.forkOf ? h('small', 'форк репозитория ', h('button.link', { type: 'button', onclick: () => this.go('code', { repo: repo.forkOf }) }, repo.forkOf)) : null),
         h('div.hub-actions',
+          button(repo.watching ? 'Слежу' : 'Watch', { icon: 'bell', kind: `small ${repo.watching ? 'on' : ''}`, title: 'Получать уведомления об изменениях', onclick: () => this.attempt(() => this.hub.watch(repo.full), repo.watching ? 'Уведомления выключены' : 'Теперь ты получишь уведомление о каждом изменении') }),
           button(`${repo.starred ? 'В избранном' : 'Star'} ${repo.stars}`, { icon: 'star', kind: `small ${repo.starred ? 'on' : ''}`, onclick: () => this.attempt(() => this.hub.star(repo.full)) }),
           button(`Fork ${repo.forks}`, { icon: 'fork', kind: 'small', onclick: () => {
             const mine = this.attempt(() => this.hub.fork(repo.full), 'Форк создан: это твоя копия на GitHub');
@@ -217,20 +231,25 @@ export class HubView {
 
   issuesPage(repo) {
     return h('div.stack', h('div.row', h('h4', 'Задачи и сообщения об ошибках'), button('Новая задача', { icon: 'plus', kind: 'small primary', onclick: () => this.go('newIssue', { repo: repo.full }) })),
-      repo.issues.length ? h('ul.hub-list', [...repo.issues].reverse().map((i) => h('li', h('span.dot', { class: i.open ? 'open' : 'closed' }), h('button.link.big', { type: 'button', onclick: () => this.go('issue', { repo: repo.full, n: i.n }) }, i.title), h('p', `#${i.n}, ${i.author}, ${i.open ? 'открыта' : 'закрыта'}`)))) : h('div.empty', h('p', 'Issue это запись о задаче или ошибке. Пока ни одной нет.')));
+      repo.issues.length ? h('ul.hub-list', [...repo.issues].reverse().map((i) => h('li', h('span.dot', { class: i.open ? 'open' : 'closed' }), h('button.link.big', { type: 'button', onclick: () => this.go('issue', { repo: repo.full, n: i.n }) }, i.title), h('p', `#${i.n}, ${i.author}, ${i.open ? 'открыта' : 'закрыта'}${i.assignee ? `, исполнитель ${i.assignee}` : ''} `, (i.labels ?? []).map((l) => h('span.tag', l)))))) : h('div.empty', h('p', 'Issue это запись о задаче или ошибке. Пока ни одной нет.')));
   }
   newIssuePage(repo) {
     const title = h('input.field', { type: 'text', autocomplete: 'off' });
     const body = h('textarea.field', { rows: 5 });
+    const labels = LABELS.map(([id, note]) => [id, note, h('input', { type: 'checkbox' })]);
+    const me = h('input', { type: 'checkbox' });
     return h('form.stack', { onsubmit: (e) => {
       e.preventDefault();
-      const issue = this.attempt(() => this.hub.createIssue({ repo: repo.full, title: title.value, body: body.value }), 'Задача создана');
+      const issue = this.attempt(() => this.hub.createIssue({ repo: repo.full, title: title.value, body: body.value, labels: labels.filter(([, , box]) => box.checked).map(([id]) => id), assignee: me.checked ? ME : null }), 'Задача создана');
       if (issue) this.go('issue', { repo: repo.full, n: issue.n });
-    } }, h('h4', 'Новая задача'), h('label.stack', 'Заголовок', title), h('label.stack', 'Что случилось или что нужно сделать', body), h('div', button('Создать задачу', { kind: 'primary', type: 'submit' })));
+    } }, h('h4', 'Новая задача'), h('label.stack', 'Заголовок', title), h('label.stack', 'Что случилось или что нужно сделать', body),
+    h('fieldset.labels', h('legend', 'Метки (labels)'), labels.map(([id, note, box]) => h('label.check', box, h('span', h('span.tag', id), ` ${note}`)))),
+    h('label.check', me, 'Назначить себя исполнителем (assignee)'), h('div', button('Создать задачу', { kind: 'primary', type: 'submit' })));
   }
   issuePage(repo) {
     const issue = repo.issues.find((i) => i.n === this.page.n);
-    return h('div.stack', h('h4', `${issue.title} `, h('span.muted', `#${issue.n}`)), h('span.pill', { class: issue.open ? 'ok' : 'done' }, issue.open ? 'Открыта' : 'Закрыта'),
+    return h('div.stack', h('h4', `${issue.title} `, h('span.muted', `#${issue.n}`)), h('span.pill', { class: issue.open ? 'ok' : 'done' }, issue.open ? 'Открыта' : issue.closedBy ? `Закрыта через Pull Request #${issue.closedBy}` : 'Закрыта'),
+      issue.labels?.length || issue.assignee ? h('p', (issue.labels ?? []).map((l) => h('span.tag', l)), issue.assignee ? ` Исполнитель: ${issue.assignee}` : '') : null,
       this.thread(repo, issue), h('div.row', button(issue.open ? 'Закрыть задачу' : 'Открыть снова', { kind: 'small', onclick: () => this.attempt(() => this.hub.toggleIssue(repo.full, issue.n)) })));
   }
   thread(repo, item) {
@@ -307,21 +326,25 @@ export class HubView {
     const files = cmp?.files ?? pull.files ?? [];
     const mine = this.hub.canWrite(repo);
     const branch = pull.head.split(':').at(-1);
+    const way = h('select.field.small', { 'aria-label': 'Способ слияния' }, METHODS.map(([value, label]) => h('option', { value }, label)));
     return h('div.stack',
       h('h4', `${pull.title} `, h('span.muted', `#${pull.n}`)),
       h('p', h('span.pill', { class: { open: 'ok', merged: 'merged', closed: 'done' }[pull.state] }, { open: 'Открыт', merged: 'Слит', closed: 'Закрыт' }[pull.state]), ` ${pull.author} предлагает влить `, h('code', pull.head), ' в ', h('code', pull.base)),
       this.thread(repo, pull),
       open ? h('div.merge-box', { class: cmp?.conflicts.length ? 'bad' : '' },
         h('p', cmp?.conflicts.length ? `Конфликт в файлах: ${cmp.conflicts.join(', ')}. Реши его у себя: влей ${pull.base} в свою ветку, исправь и отправь снова.` : 'Конфликтов нет, ветку можно слить.'),
-        mine ? h('div.row', button('Слить Pull Request', { icon: 'pull', kind: 'primary', disabled: Boolean(cmp?.conflicts.length), onclick: () => this.attempt(() => this.hub.mergePull({ repo: repo.full, n: pull.n }), 'Pull Request слит') }),
-          pull.reviews.length ? null : button('Одобрить (review)', { icon: 'check', kind: 'small', onclick: () => this.attempt(() => this.hub.review({ repo: repo.full, n: pull.n, author: ME, text: 'Посмотрел, всё в порядке.' })) }),
+        mine ? h('div.row', h('label.row.start', 'Способ', way), button('Слить Pull Request', { icon: 'pull', kind: 'primary', disabled: Boolean(cmp?.conflicts.length), onclick: () => this.attempt(() => this.hub.mergePull({ repo: repo.full, n: pull.n, method: way.value }), 'Pull Request слит') }),
+          pull.reviews.at(-1)?.verdict === 'approve' ? null : [
+            button('Одобрить (Approve)', { icon: 'check', kind: 'small', onclick: () => this.attempt(() => this.hub.review({ repo: repo.full, n: pull.n, author: ME, text: 'Посмотрел, всё в порядке.' })) }),
+            button('Попросить исправить (Request changes)', { icon: 'edit', kind: 'small', onclick: () => this.attempt(() => this.hub.review({ repo: repo.full, n: pull.n, author: ME, verdict: 'changes', text: 'Нужны правки. Сделай новый коммит в этой же ветке.' })) }),
+          ],
           button('Закрыть без слияния', { kind: 'small quiet', onclick: () => this.attempt(() => this.hub.closePull(repo.full, pull.n)) }))
           : h('div.stack', h('p', `Слить может только владелец, ${repo.owner}. Твоя часть работы сделана.`), button('Показать, как ответит преподаватель', { kind: 'small', onclick: () => this.attempt(() => {
             this.hub.review({ repo: repo.full, n: pull.n, author: repo.owner, text: 'Спасибо! Изменения понятные, принимаю.' });
             this.hub.mergePull({ repo: repo.full, n: pull.n, author: repo.owner });
           }, 'Преподаватель проверил и слил') })))
         : pull.state === 'merged' && mine && repo.branches[branch] && branch !== repo.default ? h('div', button(`Удалить ветку ${branch}`, { icon: 'trash', kind: 'small', onclick: () => this.attempt(() => this.hub.deleteBranch(repo.full, branch), 'Ветка удалена на GitHub') })) : null,
-      h('h4', `Изменённые файлы: ${files.length}`), files.map(diffCard));
+      h('h4', `Files changed, изменённые файлы: ${files.length}`), files.map(diffCard));
   }
 
   releasesPage(repo) {

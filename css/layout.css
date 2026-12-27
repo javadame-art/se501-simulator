@@ -55,7 +55,8 @@
 .lessons li.now{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 
 /* ---------- Урок ---------- */
-.lesson{min-height:100dvh;display:flex;flex-direction:column;view-transition-name:lesson}
+/* clip: пока новый шаг выезжает сбоку, страница не становится шире и панель не дёргается. */
+.lesson{min-height:100dvh;display:flex;flex-direction:column;view-transition-name:lesson;overflow-x:clip}
 .lesson-top{gap:14px}
 .lesson-top .top-actions{flex:none}
 .lesson-top>.track{position:absolute;inset:auto 0 0;height:4px;border-radius:0;background:transparent}
@@ -83,7 +84,7 @@
 .prose li::marker{color:var(--accent);font-weight:600}
 .prose>[data-block]{transition:background .25s,box-shadow .25s}
 .prose>.speaking{border-radius:8px;background:color-mix(in srgb,var(--mark) 45%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--mark) 45%,transparent)}
-.term{display:inline;border:0;background:none;padding:0;font:inherit;color:inherit;border-bottom:2px dotted var(--accent);line-height:1.3}
+.term{display:inline;border:0;text-align:start;background:none;padding:0;font:inherit;color:inherit;border-bottom:2px dotted var(--accent);line-height:1.3}
 .term:hover{color:var(--accent)}
 .note{padding:15px 19px;border-radius:16px;background:var(--sunken);display:grid;gap:4px}
 .note b{font-size:16px;color:var(--soft)}
@@ -129,7 +130,7 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
 .solution{padding-left:1.4em;display:grid;gap:12px}
 .solution .tag{margin:0 8px 0 0}
 .solution pre{margin-top:6px;padding:9px 13px;border-radius:10px;background:var(--sunken);white-space:pre-wrap;font-size:16px}
-.lesson-nav{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px clamp(18px,3vw,44px) max(16px,env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,var(--bg) 62%)}
+.lesson-nav{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px clamp(18px,3vw,44px) max(16px,env(safe-area-inset-bottom));pointer-events:none;padding-top:24px;background:linear-gradient(transparent,var(--bg) 22px)}
 .lesson-nav .btn{pointer-events:auto}
 .lesson-nav .btn:disabled{opacity:1;color:color-mix(in srgb,var(--soft) 75%,transparent);background:var(--sunken);border-color:var(--line)}
 .next .icon{order:2}
@@ -261,9 +262,9 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
   .task{padding:19px 17px;border-radius:19px}
   .nav-note .long{display:none}
   .nav-note .short{display:inline}
-  .lesson-nav:has(.nav-note>*){flex-wrap:wrap;padding-top:22px;background:linear-gradient(transparent,var(--bg) 20px)}
+  .lesson-nav:has(.nav-note>*){flex-wrap:wrap}
   .nav-note:has(>*){order:-1;flex:0 0 100%;justify-content:space-between}
-  .lesson-nav{padding-inline:14px;gap:8px;background:linear-gradient(transparent,var(--bg) 34%)}
+  .lesson-nav{padding-inline:14px;gap:8px}
   .lesson-nav .btn.big{padding:11px 19px;font-size:18px}
   .match{grid-template-columns:1fr}
   .cheat>div,.glossary>div{grid-template-columns:1fr}

@@ -96,15 +96,14 @@ const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/
 
 /** Разметка внутри строки → HTML. */
 export function inline(text) {
-  const parts = String(text).split(/(`[^`]+`)/);
-  return parts.map((part) => {
-    if (/^`[^`]+`$/.test(part)) return `<code>${escape(part.slice(1, -1))}</code>`;
-    return escape(part)
-      .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, label) => `<button type="button" class="term" data-term="${id}">${label ?? id}</button>`)
-      .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`)
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/(^|[\s(«])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
-  }).join('');
+  // Код на время прячем, чтобы звёздочки в нём не считались разметкой, а жирный текст мог содержать код.
+  const codes = [];
+  return escape(String(text).replace(/`([^`]+)`/g, (_, code) => `\uE000${codes.push(code) - 1}\uE001`))
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, label) => `<button type="button" class="term" data-term="${id}">${label ?? id}</button>`)
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(«])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\uE000(\d+)\uE001/g, (_, n) => `<code>${escape(codes[n])}</code>`);
 }
 
 /** Все термины, на которые ссылается текст. */

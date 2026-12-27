@@ -11,7 +11,7 @@ import { buildFlow } from '../js/sim/csharp/flow.js';
 import { World } from '../js/sim/world.js';
 import { strip } from '../js/sim/shell.js';
 import { groupOf, isWorkspace, prepareWorld } from '../js/sim/practice-world.js';
-import { parseMarkdown } from '../js/core/markdown.js';
+import { inline, parseMarkdown } from '../js/core/markdown.js';
 import { setPronunciation, speechOf } from '../js/core/speech.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -144,6 +144,53 @@ test('Git: конфликт слияния и его решение', () => {
   assert.match(session(w, 'git status'), /working tree clean/);
   assert.match(session(w, 'git log --oneline'), /Решил конфликт/);
 });
+// Репозиторий с одним коммитом и копией на учебном GitHub.
+const onHub = (...more) => {
+  const w = new World();
+  session(w, { do: 'config', name: 'Аня', email: 'a@example.com' }, 'mkdir p', 'cd p', 'git init', 'echo "1" > a.txt', 'git add .', 'git commit -m "Первый"',
+    { do: 'repo', name: 'p' }, 'git remote add origin https://github.com/student/p.git', 'git push -u origin main', ...more);
+  return w;
+};
+test('Git: stash прячет и возвращает изменения', () => {
+  const w = onHub('echo "2" >> a.txt');
+  session(w, 'git stash');
+  assert.match(session(w, 'git status'), /working tree clean/);
+  assert.match(session(w, 'git stash list'), /stash@\{0\}/);
+  session(w, 'git stash pop');
+  assert.match(session(w, 'cat a.txt'), /1\n2/);
+  assert.match(session(w, 'git stash list'), /Ничего не отложено/);
+});
+test('Git: amend меняет последний коммит, revert добавляет новый', () => {
+  const w = onHub('echo "2" > a.txt', 'git commit -am "Опичатка"', 'git commit --amend -m "Опечатка"');
+  assert.equal(session(w, 'git log --oneline').split('\n').length, 2);
+  assert.doesNotMatch(session(w, 'git log --oneline'), /Опичатка/);
+  session(w, 'git revert HEAD');
+  assert.equal(session(w, 'git log --oneline').split('\n').length, 3);
+  assert.equal(session(w, 'cat a.txt').trim(), '1');
+});
+test('Git: cherry-pick берёт один коммит, log --graph рисует ветки', () => {
+  const w = onHub('git switch -c x', 'echo "б" > b.txt', 'git add .', 'git commit -m "б"', 'echo "в" > c.txt', 'git add .', 'git commit -m "в"', 'git switch main', 'git cherry-pick x~1');
+  assert.match(session(w, 'ls'), /b\.txt/);
+  assert.doesNotMatch(session(w, 'ls'), /c\.txt/);
+  session(w, 'git merge x');
+  assert.match(session(w, 'git log --oneline --graph'), /\|\\/);
+});
+test('GitHub: Squash оставляет один коммит, Fixes #1 закрывает задачу', () => {
+  const w = onHub({ do: 'issue', repo: 'student/p', title: 'Поиск' }, 'git switch -c f', 'echo "1" > f.txt', 'git add .', 'git commit -m "раз"', 'echo "2" > f.txt', 'git commit -am "два"', 'git push -u origin f',
+    { do: 'pull', repo: 'student/p', head: 'f', title: 'Поиск', body: 'Fixes #1' }, { do: 'merge', repo: 'student/p', method: 'squash' }, 'git switch main', 'git pull');
+  assert.equal(session(w, 'git log --oneline').split('\n').length, 2);
+  assert.ok(w.check({ check: 'issue', repo: 'p', open: false }));
+  assert.ok(w.check({ check: 'pull', repo: 'p', state: 'merged', method: 'squash' }));
+});
+test('GitHub: вход по SSH-ключу и команда gh', () => {
+  const w = onHub();
+  assert.match(session(w, 'ssh -T git@github.com'), /denied/i);
+  session(w, 'ssh-keygen -t ed25519 -C "a@example.com"', { do: 'sshkey', path: '~/.ssh/id_ed25519.pub', title: 'Ноутбук' });
+  assert.match(session(w, 'ssh -T git@github.com'), /successfully authenticated/);
+  assert.match(session(w, 'gh repo create demo --public'), /gh auth login/);
+  session(w, 'gh auth login', 'gh repo create demo --public');
+  assert.ok(w.check({ check: 'ghRepo', repo: 'demo', private: false }));
+});
 test('Терминал: опечатка в команде получает подсказку', () => {
   assert.match(session(new World(), 'gti status'), /git/);
 });
@@ -193,4 +240,8 @@ test('README: пример урока совпадает с шаблоном', (
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8').replace(/\r/g, '');
   const example = /<summary><b>Показать весь файл<\/b><\/summary>\s*```json\n([\s\S]*?)\n```\n\n<\/details>/.exec(readme)?.[1];
   assert.deepEqual(JSON.parse(example), json('content/lessons/_template.json'));
+});
+test('Текст урока: код внутри жирного и звёздочки внутри кода', () => {
+  assert.equal(inline('**Условие `n > 0`**: и `**важно**`'), '<strong>Условие <code>n &gt; 0</code></strong>: и <code>**важно**</code>');
+  assert.equal(inline('*курсив* и `*.log`, `a * b * c`'), '<em>курсив</em> и <code>*.log</code>, <code>a * b * c</code>');
 });

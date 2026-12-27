@@ -36,6 +36,7 @@ const PATHS = {
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
   trash: 'M5 7h14M9.5 7V4.5h5V7M7 7l1 13h8l1-13',
   edit: 'M5 19l1-4L16.5 4.5l3 3L9 18z',
+  bell: 'M6.5 16.5V11a5.5 5.5 0 0111 0v5.5l1.5 2H5zM10.5 21h3',
   more: 'M6 12h.01M12 12h.01M18 12h.01',
   book: 'M5 4.5h11a3 3 0 013 3V20H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11',
   home: 'M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z',

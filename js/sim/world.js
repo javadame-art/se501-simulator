@@ -95,6 +95,8 @@ export class World {
       case 'gist': this.hub.createGist({ ...a, text: textOf(a.text) }); break;
       case 'release': this.hub.createRelease(a); break;
       case 'visit': this.hub.visit(a.page); break;
+      case 'watch': this.hub.watch(a.repo); break;
+      case 'sshkey': this.hub.addKey({ title: a.title, key: this.fs.read(resolve(HOME, a.path)) }); break;
       default: throw new Error(`Неизвестное действие: ${a.do}`);
     }
     this.touch();
@@ -159,6 +161,17 @@ export class World {
         const tree = r?.repo.commits[resolveRef(r.repo, g.branch ?? 'HEAD')]?.tree;
         return Boolean(tree) && !(g.file in tree);
       }
+      case 'message': {
+        // Последние коммиты ветки: подходит ли сообщение под выражение.
+        const r = local();
+        let id = r && resolveRef(r.repo, g.branch ?? 'HEAD');
+        for (let n = g.last ?? 1; id && n > 0; n--) {
+          if (new RegExp(g.pattern, 'i').test(r.repo.commits[id].msg)) return true;
+          [id] = r.repo.commits[id].parents;
+        }
+        return false;
+      }
+      case 'stashed': return (local()?.repo.stash?.length ?? 0) >= (g.min ?? 1);
       case 'clean': {
         const r = local();
         if (!r || !headId(r.repo) || r.repo.merging || r.repo.rebasing) return false;
@@ -214,9 +227,11 @@ export class World {
         const id = from?.branches.main;
         return Boolean(id && hub()?.branches.main) && Boolean(hub().commits[id]) && isAncestor(hub(), id, hub().branches.main);
       }
-      case 'pull': return Boolean(hub()?.pulls.some((p) => (!g.state || p.state === g.state || (g.state === 'open' && p.state === 'merged')) && (!g.head || p.head === g.head) && (!g.fork || p.head.startsWith('student:')) && (!g.author || p.author === g.author)));
-      case 'issue': return Boolean(hub()?.issues.some((i) => i.author === 'student' && (g.open === undefined || i.open === g.open)));
+      case 'pull': return Boolean(hub()?.pulls.some((p) => (!g.state || p.state === g.state || (g.state === 'open' && p.state === 'merged')) && (!g.head || p.head === g.head) && (!g.fork || p.head.startsWith('student:')) && (!g.author || p.author === g.author) && (!g.method || p.method === g.method) && (!g.contains || `${p.title}\n${p.body}`.includes(g.contains))));
+      case 'issue': return Boolean(hub()?.issues.some((i) => i.author === 'student' && (g.open === undefined || i.open === g.open) && (!g.labeled || i.labels?.length) && (!g.assigned || i.assignee)));
       case 'fork': return Boolean(this.hub.repo(`student/${g.repo.split('/')[1]}`)?.forkOf);
+      case 'watch': return Boolean(hub()?.watching);
+      case 'sshKey': return this.hub.keys.length > 0;
       case 'star': return Boolean(hub()?.starred);
       case 'gist': return this.hub.d.gists.some((x) => (!g.contains || x.text.includes(g.contains)) && (!g.ext || x.name.endsWith(g.ext)));
       case 'visited': return this.hub.d.visited.some((v) => new RegExp(g.page).test(v));
@@ -241,10 +256,12 @@ export function describe(action) {
     commit: () => ['GitHub', `Открой файл ${a.path}, нажми «Изменить», поправь текст и нажми «Сохранить коммит»`, textOf(a.text)],
     fork: () => ['GitHub', `Открой ${a.repo} и нажми Fork`],
     star: () => ['GitHub', `Открой ${a.repo} и нажми Star`],
-    issue: () => ['GitHub', `Вкладка Issues → «Новая задача». Заголовок: ${a.title}`],
-    pull: () => ['GitHub', `Вкладка Pull requests → «Новый Pull Request». Куда: ${a.base ?? 'main'}, откуда: ${a.head}. Заголовок: ${a.title}. «Создать Pull Request»`],
+    watch: () => ['GitHub', `Открой ${a.repo} и нажми Watch`],
+    sshkey: () => ['GitHub', `«Настройки» → «Добавить SSH-ключ». Вставь текст из файла ${a.path}`],
+    issue: () => ['GitHub', `Вкладка Issues → «Новая задача». Заголовок: ${a.title}${a.labels?.length ? `. Метка: ${a.labels.join(', ')}` : ''}${a.assignee ? '. Назначь себя исполнителем' : ''}`],
+    pull: () => ['GitHub', `Вкладка Pull requests → «Новый Pull Request». Куда: ${a.base ?? 'main'}, откуда: ${a.head}. Заголовок: ${a.title}.${a.body ? ` Описание: ${a.body}.` : ''} «Создать Pull Request»`],
     review: () => ['GitHub', 'Дождись проверки преподавателя'],
-    merge: () => ['GitHub', 'Открой Pull Request и нажми «Слить Pull Request»'],
+    merge: () => ['GitHub', `Открой Pull Request${a.method && a.method !== 'merge' ? `, выбери способ «${a.method === 'squash' ? 'Squash and merge' : 'Rebase and merge'}»` : ''} и нажми «Слить Pull Request»`],
     gist: () => ['GitHub', `Вкладка Gist → «Новый Gist». Имя файла: ${a.name}. Вставь код и нажми «Создать Gist»`, textOf(a.text)],
     release: () => ['GitHub', `Вкладка Releases → «Новый релиз». Тег: ${a.tag}`],
     visit: () => ['GitHub', `Открой страницу ${a.page.replace(/^repo:/, '')}`],

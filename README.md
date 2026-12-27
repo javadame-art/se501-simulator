@@ -8,7 +8,7 @@
 
 Сайт состоит из обычных файлов HTML, CSS и JavaScript. Сборки и сторонних библиотек нет.
 
-**Что внутри:** 10 уроков, 175 шагов, 115 практических заданий, 154 термина, 331 вопрос.
+**Что внутри:** 10 уроков, 202 шага, 137 практических заданий, 203 термина, 383 вопроса.
 
 ## Содержание
 
@@ -394,12 +394,16 @@ se501-simulator/
 | `ghRepo`, `ghBranch`, `ghTag`, `ghRelease` | `repo`, `name`, `private` | Репозиторий, ветка, тег, релиз на GitHub |
 | `ghFile`, `ghNoFile` | `repo`, `file`, `contains`, `branch` | Файл на GitHub есть или его нет |
 | `ghCommits`, `ghSynced` | `repo`, `min`, `from` | Коммиты на GitHub, форк обновлён |
-| `pull` | `repo`, `state`, `head`, `fork` | Pull Request |
-| `issue`, `fork`, `star`, `gist`, `visited` | `repo`, `open`, `contains`, `page` | Остальное на GitHub |
+| `pull` | `repo`, `state`, `head`, `fork`, `method`, `contains` | Pull Request, способ слияния и текст описания |
+| `issue` | `repo`, `open`, `contains`, `labeled`, `assigned` | Задача, её метка и исполнитель |
+| `message` | `pattern`, `last`, `branch` | Текст сообщения коммита |
+| `stashed` | `min` | Изменения спрятаны через `git stash` |
+| `sshKey` | | Открытый ключ добавлен в настройки GitHub |
+| `fork`, `star`, `watch`, `gist`, `visited` | `repo`, `contains`, `page` | Остальное на GitHub |
 
 Если репозиториев несколько, поле `in` указывает папку нужного.
 
-**Действия для `setup` и `solution`:** `mkdir`, `write`, `delete`, `rename`, `terminal`, `config`, `repo`, `commit`, `fork`, `star`, `issue`, `pull`, `review`, `merge`, `gist`, `release`, `visit`. Живые примеры есть в `02-git.json`.
+**Действия для `setup` и `solution`:** `mkdir`, `write`, `delete`, `rename`, `terminal`, `config`, `repo`, `commit`, `fork`, `star`, `issue`, `pull`, `review`, `merge`, `gist`, `release`, `watch`, `sshkey`, `visit`. Живые примеры есть в `02-git.json`.
 
 </details>
 

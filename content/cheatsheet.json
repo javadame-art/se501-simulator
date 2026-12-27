@@ -73,6 +73,14 @@
           "text": "Показать настройки"
         },
         {
+          "code": "git --version",
+          "text": "Проверить, установлен ли Git"
+        },
+        {
+          "code": "git config --global init.defaultBranch main",
+          "text": "Называть главную ветку main во всех новых проектах"
+        },
+        {
           "code": "git init",
           "text": "Создать репозиторий в текущей папке"
         },
@@ -107,7 +115,7 @@
         },
         {
           "code": "git log",
-          "text": "История коммитов. Коротко: `git log --oneline`"
+          "text": "История коммитов. Коротко: `git log --oneline`. С рисунком веток: `git log --oneline --graph`"
         },
         {
           "code": "git show хеш",
@@ -135,6 +143,10 @@
           "text": "Отменить коммит и стереть изменения. Осторожно!"
         },
         {
+          "code": "git commit --amend -m \"текст\"",
+          "text": "Переделать последний коммит, пока он не отправлен. Без смены текста: `--no-edit`"
+        },
+        {
           "code": "git revert хеш",
           "text": "Новый коммит, который отменяет старый. Безопасно после push"
         },
@@ -143,8 +155,16 @@
           "text": "Перестать следить за файлом, но оставить его на диске"
         },
         {
+          "code": "git rm -r --cached bin obj",
+          "text": "Убрать из Git папки, которые попали туда по ошибке. На диске они останутся"
+        },
+        {
           "code": ".gitignore",
           "text": "Файл со списком того, что Git не замечает: `bin/`, `obj/`, `*.log`"
+        },
+        {
+          "code": "dotnet new gitignore",
+          "text": "Создать готовый `.gitignore` для C#. Делай это до первого коммита"
         }
       ]
     },
@@ -153,7 +173,7 @@
       "items": [
         {
           "code": "git branch",
-          "text": "Список веток"
+          "text": "Список веток. С ключом `-a` вместе с теми, что на GitHub"
         },
         {
           "code": "git switch -c имя",
@@ -178,6 +198,30 @@
         {
           "code": "git rebase main",
           "text": "Переставить свои коммиты поверх main. Только для своих веток"
+        },
+        {
+          "code": "git stash",
+          "text": "Спрятать незаконченные изменения. С новыми файлами: `git stash -u`"
+        },
+        {
+          "code": "git stash pop",
+          "text": "Вернуть спрятанное"
+        },
+        {
+          "code": "git cherry-pick хеш",
+          "text": "Скопировать один коммит в текущую ветку"
+        },
+        {
+          "code": "git push origin --delete имя",
+          "text": "Удалить ветку на GitHub"
+        },
+        {
+          "code": "git branch -M main",
+          "text": "Переименовать текущую ветку в main"
+        },
+        {
+          "code": "git rebase --continue",
+          "text": "Продолжить после решённого конфликта. Отменить всё: `git rebase --abort`"
         },
         {
           "code": "<<<<<<<  =======  >>>>>>>",
@@ -219,6 +263,51 @@
         {
           "code": "git tag v1.0",
           "text": "Поставить метку версии. Отправить: `git push origin v1.0`"
+        },
+        {
+          "code": "gh auth login",
+          "text": "Войти в GitHub из терминала"
+        },
+        {
+          "code": "gh repo create имя --public",
+          "text": "Создать репозиторий на GitHub, не открывая сайт"
+        },
+        {
+          "code": "gh pr create",
+          "text": "Открыть Pull Request из терминала"
+        },
+        {
+          "code": "ssh-keygen -t ed25519 -C \"почта\"",
+          "text": "Создать пару SSH-ключей. На GitHub отдают файл с окончанием `.pub`"
+        },
+        {
+          "code": "ssh -T git@github.com",
+          "text": "Проверить вход по ключу"
+        },
+        {
+          "code": "Fixes #12",
+          "text": "Написать в Pull Request: после слияния задача 12 закроется сама"
+        }
+      ]
+    },
+    {
+      "title": "Сообщения коммитов",
+      "items": [
+        {
+          "code": "Add login form",
+          "text": "По-английски, как приказ: Add, Fix, Remove, Update. До 50 символов"
+        },
+        {
+          "code": "feat: add search",
+          "text": "Новая функция"
+        },
+        {
+          "code": "fix: wrong age check",
+          "text": "Исправлена ошибка"
+        },
+        {
+          "code": "docs: update README",
+          "text": "Изменена только документация"
         }
       ]
     },

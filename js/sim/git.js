@@ -11,6 +11,7 @@ export const newRepo = () => ({
   upstream: {},
   merging: null,
   rebasing: null,
+  stash: [],
 });
 
 // ---------- Коммиты и ссылки ----------

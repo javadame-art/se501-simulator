@@ -4,6 +4,7 @@ import { course, lessonById, loadCourse, stepById } from './core/content.js';
 import { setupTermPopovers } from './core/render.js';
 import { route, startRouter } from './core/router.js';
 import { loadAudioManifest } from './core/speech.js';
+import { keepStill } from './core/still.js';
 import { loadStore } from './core/store.js';
 import { applyTheme } from './views/shell.js';
 import { homeView } from './views/home.js';
@@ -46,6 +47,7 @@ function show({ name, parts }) {
 async function start() {
   loadStore();
   applyTheme();
+  keepStill();
   try {
     await Promise.all([loadCourse(), loadAudioManifest()]);
   } catch (e) {

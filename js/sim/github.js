@@ -14,6 +14,16 @@ export class GitHub {
   repo(full) {
     return this.d.repos[full] ?? null;
   }
+  /** Открытые SSH-ключи из настроек аккаунта. */
+  get keys() {
+    return (this.d.keys ??= []);
+  }
+  addKey({ title, key }) {
+    if (!/^ssh-(ed25519|rsa) \S{20,}/.test(key?.trim() ?? '')) throw new HubError('Это не похоже на открытый ключ. Он начинается со слова ssh-ed25519 и лежит в файле с окончанием .pub.');
+    if (this.keys.some((k) => k.key.trim() === key.trim())) throw new HubError('Такой ключ уже добавлен.');
+    this.keys.push({ title: title?.trim() || 'Мой компьютер', key: key.trim(), time: this.now() });
+  }
+
   get repos() {
     return Object.values(this.d.repos);
   }
@@ -87,10 +97,15 @@ export class GitHub {
     repo.stars += repo.starred ? 1 : -1;
   }
 
-  createIssue({ repo: full, title, body = '', author = ME }) {
+  watch(full) {
+    const repo = this.must(full);
+    repo.watching = !repo.watching;
+  }
+
+  createIssue({ repo: full, title, body = '', labels = [], assignee = null, author = ME }) {
     const repo = this.must(full);
     if (!title?.trim()) throw new HubError('Впиши заголовок задачи.');
-    const issue = { n: repo.nextNumber++, title: title.trim(), body, author, open: true, comments: [], time: this.now() };
+    const issue = { n: repo.nextNumber++, title: title.trim(), body, labels, assignee, author, open: true, comments: [], time: this.now() };
     repo.issues.push(issue);
     return issue;
   }
@@ -151,7 +166,8 @@ export class GitHub {
     const pull = this.must(full).pulls.find((p) => p.n === n) ?? this.must(full).pulls.at(-1);
     pull.reviews.push({ author, verdict, text, time: this.now() });
   }
-  mergePull({ repo: full, n, author = ME }) {
+  /** method: merge (коммит слияния), squash (всё одним коммитом), rebase (коммиты по одному, без слияния). */
+  mergePull({ repo: full, n, method = 'merge', author = ME }) {
     const repo = this.must(full);
     const pull = n ? repo.pulls.find((p) => p.n === n) : repo.pulls.findLast((p) => p.state === 'open');
     if (!pull || pull.state !== 'open') throw new HubError('Открытого Pull Request нет.');
@@ -159,11 +175,22 @@ export class GitHub {
     const cmp = this.compare(full, pull.base, pull.head);
     if (cmp.conflicts.length) throw new HubError(`Конфликт в файлах: ${cmp.conflicts.join(', ')}. Сначала реши его в своей ветке.`);
     copyCommits(cmp.src, repo, cmp.id);
-    repo.branches[pull.base] = addCommit(repo, {
-      tree: cmp.tree, msg: `Merge pull request #${pull.n} from ${pull.head.replace(':', '/')}\n\n${pull.title}`,
-      parents: [cmp.baseId, cmp.id], author, email: `${author}@example.com`, time: this.now(),
-    });
-    Object.assign(pull, { state: 'merged', mergedBy: author, files: cmp.files, commits: cmp.commits.map((c) => c.id) });
+    const add = (tree, msg, parents, who = author) => addCommit(repo, { tree, msg, parents, author: who, email: `${who}@example.com`, time: this.now() });
+    if (method === 'squash') repo.branches[pull.base] = add(cmp.tree, `${pull.title} (#${pull.n})`, [cmp.baseId]);
+    else if (method === 'rebase') {
+      let tip = cmp.baseId;
+      for (const c of [...cmp.commits].reverse()) {
+        const { tree } = mergeTrees(repo.commits[c.parents[0]]?.tree ?? {}, repo.commits[tip].tree, c.tree, pull.base, pull.head);
+        tip = add(tree, c.msg, [tip], c.author);
+      }
+      repo.branches[pull.base] = tip;
+    } else repo.branches[pull.base] = add(cmp.tree, `Merge pull request #${pull.n} from ${pull.head.replace(':', '/')}\n\n${pull.title}`, [cmp.baseId, cmp.id]);
+    Object.assign(pull, { state: 'merged', method, mergedBy: author, files: cmp.files, commits: cmp.commits.map((c) => c.id) });
+    // «Fixes #12» в заголовке или описании закрывает задачу после слияния.
+    for (const [, number] of `${pull.title}\n${pull.body}`.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)) {
+      const issue = repo.issues.find((i) => i.n === Number(number));
+      if (issue?.open) Object.assign(issue, { open: false, closedBy: pull.n });
+    }
     return pull;
   }
   closePull(full, n) {

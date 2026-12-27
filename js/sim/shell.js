@@ -2,6 +2,8 @@
 import { B, C, GitFail, GIT_COMMANDS, HINT, R, runGit } from './git-cli.js';
 import { HOME, VfsError, base, join, parent, resolve, split } from './fs.js';
 import { compile, run as runCSharp } from './csharp/index.js';
+import { makeId } from './git.js';
+import { GitHub, HubError, ME } from './github.js';
 import { closest } from './csharp/errors.js';
 
 const ALIASES = {
@@ -11,7 +13,19 @@ const ALIASES = {
   'write-output': 'echo', 'write-host': 'echo', 'new-item': 'ni', nano: 'edit', vim: 'edit', vi: 'edit', notepad: 'edit', code: 'edit',
   start: 'explore', open: 'explore', explorer: 'explore', ii: 'explore',
 };
-export const COMMANDS = ['pwd', 'ls', 'dir', 'cd', 'mkdir', 'touch', 'ni', 'cat', 'type', 'echo', 'rm', 'rmdir', 'mv', 'cp', 'clear', 'cls', 'history', 'tree', 'whoami', 'help', 'git', 'dotnet', 'notepad', 'code', 'nano'];
+export const COMMANDS = ['pwd', 'ls', 'dir', 'cd', 'mkdir', 'touch', 'ni', 'cat', 'type', 'echo', 'rm', 'rmdir', 'mv', 'cp', 'clear', 'cls', 'history', 'tree', 'whoami', 'help', 'git', 'dotnet', 'gh', 'ssh-keygen', 'ssh', 'notepad', 'code', 'nano'];
+
+const GITIGNORE = `## Файлы, которые создаёт сборка .NET
+bin/
+obj/
+
+## Личные настройки редакторов
+.vs/
+*.user
+
+## Журналы
+*.log
+`;
 
 class ShellFail extends Error {
   constructor(message, hint = '') {
@@ -360,13 +374,91 @@ export class Shell {
         B('Программы'),
         '  git help          команды Git',
         '  dotnet new console, dotnet run   создать и запустить проект C#',
+        '  gh auth login     войти в GitHub из терминала',
+        '  ssh-keygen        создать SSH-ключ',
       ];
     },
 
     dotnet(args, result) {
       return this.dotnet(args, result);
     },
+    gh(args) {
+      return this.gh(args);
+    },
+    'ssh-keygen'(args) {
+      const { fs, cfg } = this.world;
+      const file = join(HOME, '.ssh', 'id_ed25519');
+      const c = args.indexOf('-C');
+      const mail = c >= 0 && args[c + 1] ? args[c + 1] : cfg.email || 'student@example.com';
+      if (fs.get(file)) throw new ShellFail(`${this.world.show(file)} already exists.`, 'Ключ уже создан. Его открытая часть лежит в ~/.ssh/id_ed25519.pub.');
+      fs.mkdir(join(HOME, '.ssh'), true);
+      fs.write(file, '(закрытый ключ: никому его не показывай и не отправляй)\n');
+      const body = makeId(`${mail}${this.world.now()}`);
+      fs.write(`${file}.pub`, `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${body} ${mail}\n`);
+      return ['Generating public/private ed25519 key pair.', `Your identification has been saved in ${this.world.show(file)}`, `Your public key has been saved in ${this.world.show(`${file}.pub`)}`, 'The key fingerprint is:', `SHA256:${body.slice(0, 32)} ${mail}`,
+        HINT('Создана пара ключей. Файл с .pub открытый, его текст вставляют на GitHub. Второй файл закрытый. Настоящая команда ещё спросит, куда сохранить ключ и какой поставить пароль: можно просто нажимать Enter.')];
+    },
+    ssh(args) {
+      if (!args.includes('git@github.com')) throw new ShellFail('usage: ssh -T git@github.com', 'В курсе эта команда нужна только для проверки ключа: ssh -T git@github.com');
+      const { fs, hub } = this.world;
+      const pub = join(HOME, '.ssh', 'id_ed25519.pub');
+      const known = fs.isFile(pub) && hub.keys.some((k) => k.key.trim() === fs.read(pub).trim());
+      if (!known) throw new ShellFail('git@github.com: Permission denied (publickey).', fs.isFile(pub) ? 'Ключ есть, но GitHub его не знает. Скопируй текст из ~/.ssh/id_ed25519.pub и добавь на GitHub: Настройки, SSH-ключи.' : 'Ключа ещё нет. Создай его: ssh-keygen -t ed25519 -C "почта"');
+      return [`Hi ${ME}! You've successfully authenticated, but GitHub does not provide shell access.`, HINT('GitHub узнал твой ключ. Теперь можно пользоваться адресами вида git@github.com:…')];
+    },
   };
+
+  // ---------- GitHub CLI ----------
+
+  gh(args) {
+    const { cfg, hub } = this.world;
+    const [what, sub] = args;
+    const flag = (...names) => {
+      const i = args.findIndex((a) => names.includes(a.split('=')[0]));
+      return i < 0 ? null : args[i].includes('=') ? args[i].split('=').slice(1).join('=') : args[i + 1] ?? '';
+    };
+    if (what === '--version') return ['gh version 2.62.0'];
+    if (!what || what === 'help' || what === '--help') return ['Команды: gh auth login, gh auth status, gh repo create, gh pr create'];
+    if (what === 'auth' && sub === 'login') {
+      cfg.gh = true;
+      return ['? What account do you want to log into? GitHub.com', '? What is your preferred protocol for Git operations? HTTPS', '? How would you like to authenticate GitHub CLI? Login with a web browser', `\u2713 Logged in as ${ME}`, HINT('Настоящая команда задаёт вопросы и открывает браузер, где нужно подтвердить вход. После этого git push пароль не спрашивает.')];
+    }
+    if (what === 'auth' && sub === 'status') {
+      if (!cfg.gh) throw new ShellFail('You are not logged into any GitHub hosts. To log in, run: gh auth login', 'Сначала войди: gh auth login.');
+      return ['github.com', `  \u2713 Logged in to github.com account ${ME}`];
+    }
+    if (!cfg.gh) throw new ShellFail('To get started with GitHub CLI, please run:  gh auth login', 'Программа gh ещё не знает, кто ты. Войди: gh auth login.');
+    const here = this.world.repoAt(this.world.cwd);
+    try {
+      if (what === 'repo' && sub === 'create') {
+        const name = args[2] && !args[2].startsWith('-') ? args[2] : here && base(here.root);
+        if (!args.some((a) => /^--(public|private)$/.test(a))) throw new ShellFail('`--public`, `--private`, or `--internal` required when not running interactively', 'Скажи, кто увидит репозиторий: добавь --public или --private.');
+        const repo = hub.createRepo({ name, private: args.includes('--private') });
+        const url = GitHub.url(repo);
+        const out = [`\u2713 Created repository ${repo.full} on GitHub`, `  https://github.com/${repo.full}`];
+        if (flag('--source') !== null) {
+          if (!here) throw new ShellFail('current directory is not a git repository', 'Сначала git init и первый коммит.');
+          here.repo.remotes[flag('--remote') || 'origin'] = url;
+          out.push(`\u2713 Added remote ${url}`);
+          if (args.includes('--push')) out.push(...runGit(this.world, ['push', '-u', 'origin', here.repo.head.branch]));
+        }
+        return out;
+      }
+      if (what === 'pr' && sub === 'create') {
+        if (!here) throw new ShellFail('not a git repository', 'Перейди в папку проекта.');
+        const target = hub.byUrl(here.repo.remotes.origin);
+        if (!target) throw new ShellFail('no git remotes found', 'Репозиторий не связан с GitHub: git remote add origin адрес.');
+        const branch = here.repo.head.branch;
+        if (!target.branches[branch]) throw new ShellFail('aborted: you must first push the current branch to a remote', `Сначала отправь ветку: git push -u origin ${branch}`);
+        const pull = hub.createPull({ repo: target.full, base: flag('--base', '-B') || target.default, head: branch, title: flag('--title', '-t') ?? '', body: flag('--body', '-b') ?? '' });
+        return [`Creating pull request for ${branch} into ${pull.base} in ${target.full}`, '', `https://github.com/${target.full}/pull/${pull.n}`, HINT('Pull Request создан. Он уже виден на вкладке GitHub.')];
+      }
+    } catch (e) {
+      if (e instanceof HubError) throw new ShellFail('GraphQL: request failed', e.message);
+      throw e;
+    }
+    throw new ShellFail(`unknown command "${what} ${sub ?? ''}" for "gh"`, 'В симуляторе есть gh auth login, gh repo create и gh pr create.');
+  }
 
   transfer(cmd, args) {
     const names = args.filter((a) => !a.startsWith('-'));
@@ -400,7 +492,13 @@ export class Shell {
     if (!cmd || cmd === '--help' || cmd === 'help') return ['Команды: dotnet new console, dotnet run, dotnet build, dotnet --version'];
     if (cmd === '--version') return ['10.0.100'];
     if (cmd === 'new') {
-      if (what !== 'console') throw new ShellFail(`No templates or subcommands found matching: '${what ?? ''}'.`, 'Для нашего курса нужен шаблон console: dotnet new console');
+      if (what === 'gitignore') {
+        const file = join(cwd, '.gitignore');
+        if (fs.get(file) && !args.includes('--force')) throw new ShellFail('Creating this template will make changes to existing files:\n  Overwrite   ./.gitignore', 'Файл .gitignore здесь уже есть. Открой его и допиши нужные строки.');
+        fs.write(file, GITIGNORE);
+        return ['The template "dotnet gitignore file" was created successfully.', HINT('В папке появился файл .gitignore с правилами для проектов .NET. Настоящий файл длиннее, главное в нём то же: bin/ и obj/.')];
+      }
+      if (what !== 'console') throw new ShellFail(`No templates or subcommands found matching: '${what ?? ''}'.`, 'Для нашего курса нужны шаблоны console и gitignore: dotnet new console');
       const at = args.findIndex((a) => ['-o', '-n', '--output', '--name'].includes(a));
       const folder = at > 0 ? args[at + 1] : null;
       const path = folder ? join(cwd, folder) : cwd;
