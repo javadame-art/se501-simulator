@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SE501</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="SE501">
+<meta name="theme-color" content="#fbfbf9">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/se501-180.png">
+<link rel="icon" href="../assets/icons/tab-64.png" type="image/png" sizes="64x64">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../css/base.css">
+<script>
+// С экрана «Домой» сразу открываем курс.
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('../');
+</script>
+<style>
+main{max-width:520px;margin:0 auto;padding:max(32px,env(safe-area-inset-top)) 22px 48px;display:grid;gap:22px;justify-items:center;text-align:center}
+main img{width:168px;height:168px;border-radius:38px;box-shadow:0 12px 34px rgba(27,33,48,.22)}
+main h1{font-size:30px;line-height:1.2}
+main .btn{text-decoration:none}
+main ol{text-align:left;display:grid;gap:12px;padding-left:1.3em;margin:0}
+</style>
+</head>
+<body>
+<main>
+<img src="../assets/icons/se501-512.png" width="168" height="168" alt="Иконка курса: Software Engineering, Javad Mehdiyev">
+<h1>Поставь курс на экран телефона</h1>
+<ol>
+<li>Открой эту страницу в <b>Safari</b> и подожди, пока картинка сверху загрузится.</li>
+<li>Нажми «Поделиться»: квадрат со стрелкой вверх. Если его не видно, сначала нажми три точки.</li>
+<li>Выбери «На экран "Домой"». В окошке слева должна быть эта же картинка.</li>
+<li>Нажми «Добавить».</li>
+</ol>
+<a class="btn primary" href="../">Открыть курс</a>
+</main>
+</body>
+</html>
