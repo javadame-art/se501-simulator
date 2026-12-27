@@ -14,6 +14,7 @@ import { checkFlow, runFlow } from '../js/sim/flow-run.js';
 import { strip } from '../js/sim/shell.js';
 import { groupOf, isWorkspace, prepareWorld } from '../js/sim/practice-world.js';
 import { localize, setLanguage, t } from '../js/core/i18n.js';
+import { checkCode } from '../js/core/code-check.js';
 import { inline, parseMarkdown } from '../js/core/markdown.js';
 import { setPronunciation, speechOf } from '../js/core/speech.js';
 
@@ -275,6 +276,51 @@ for (const code of ['ru', 'az']) test(`Озвучка (${code}): браузер 
     }
   }
   setPronunciation(json('content/pronunciation.json'));
+});
+
+// ---------- Вопросы без подсказок в самих вариантах ----------
+
+test('Тест: ответ не угадывается по длине варианта и по номеру строки', () => {
+  const words = {};
+  for (const f of ['ui.json', 'common.json', ...json('content/index.json').lessons.map((f) => `lessons/${f}`)]) Object.assign(words, json(`content/az/${f}`));
+  const found = [];
+  const walk = (x) => {
+    if (x && typeof x === 'object') {
+      if (x.type === 'choice' || x.type === 'bug') found.push(x);
+      Object.values(x).forEach(walk);
+    }
+  };
+  json('content/index.json').lessons.forEach((f) => walk(json(`content/lessons/${f}`)));
+  for (const tr of [(s) => s, (s) => words[s] ?? s]) {
+    const list = found.filter((q) => q.type === 'choice');
+    for (const [name, best] of [['самый длинный', Math.max], ['самый короткий', Math.min]]) {
+      const hit = list.reduce((sum, q) => {
+        const sizes = q.options.map((o) => tr(o).replace(/[`*]/g, '').length);
+        const pick = sizes.flatMap((n, i) => (n === best(...sizes) ? [i] : []));
+        return sum + (pick.includes(q.answer) ? 1 / pick.length : 0);
+      }, 0);
+      assert.ok(hit / list.length < 0.33, `${name}: ${Math.round((hit / list.length) * 100)}%`);
+    }
+  }
+  const bugs = found.filter((q) => q.type === 'bug').map((q) => q.line);
+  assert.ok(Math.max(...bugs.map((n) => bugs.filter((m) => m === n).length)) / bugs.length < 0.4);
+});
+test('Проверка кода: верный ответ с лишним текстом получает понятное пояснение', () => {
+  const practice = { tests: [{ input: ['4'], output: 'чётное' }] };
+  const src = (text) => `${text}\nint n = int.Parse(Console.ReadLine());\nif (n % 2 == 0) Console.WriteLine("чётное"); else Console.WriteLine("нечётное");`;
+  assert.equal(checkCode(src(''), practice).ok, true);
+  const r = checkCode(src('Console.WriteLine("Введи число:");'), practice);
+  assert.equal(r.ok, false);
+  assert.match(r.results[0].say, /лишний текст/);
+});
+test('GitHub: Pull Request засчитывается, только если старые строки файла на месте', () => {
+  const make = (command) => {
+    const w = new World();
+    w.run([{ do: 'repo', owner: 'teacher', name: 'list', files: { 'names.txt': ['Мурад', 'Лейла'] }, message: 'Список' }, { do: 'fork', repo: 'teacher/list' }, 'git clone https://github.com/student/list.git', 'cd list', 'git switch -c me', command, 'git add .', 'git commit -m "Имя"', 'git push -u origin me', { do: 'pull', repo: 'teacher/list', head: 'student:me', title: 'Имя' }]);
+    return w.check({ check: 'pullFile', repo: 'teacher/list', file: 'names.txt', contains: ['Мурад', 'Лейла'] });
+  };
+  assert.equal(make('echo "Анна" >> names.txt'), true);
+  assert.equal(make('echo "Анна" > names.txt'), false);
 });
 
 // ---------- Перевод ----------

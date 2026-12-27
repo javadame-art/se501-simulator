@@ -1,7 +1,6 @@
 // Общая рамка страниц: верхняя стеклянная панель, меню, тема, настройки.
 import { button, dialog, fill, h, toast } from '../core/dom.js';
 import { LANGUAGES } from '../core/i18n.js';
-import { icon } from '../core/icons.js';
 import { href } from '../core/router.js';
 import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
 import { flush, store } from '../core/store.js';
@@ -16,28 +15,13 @@ export function applyTheme() {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-export function themeButton() {
-  const b = button('', { kind: 'glass round', title: 'Сменить тему', onclick: () => {
-    store.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-    const swap = () => {
-      applyTheme();
-      draw();
-    };
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
-    else swap();
-  } });
-  const draw = () => fill(b, icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'));
-  draw();
-  return b;
-}
-
 export function page(name, content) {
   const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, label)));
   const menu = button('', { icon: 'menu', kind: 'glass round only-phone', title: 'Меню', 'aria-expanded': 'false', onclick: () => {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   } });
-  return h('div.page', h('header.top.glass-bar', h('a.logo', { href: href('home') }, 'SE501'), links, h('div.top-actions', themeButton(), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings }), menu)), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', h('header.top.glass-bar', h('a.logo', { href: href('home') }, 'SE501'), links, h('div.top-actions', button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings }), menu)), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {
@@ -60,7 +44,8 @@ export function openSettings() {
   const toggle = (key, label, note) => h('label.setting', h('input.switch', { type: 'checkbox', role: 'switch', checked: settings[key], onchange: (e) => store.set(key, e.target.checked) }), h('span', h('b', label), note ? h('small', note) : null));
   const theme = h('div.seg', { role: 'group', 'aria-label': 'Тема' }, [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(settings.theme === id), onclick: (e) => {
     store.set('theme', id);
-    applyTheme();
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(applyTheme);
+    else applyTheme();
     for (const b of theme.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
   } }, label)));
   const language = h('div.seg', { role: 'group', 'aria-label': 'Язык' }, Object.entries(LANGUAGES).map(([id, label]) => h('button', { type: 'button', lang: id, 'aria-pressed': String(settings.lang === id), onclick: () => {

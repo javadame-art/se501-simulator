@@ -93,7 +93,6 @@ function checkQuestion(where, q0, lesson) {
         case 'choice':
           if (new Set(q.options).size !== q.options.length) err(where, `одинаковые варианты ответа: ${q.options.join(' / ')}`);
           for (const a of [].concat(q.answer)) if (!q.options[a]) err(where, `правильный ответ ${a} не попадает в список вариантов`);
-          if (new Set(q.options).size !== q.options.length) err(where, `варианты ответа повторяются: ${q.options.join(' | ')}`);
           break;
         case 'input': if (!isRight(q, [].concat(q.answer)[0])) err(where, 'правильный ответ не проходит проверку'); break;
         case 'order': if (new Set(q.items).size !== q.items.length) err(where, 'в списке для порядка есть одинаковые строки'); break;
@@ -228,6 +227,26 @@ for (const e of translated('exams.json')?.exams ?? []) {
 }
 translated('cheatsheet.json');
 source(code ? `${code}/pronunciation.json` : 'pronunciation.json');
+
+// ---------- Можно ли угадать ответ, не зная урока ----------
+const plain = (s) => String(s).replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/[`*]/g, '');
+const all = lessons.flatMap((l) => [['вопрос урока', l.quiz?.questions], ['тест, вопрос', l.test?.questions], ...l.steps.map((s) => [`шаг «${s.title}», вопрос`, s.practice?.questions])].flatMap(([kind, list]) => (list ?? []).map((q, i) => ({ q, where: `Урок ${l.number}, ${kind} ${i + 1}` }))));
+const choices = all.filter(({ q }) => q.type === 'choice' && !Array.isArray(q.answer));
+let byLength = 0;
+for (const { q, where } of choices) {
+  const sizes = q.options.map((o) => plain(o).length);
+  const own = sizes[q.answer];
+  const rest = Math.max(...sizes.filter((_, i) => i !== q.answer));
+  if (own >= rest) byLength += 1 / sizes.filter((n) => n === own).length;
+  if (own - rest >= 6 && own > rest * 1.25) warn(`${where}: правильный ответ заметно длиннее остальных, его видно без знаний. «${plain(q.options[q.answer]).slice(0, 50)}»`);
+}
+const share = Math.round((byLength / Math.max(1, choices.length)) * 100);
+if (choices.length > 40 && share > 35) warn(`Если всегда выбирать самый длинный вариант, угадывается ${share}% вопросов. Должно быть около 25%.`);
+const bugs = all.filter(({ q }) => q.type === 'bug').map(({ q }) => q.line);
+for (const line of new Set(bugs)) {
+  const n = bugs.filter((x) => x === line).length;
+  if (bugs.length > 10 && n / bugs.length > 0.4) warn(`Ошибка слишком часто стоит в строке ${line}: ${n} из ${bugs.length} вопросов.`);
+}
 
 // ---------- Термины без вопросов ----------
 const asked = new Set([...questions, ...lessons.flatMap((l) => [...(l.test?.questions ?? []), ...l.steps.flatMap((s) => s.practice?.questions ?? [])])].flatMap((q) => q.terms ?? []));

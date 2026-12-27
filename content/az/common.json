@@ -273,7 +273,7 @@
  "Считаем первое самым большим и сравниваем с остальными.": "Birincini ən böyük sayırıq və qalanları ilə müqayisə edirik.",
  "Прочитай `n` и выведи произведение чисел от 1 до `n` (факториал).": "`n`-i oxu və 1-dən `n`-ə qədər ədədlərin hasilini (faktorial) çıxar.",
  "Копилка для произведения начинается с 1, а не с 0.": "Hasil üçün pul qutusu 0-dan yox, 1-dən başlayır.",
- "Прочитай число и выведи его таблицу умножения от 1 до 10: десять строк, в каждой результат.": "Ədədi oxu və onun 1-dən 10-a qədər vurma cədvəlini çıxar: on sətir, hər birində nəticə.",
+ "Прочитай число и выведи его таблицу умножения от 1 до 10: десять строк, в каждой только результат.": "Ədədi oxu və onun 1-dən 10-a qədər vurma cədvəlini çıxar: on sətir, hər birində yalnız nəticə.",
  "Количество повторов известно, значит `for`.": "Təkrarların sayı məlumdur, deməli `for`.",
  "Прочитай положительное число и выведи сумму его цифр. Для 253 это 10.": "Müsbət ədəd oxu və rəqəmlərinin cəmini çıxar. 253 üçün bu, 10-dur.",
  "`% 10` берёт последнюю цифру, `/ 10` отбрасывает её.": "`% 10` son rəqəmi götürür, `/ 10` onu atır.",

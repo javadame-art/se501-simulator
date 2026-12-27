@@ -8,7 +8,7 @@ import { audioFor, bestVoice, speaker, speechOf, speechSupported } from '../core
 import { store } from '../core/store.js';
 import { lessonProgress, nextLesson, progressText } from '../core/progress.js';
 import { mountPractice } from '../panels/practice.js';
-import { openSettings, rateSelect, themeButton, voiceSelect } from './shell.js';
+import { openSettings, rateSelect, voiceSelect } from './shell.js';
 import { pick, quizSession } from './quiz.js';
 
 let cleanup = () => {};
@@ -28,9 +28,9 @@ const exit = (lesson) => {
 function frame(lesson, position, content, nav) {
   const total = lesson.steps.length + 1;
   const bar = h('header.top.lesson-top.glass-bar',
-    button('', { icon: 'list', kind: 'glass round', title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }),
+    button('Уроки', { icon: 'back', kind: 'glass leave', title: 'Выйти к списку уроков', onclick: () => exit(lesson) }),
     h('div.lesson-name', h('strong', lesson.title), h('span', position === 'quiz' ? 'Проверь себя' : `Шаг ${position + 1} из ${lesson.steps.length}`)),
-    h('div.top-actions', themeButton(), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings })),
+    h('div.top-actions', button('', { icon: 'list', kind: 'glass round', title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings })),
     h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс урока', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': position === 'quiz' ? total : position + 1 }, h('i', { style: `width:${((position === 'quiz' ? total : position + 1) / total) * 100}%` })));
   return h('div.lesson', bar, content, nav);
 }
@@ -140,7 +140,7 @@ export function lessonView(lesson, step) {
   if (solved && p) fill(success, h('p.verdict.ok', icon('check', 24), 'Задание выполнено'), p.review ? h('details', h('summary', 'Разбор: правильный порядок шагов'), renderMarkdown(p.review)) : null);
 
   const main = h('main.lesson-main', { id: 'main', class: panel ? `two ${p?.type === 'questions' ? 'ask' : ''}` : 'one' }, text, panel ? h('section.lesson-panel', { 'aria-label': 'Практика' }, panel.el) : null);
-  const nav = h('footer.lesson-nav', button('Назад', { icon: 'back', kind: 'glass big', disabled: !prev, onclick: () => go('lesson', lesson.id, prev.id) }), navNote, forward);
+  const nav = h('footer.lesson-nav', prev ? button('Назад', { icon: 'back', kind: 'glass big', onclick: () => go('lesson', lesson.id, prev.id) }) : button('К урокам', { icon: 'back', kind: 'glass big', onclick: () => exit(lesson) }), navNote, forward);
   cleanup = () => {
     panel?.destroy?.();
     voice.off();

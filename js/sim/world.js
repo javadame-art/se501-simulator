@@ -258,6 +258,8 @@ export class World {
         const id = from?.branches.main;
         return Boolean(id && hub()?.branches.main) && Boolean(hub().commits[id]) && isAncestor(hub(), id, hub().branches.main);
       }
+      // Открытый студентом Pull Request меняет нужный файл, и в нём есть всё, что должно быть.
+      case 'pullFile': return Boolean(hub()?.pulls.some((p) => p.author === 'student' && this.hub.compare(hub().full, p.base, p.head)?.files.some((f) => f.path === g.file && fits(f.after))));
       case 'pull': return Boolean(hub()?.pulls.some((p) => (!g.state || p.state === g.state || (g.state === 'open' && p.state === 'merged')) && (!g.head || p.head === g.head) && (!g.fork || p.head.startsWith('student:')) && (!g.author || p.author === g.author) && (!g.method || p.method === g.method) && (!g.contains || `${p.title}\n${p.body}`.includes(g.contains))));
       case 'issue': return Boolean(hub()?.issues.some((i) => i.author === 'student' && (g.open === undefined || i.open === g.open) && (!g.labeled || i.labels?.length) && (!g.assigned || i.assignee)));
       case 'fork': return Boolean(this.hub.repo(`student/${g.repo.split('/')[1]}`)?.forkOf);

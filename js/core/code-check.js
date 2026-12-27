@@ -21,6 +21,8 @@ export function matchOutput(test, output) {
   if (test.contains) return [].concat(test.contains).every((c) => output.toLowerCase().includes(String(c).toLowerCase()));
   return true;
 }
+/** Ответ верный, но рядом выведено что-то ещё, например вопрос «Введи число:». */
+const hasExtra = (test, output) => test.output !== undefined && output.trim() !== '' && `\n${clean(output)}`.endsWith(`\n${clean(asText(test.output))}`);
 export function expectedText(test) {
   if (test.output !== undefined) return asText(test.output);
   if (test.numbers) return test.numbers.join(', ');
@@ -48,7 +50,7 @@ export function checkCode(src, practice) {
     const ok = matchOutput(test, actual);
     if (ok && (test.input ?? []).length > r.usedInputs) return { ...base(test), actual, ok: false, say: 'Программа прочитала не все данные. Проверь, сколько раз вызван Console.ReadLine().' };
     const slip = ok ? null : (test.mistakes ?? []).find((m) => matchOutput(m, actual));
-    return { ...base(test), actual, ok, say: slip?.say ?? (ok ? '' : actual.trim() ? '' : 'Программа ничего не вывела. Добавь Console.WriteLine(…).') };
+    return { ...base(test), actual, ok, say: slip?.say ?? (ok ? '' : hasExtra(test, actual) ? 'Ответ верный, но перед ним на экран вышел лишний текст. Оставь только то, что просят в условии.' : actual.trim() ? '' : 'Программа ничего не вывела. Добавь Console.WriteLine(…).') };
   });
   return { ok: !rules.length && results.every((r) => r.ok), rules, results };
 }

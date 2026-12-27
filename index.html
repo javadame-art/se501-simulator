@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/panels.css">
 <script>
+// iPhone сам приближает страницу, когда нажимаешь на поле ввода. Эта настройка отключает только это: двумя пальцами увеличить можно.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
 // Тема ставится до первой отрисовки, чтобы экран не мигал.
 try {
   const s = JSON.parse(localStorage.getItem('se501.progress.v1') || '{}').settings || {};

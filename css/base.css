@@ -93,6 +93,9 @@ label.stack{gap:6px;font-weight:550}
 .btn.on{color:var(--accent)}
 .btn[aria-pressed=true]{background:var(--accent-bg);color:var(--accent)}
 .btn.wide-btn{width:100%}
+/* Быстрые нажатия не увеличивают страницу и не выделяют текст кнопок. Двумя пальцами увеличить по-прежнему можно. */
+*{touch-action:manipulation}
+button,summary,label,.btn{-webkit-user-select:none;user-select:none}
 
 .link{background:none;border:0;padding:0;color:var(--accent);text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .link.big{font-weight:620;font-size:18px;text-decoration:none}

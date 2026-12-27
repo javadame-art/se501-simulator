@@ -1416,7 +1416,6 @@
  "Терминал и GitHub": "Terminal və GitHub",
  "Блок-схема с проверкой": "Yoxlamalı blok-sxem",
  "Все симуляторы без заданий: пробуй что угодно, сломать ничего нельзя.": "Bütün simulyatorlar tapşırıqsız: istədiyini yoxla, heç nəyi xarab etmək mümkün deyil.",
- "Сменить тему": "Görünüşü dəyiş",
  "Разделы": "Bölmələr",
  "Меню": "Menyu",
  "Голос браузера": "Brauzerin səsi",
@@ -1470,5 +1469,7 @@
  "Задачи с кодом есть в темах начиная с урока 3. Выбери их выше.": "Kodlu tapşırıqlar dərs 3-dən başlayaraq var. Onları yuxarıdan seç.",
  "Решать": "Həll et",
  "Короткие подходы лучше одного длинного: десять минут в день, и темы не забываются.": "Qısa məşqlər bir uzun məşqdən yaxşıdır: gündə on dəqiqə, və mövzular unudulmur.",
- "По каким темам спрашивать": "Hansı mövzular üzrə soruşaq"
+ "По каким темам спрашивать": "Hansı mövzular üzrə soruşaq",
+ "Ответ верный, но перед ним на экран вышел лишний текст. Оставь только то, что просят в условии.": "Cavab düzdür, amma ondan əvvəl ekrana artıq mətn çıxıb. Yalnız şərtdə istənilən qalsın.",
+ "К урокам": "Dərslərə"
 }
