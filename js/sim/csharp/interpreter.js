@@ -392,7 +392,7 @@ class Machine {
       const now = toDebug(this.eval(e), e.target.t);
       if (containsRead(e.value)) note = `Читаем ввод и записываем в \`${name}\`: ${now}.`;
       else if (e.op === '=') note = `Записываем в \`${name}\` ${explainValue(shown, now)}.`;
-      else note = `\`${this.text(e)}\` это то же, что \`${left} = ${left} ${e.op[0]} ${this.text(e.value)}\`: ${old} ${e.op[0]} ${shown} = ${now}.`;
+      else note = `\`${this.text(e)}\` это то же, что \`${left} = ${left} ${e.op.slice(0, -1)} ${this.text(e.value)}\`: ${old} ${e.op.slice(0, -1)} ${shown} = ${now}.`;
     } else if (e.type === 'IncDec') {
       const name = this.placeName(e.target);
       const old = this.peek(e.target);
@@ -554,7 +554,7 @@ class Machine {
     else {
       const a = convert(old, type, e.optype);
       const b = convert(value, e.value.t, e.optype);
-      next = convert(this.arith(e.op[0], a, b, e.optype, e), e.opType, type);
+      next = convert(this.arith(e.op.slice(0, -1), a, b, e.optype, e), e.opType, type);
     }
     place.set(next);
     return next;
@@ -579,6 +579,7 @@ class Machine {
       default:
     }
     if (type === 'string') return a + b;
+    if (['&', '|', '^', '<<', '>>'].includes(op)) return bits(op, a, b, type);
     const byZero = () => this.runtime('Деление на ноль. Целое число на 0 делить нельзя.', node, 'System.DivideByZeroException', 'Перед делением проверь делитель: if (b != 0)');
     if (type === 'int') {
       if (op === '+') return (a + b) | 0;
@@ -907,3 +908,13 @@ export function containsRead(e) {
 }
 
 export { unwrap };
+
+// Битовые операции: &, |, ^ и сдвиги. Для bool это те же «и», «или», «ровно одно из двух».
+function bits(op, a, b, type) {
+  if (type === 'bool') return op === '&' ? a && b : op === '|' ? a || b : a !== b;
+  if (type === 'long') {
+    const n = b & 63n;
+    return wrapLong(op === '&' ? a & b : op === '|' ? a | b : op === '^' ? a ^ b : op === '<<' ? a << n : a >> n);
+  }
+  return op === '&' ? a & b : op === '|' ? a | b : op === '^' ? a ^ b : op === '<<' ? a << b : a >> b;
+}

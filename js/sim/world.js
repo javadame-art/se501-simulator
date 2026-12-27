@@ -2,6 +2,8 @@
 import { HOME, Vfs, base, join, resolve } from './fs.js';
 import { GitHub } from './github.js';
 import { Shell } from './shell.js';
+import { diagramXml, emptyGraph, pictureUrl, readDiagram } from './drawio.js';
+import { checkFlow } from './flow-run.js';
 import { addCommit, compareTrees, fileState, headId, isAncestor, resolveRef, short, status } from './git.js';
 
 export class World {
@@ -20,10 +22,11 @@ export class World {
     this.history = [...(data?.history ?? [])];
     this.log = [];
     this.done = [...(data?.done ?? [])];
+    this.diagram = structuredClone(data?.diagram ?? newDiagram());
     this.shell = new Shell(this);
   }
   snapshot() {
-    return { root: this.fs.root, cwd: this.cwd, cfg: this.cfg, clock: this.clock, hub: this.hub.d, history: this.history.slice(-50), done: this.done };
+    return { root: this.fs.root, cwd: this.cwd, cfg: this.cfg, clock: this.clock, hub: this.hub.d, history: this.history.slice(-50), done: this.done, diagram: this.diagram };
   }
   restore(data) {
     const kind = this.shell.kind;
@@ -96,11 +99,36 @@ export class World {
       case 'release': this.hub.createRelease(a); break;
       case 'visit': this.hub.visit(a.page); break;
       case 'watch': this.hub.watch(a.repo); break;
+      case 'newDiagram': this.diagram = newDiagram(); break;
+      case 'draw': this.diagram = { ...newDiagram(), graph: graphOf(a), dirty: true }; break;
+      case 'saveDiagram': this.saveDiagram(path); break;
+      case 'exportDiagram': this.exportDiagram(path); break;
       case 'sshkey': this.hub.addKey({ title: a.title, key: this.fs.read(resolve(HOME, a.path)) }); break;
       default: throw new Error(`Неизвестное действие: ${a.do}`);
     }
     this.touch();
     return { ok: true, lines: [] };
+  }
+
+  // ---------- draw.io ----------
+
+  /** «Сохранить как…»: схема становится файлом .drawio на учебном диске. */
+  saveDiagram(path) {
+    this.fs.mkdir(path.slice(0, path.lastIndexOf('/')), true);
+    this.fs.write(path, diagramXml(this.diagram.graph));
+    Object.assign(this.diagram, { path, name: base(path).replace(/\.drawio$/, ''), dirty: false });
+  }
+  /** «Экспорт»: картинка. Её видно в «Папках» и на GitHub. */
+  exportDiagram(path) {
+    this.fs.mkdir(path.slice(0, path.lastIndexOf('/')), true);
+    this.fs.write(path, pictureUrl(this.diagram.graph));
+  }
+  /** Открыть файл .drawio с учебного диска. */
+  openDiagram(path) {
+    const graph = readDiagram(this.fs.read(path));
+    if (!graph) return false;
+    this.diagram = { graph, path, name: base(path).replace(/\.drawio$/, ''), dirty: false };
+    return true;
   }
 
   run(actions = []) {
@@ -130,6 +158,9 @@ export class World {
       case 'file': return node?.t === 'f' && (g.contains === undefined && !g.nonEmpty && !g.not && !g.lines ? true : fits(node.text));
       case 'absent': return !node;
       case 'cwd': return this.cwd === path;
+      case 'drawn': return checkFlow(this.diagram.graph, g).ok;
+      case 'shapes': return [].concat(g.shape).every((s) => this.diagram.graph.nodes.some((n) => n.shape === s && (!g.text || n.text.trim())));
+      case 'diagram': return node?.t === 'f' && checkFlow(readDiagram(node.text) ?? emptyGraph(), g).ok;
       case 'command': return this.log.some((c) => c.ok && new RegExp(g.pattern, 'i').test(c.line));
       case 'config': return Boolean(this.cfg.name && this.cfg.email);
       case 'repo': return Boolean(node?.git);
@@ -240,6 +271,27 @@ export class World {
   }
 }
 
+const newDiagram = () => ({ graph: emptyGraph(), name: 'Диаграмма без названия', path: null, dirty: false });
+
+/**
+ * Короткая запись схемы для уроков: { nodes: ['a io Ввод a', …], edges: ['a>p', 'c>x:да:right'] }.
+ * Место фигуры можно задать в конце: 'a io Ввод a @200,40'.
+ */
+export function graphOf({ nodes, edges }) {
+  const kinds = { terminal: 3, io: 2, process: 4, decision: 7 };
+  return {
+    nodes: nodes.map((line, i) => {
+      const [, id, shape, text, x, y] = /^(\S+) (\S+) (.*?)(?: @(\d+),(\d+))?$/.exec(line);
+      return { id, shape, text, x: Number(x ?? 240), y: Number(y ?? 30 + i * 85), color: kinds[shape] };
+    }),
+    edges: edges.map((line, i) => {
+      const [, from, to, label = '', exit = 'down'] = /^(\w+)>(\w+)(?::([^:]*))?(?::(\w+))?$/.exec(line);
+      return { id: `e${i + 1}`, from, to, label, exit };
+    }),
+    next: 100,
+  };
+}
+
 const textOf = (t) => (Array.isArray(t) ? `${t.join('\n')}\n` : t ?? '');
 
 /** Человеческое описание действия для «Показать решение». */
@@ -257,6 +309,14 @@ export function describe(action) {
     fork: () => ['GitHub', `Открой ${a.repo} и нажми Fork`],
     star: () => ['GitHub', `Открой ${a.repo} и нажми Star`],
     watch: () => ['GitHub', `Открой ${a.repo} и нажми Watch`],
+    newDiagram: () => ['draw.io', '«Файл» → «Создать…»'],
+    draw: () => ['draw.io', 'Поставь фигуры, впиши текст и соедини стрелками:', a.nodes.map((line) => {
+      const { nodes: [n] } = graphOf({ nodes: [line], edges: [] });
+      const out = a.edges.map((e) => /^(\w+)>(\w+)(?::([^:]*))?/.exec(e)).filter((e) => e[1] === n.id).map((e) => `${e[3] ? `${e[3]} ` : ''}→ ${graphOf({ nodes: [a.nodes.find((l) => l.startsWith(`${e[2]} `))], edges: [] }).nodes[0].text}`);
+      return `${{ terminal: 'Terminator', io: 'Data', process: 'Process', decision: 'Decision' }[n.shape]}: ${n.text}${out.length ? `   ${out.join(', ')}` : ''}`;
+    }).join('\n')],
+    saveDiagram: () => ['draw.io', `«Файл» → «Сохранить как…». Имя файла: ${base(a.path)}. Куда: Это устройство, папка ${a.path.replace(/\/[^/]+$/, '')}`],
+    exportDiagram: () => ['draw.io', `«Файл» → «Экспорт…». Формат PNG. Имя файла: ${base(a.path)}, папка ${a.path.replace(/\/[^/]+$/, '')}`],
     sshkey: () => ['GitHub', `«Настройки» → «Добавить SSH-ключ». Вставь текст из файла ${a.path}`],
     issue: () => ['GitHub', `Вкладка Issues → «Новая задача». Заголовок: ${a.title}${a.labels?.length ? `. Метка: ${a.labels.join(', ')}` : ''}${a.assignee ? '. Назначь себя исполнителем' : ''}`],
     pull: () => ['GitHub', `Вкладка Pull requests → «Новый Pull Request». Куда: ${a.base ?? 'main'}, откуда: ${a.head}. Заголовок: ${a.title}.${a.body ? ` Описание: ${a.body}.` : ''} «Создать Pull Request»`],

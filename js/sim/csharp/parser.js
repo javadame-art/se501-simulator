@@ -9,12 +9,16 @@ const PLACES = ['Name', 'Index']; // то, куда можно записать 
 const BINARY = [
   ['||'],
   ['&&'],
+  ['|'],
+  ['^'],
+  ['&'],
   ['==', '!='],
   ['<', '>', '<=', '>='],
+  ['<<', '>>'],
   ['+', '-'],
   ['*', '/', '%'],
 ];
-const ASSIGN_OPS = ['=', '+=', '-=', '*=', '/=', '%='];
+const ASSIGN_OPS = ['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='];
 
 /** Разбирает программу и возвращает дерево: { body: [операторы], wrapped, warnings }. */
 export function parse(src) {
@@ -653,9 +657,6 @@ class Parser {
       return this.node('Assign', start, { op, target: left, value });
     }
     if (this.is('=>')) this.fail('Здесь стоит =>. Для сравнения «больше или равно» пиши >=.', { code: 'CS1002' });
-    if (this.is('&') || this.is('|')) {
-      this.fail(`Для логического «${this.is('&') ? 'и' : 'или'}» нужны два знака: ${this.cur.v}${this.cur.v}`);
-    }
     return left;
   }
 

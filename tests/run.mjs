@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { outputOf, run } from '../js/sim/csharp/index.js';
 import { buildFlow } from '../js/sim/csharp/flow.js';
 import { World } from '../js/sim/world.js';
+import { diagramXml, readDiagram, realUrl } from '../js/sim/drawio.js';
+import { checkFlow, runFlow } from '../js/sim/flow-run.js';
 import { strip } from '../js/sim/shell.js';
 import { groupOf, isWorkspace, prepareWorld } from '../js/sim/practice-world.js';
 import { inline, parseMarkdown } from '../js/core/markdown.js';
@@ -39,6 +41,11 @@ test('C#: циклы, break, continue, switch', () => {
   assert.deepEqual(lines('int s = 0; for (int i = 1; i <= 5; i++) { if (i % 2 == 0) continue; s += i; } Console.WriteLine(s);'), ['9']);
   assert.deepEqual(lines('int s = 0; int i = 1; do { s += i; i++; } while (i <= 3); Console.WriteLine(s);'), ['6']);
   assert.deepEqual(lines('int d = 6; switch (d) { case 6: case 7: Console.WriteLine("выходной"); break; default: Console.WriteLine("будни"); break; }'), ['выходной']);
+});
+test('C#: битовые операции не путаются со сравнением', () => {
+  assert.deepEqual(lines(print('5 & 3', '5 | 3', '5 ^ 3', '5 << 1', '5 >> 1', '1 << 3 > 5', 'true & false')), ['1', '7', '6', '10', '2', 'True', 'False']);
+  assert.deepEqual(lines('int x = 5; x &= 3; x |= 6; x ^= 2; x <<= 3; x >>= 1; x %= 7; Console.WriteLine(x);'), ['6']);
+  assert.ok(code('double d = 2.5; Console.WriteLine(d & 1);'));
 });
 test('C#: ввод и полная программа', () => {
   const src = 'using System;\nnamespace A\n{\n    class Program\n    {\n        static void Main(string[] args)\n        {\n            int n = int.Parse(Console.ReadLine());\n            Console.WriteLine(n * 2);\n        }\n    }\n}';
@@ -214,6 +221,38 @@ test('Пропуск: возврат к пропущенному шагу не �
     checked++;
   }
   assert.ok(checked > 10);
+});
+
+// ---------- draw.io ----------
+
+const SUM = {
+  nodes: ['n1 terminal Başla', 'n2 io OXU N', 'n3 process S = 0; i = 1', 'n4 decision i ≤ N ?', 'n5 process S ← S + i', 'n6 process i ← i + 1', 'n7 io YAZ S @450,380', 'n8 terminal Son @450,465'],
+  edges: ['n1>n2', 'n2>n3', 'n3>n4', 'n4>n5:Bəli', 'n5>n6', 'n6>n4', 'n4>n7:Xeyr:right', 'n7>n8'],
+};
+test('draw.io: схема со словами преподавателя считает верно', () => {
+  const w = new World();
+  session(w, { do: 'draw', ...SUM });
+  assert.deepEqual(runFlow(w.diagram.graph, ['4']).output, ['10']);
+  assert.ok(w.check({ check: 'drawn', tests: [{ input: [10], numbers: [55] }], need: { decision: 1 } }));
+  assert.ok(!w.check({ check: 'drawn', tests: [{ input: [10], numbers: [54] }] }));
+  assert.ok(!checkFlow({ ...w.diagram.graph, edges: w.diagram.graph.edges.map((e) => ({ ...e, label: '' })) }, { tests: [{ input: [4], numbers: [10] }] }).ok, 'без подписей ромб не проходит');
+});
+test('draw.io: файл .drawio записывается, читается и открывается по ссылке', () => {
+  const w = new World();
+  session(w, 'mkdir ~/schemes', { do: 'draw', ...SUM });
+  const { graph } = w.diagram;
+  const xml = diagramXml(graph, 'сумма');
+  const back = readDiagram(xml);
+  assert.deepEqual(back.nodes.map((n) => [n.shape, n.text]), graph.nodes.map((n) => [n.shape, n.text]));
+  assert.deepEqual(back.edges.map((e) => [e.label, e.exit]), graph.edges.map((e) => [e.label, e.exit]));
+  assert.deepEqual(runFlow(back, ['4']).output, ['10']);
+  assert.match(realUrl(xml), /^https:\/\/app\.diagrams\.net\//);
+  assert.ok(!w.check({ check: 'diagram', path: '~/schemes/sum.drawio' }), 'пока не сохранено');
+  session(w, { do: 'saveDiagram', path: '~/schemes/sum.drawio' }, { do: 'exportDiagram', path: '~/schemes/sum.png' });
+  assert.ok(w.check({ check: 'diagram', path: '~/schemes/sum.drawio', tests: [{ input: [4], numbers: [10] }] }));
+  assert.ok(w.check({ check: 'file', path: '~/schemes/sum.png', contains: 'image' }));
+  const again = new World(structuredClone(w.snapshot()));
+  assert.ok(again.check({ check: 'drawn', tests: [{ input: [4], numbers: [10] }] }), 'лист не теряется после перезагрузки');
 });
 
 // ---------- Озвучка ----------

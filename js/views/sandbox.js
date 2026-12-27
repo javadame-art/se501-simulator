@@ -32,18 +32,21 @@ export function leaveSandbox() {
 
 export function sandboxView() {
   const body = h('div.sandbox-body');
+  // Терминал и draw.io это один и тот же учебный компьютер: сохранённая схема видна в папках.
+  const computer = (open) => {
+    const saved = store.world('sandbox');
+    const world = new World(saved);
+    if (!saved) world.run([{ do: 'repo', owner: 'teacher', name: 'csharp-examples', desc: 'Примеры программ на C# для студентов', files: { 'README.md': ['# csharp-examples', 'Примеры для первого курса.'], 'Hello.cs': ['Console.WriteLine("Привет!");'] } }]);
+    world.onChange(() => store.saveWorld('sandbox', world.snapshot()));
+    return new Workspace(world, { open, windows: ['terminal', 'explorer', 'drawio', 'github', 'scope'] });
+  };
   const make = {
     code: () => new CSharpPanel({ practice: { starter: STARTER }, key: 'sandbox/code' }),
-    computer: () => {
-      const saved = store.world('sandbox');
-      const world = new World(saved);
-      if (!saved) world.run([{ do: 'repo', owner: 'teacher', name: 'csharp-examples', desc: 'Примеры программ на C# для студентов', files: { 'README.md': ['# csharp-examples', 'Примеры для первого курса.'], 'Hello.cs': ['Console.WriteLine("Привет!");'] } }]);
-      world.onChange(() => store.saveWorld('sandbox', world.snapshot()));
-      return new Workspace(world);
-    },
+    computer: () => computer('terminal'),
     flow: () => new FlowEditor({ key: 'sandbox/flow' }),
+    drawio: () => computer('drawio'),
   };
-  const tabs = h('div.seg.big', { role: 'group', 'aria-label': 'Симулятор' }, [['code', 'Код C#', 'code'], ['computer', 'Терминал и GitHub', 'terminal'], ['flow', 'Блок-схема', 'flow']].map(([id, label, name]) => h('button', { type: 'button', dataset: { id }, onclick: () => show(id) }, icon(name, 18), label)));
+  const tabs = h('div.seg.big', { role: 'group', 'aria-label': 'Симулятор' }, [['code', 'Код C#', 'code'], ['computer', 'Терминал и GitHub', 'terminal'], ['drawio', 'draw.io', 'edit'], ['flow', 'Блок-схема с проверкой', 'flow']].map(([id, label, name]) => h('button', { type: 'button', dataset: { id }, onclick: () => show(id) }, icon(name, 18), label)));
   const show = (id) => {
     leaveSandbox();
     view = make[id]();

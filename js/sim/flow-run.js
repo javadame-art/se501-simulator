@@ -11,6 +11,13 @@ class FlowError extends Error {
   }
 }
 
+/** Подпись стрелки: принимаем и русские, и азербайджанские, и английские слова. */
+export function branch(label = '') {
+  const t = label.trim().toLowerCase();
+  if (/^(да|bəli|beli|hə|yes|true|\+)$/.test(t)) return 'да';
+  return /^(нет|xeyr|yox|no|false|-|−)$/.test(t) ? 'нет' : t;
+}
+
 /** Проверка устройства схемы: начало, конец, стрелки, подписи. Возвращает список замечаний. */
 export function inspectFlow({ nodes, edges }) {
   const issues = [];
@@ -24,7 +31,7 @@ export function inspectFlow({ nodes, edges }) {
     const name = `«${n.text || 'пустой блок'}»`;
     if (!n.text.trim()) issues.push({ node: n.id, text: 'В одном из блоков нет текста.' });
     if (n.shape === 'decision') {
-      const labels = list.map((e) => e.label);
+      const labels = list.map((e) => branch(e.label));
       if (list.length !== 2 || !labels.includes('да') || !labels.includes('нет')) issues.push({ node: n.id, text: `Из ромба ${name} должны выходить две стрелки: «да» и «нет».` });
     } else if (ends.includes(n)) {
       if (list.length) issues.push({ node: n.id, text: 'Из блока «Конец» стрелки не выходят.' });
@@ -43,7 +50,7 @@ export function inspectFlow({ nodes, edges }) {
   }
   return issues;
 }
-const isStart = (n) => n.shape === 'terminal' && /^\s*(начало|старт|start|begin)/i.test(n.text);
+const isStart = (n) => n.shape === 'terminal' && /^\s*(начало|старт|start|begin|başla)/iu.test(n.text);
 
 /** @returns {{ output: string[], error, needInput, trace: [{ node, vars, note }] }} */
 export function runFlow({ nodes, edges }, inputs = []) {
@@ -68,11 +75,11 @@ export function runFlow({ nodes, edges }, inputs = []) {
         label = value ? 'да' : 'нет';
         step(`Проверяем: ${node.text} → ${label}.`);
       } else {
-        const read = /^(?:ввод|ввести|вводим|прочитать)\s*:?\s*(.+)$/i.exec(text) ?? /^(\w+)\s*=\s*(?:int\.Parse|Convert\.\w+)?\(?\s*Console\.ReadLine\(\)\)?$/.exec(text);
-        const write = /^(?:вывод|вывести|выводим|печать|напечатать)\s*:?\s*(.+)$/i.exec(text) ?? /^Console\.Write(?:Line)?\((.+)\)$/.exec(text);
+        const read = /^(?:ввод|ввести|вводим|прочитать|oxu|dax[iİ]l et)\s*:?\s*(.+)$/iu.exec(text) ?? /^(\w+)\s*=\s*(?:int\.Parse|Convert\.\w+)?\(?\s*Console\.ReadLine\(\)\)?$/.exec(text);
+        const write = /^(?:вывод|вывести|выводим|печать|напечатать|yaz|çap et)\s*:?\s*(.+)$/iu.exec(text) ?? /^Console\.Write(?:Line)?\((.+)\)$/.exec(text);
         if (read) {
           for (const name of read[1].split(/[,;\s]+/).filter(Boolean)) {
-            if (!/^[A-Za-zА-Яа-я_]\w*$/.test(name)) throw new FlowError(`После слова «Ввод» должно стоять имя переменной, а не «${name}».`, node.id);
+            if (!/^[\p{L}_][\p{L}\w]*$/u.test(name)) throw new FlowError(`После слова «Ввод» должно стоять имя переменной, а не «${name}».`, node.id);
             if (used >= inputs.length) return { output, trace, vars, used, needInput: true };
             const raw = String(inputs[used++]).trim();
             vars[name] = raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : raw;
@@ -88,7 +95,7 @@ export function runFlow({ nodes, edges }, inputs = []) {
           step(`Выполняем: ${node.text}.`);
         }
       }
-      const next = edges.find((e) => e.from === node.id && (label === null || e.label === label));
+      const next = edges.find((e) => e.from === node.id && (label === null || branch(e.label) === label));
       if (!next) throw new FlowError(label ? `Из ромба «${node.text}» нет стрелки «${label}».` : `Из блока «${node.text}» некуда идти: не хватает стрелки.`, node.id);
       node = nodes.find((x) => x.id === next.to);
     }
@@ -98,17 +105,17 @@ export function runFlow({ nodes, edges }, inputs = []) {
   }
 }
 
-const normalize = (t) => t.trim().replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=').replace(/:=/g, '=').replace(/[×·]/g, '*').replace(/\s(?:и|and)\s/gi, ' && ').replace(/\s(?:или|or)\s/gi, ' || ')
+const normalize = (t) => t.trim().replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=').replace(/:=|←/g, '=').replace(/[×·]/g, '*').replace(/\s(?:или|or|və ya)\s/gi, ' || ').replace(/\s(?:и|and|və)\s/gi, ' && ')
   .replace(/^(?:int|long|double|decimal|string|var)\s+(?=\w+\s*(=|$))/, '').replace(/;$/, '');
 
 function assign(text, vars, node) {
-  const inc = /^([A-Za-zА-Яа-я_]\w*)\s*(\+\+|--)$/.exec(text);
+  const inc = /^([\p{L}_][\p{L}\w]*)\s*(\+\+|--)$/u.exec(text);
   if (inc) {
     read(inc[1], vars, node);
     vars[inc[1]] += inc[2] === '++' ? 1 : -1;
     return;
   }
-  const m = /^([A-Za-zА-Яа-я_]\w*)\s*([-+*/%]?)=(?!=)\s*(.+)$/.exec(text);
+  const m = /^([\p{L}_][\p{L}\w]*)\s*([-+*/%]?)=(?!=)\s*(.+)$/u.exec(text);
   if (!m) throw new FlowError(`Не понимаю действие «${text}». Пиши присваивание, например sum = sum + i.`, node.id);
   const value = evaluate(m[3], vars, node);
   vars[m[1]] = m[2] ? calc(m[2], read(m[1], vars, node), value, node) : value;
@@ -172,8 +179,9 @@ export function checkFlow(graph, practice) {
     const r = runFlow(graph, t.input ?? []);
     const actual = r.output.join('\n');
     const nums = (actual.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).slice(-(t.numbers?.length ?? 1));
-    const ok = !r.error && !r.needInput && (t.numbers ? nums.length === t.numbers.length && nums.every((x, i) => x === t.numbers[i]) : [].concat(t.contains ?? []).every((c) => actual.toLowerCase().includes(c.toLowerCase())));
-    return { input: t.input ?? [], expected: t.numbers?.join(', ') ?? [].concat(t.contains ?? []).join(', '), actual, ok, error: r.error, say: r.needInput ? 'Схема просит ввести больше значений, чем есть в условии.' : '' };
+    const said = (list) => list.some((x) => x.toLowerCase() === actual.trim().toLowerCase());
+    const ok = !r.error && !r.needInput && (t.any ? said(t.any) : t.numbers ? nums.length === t.numbers.length && nums.every((x, i) => x === t.numbers[i]) : [].concat(t.contains ?? []).every((c) => actual.toLowerCase().includes(c.toLowerCase())));
+    return { input: t.input ?? [], expected: t.any?.[0] ?? t.numbers?.join(', ') ?? [].concat(t.contains ?? []).join(', '), actual, ok, error: r.error, say: r.needInput ? 'Схема просит ввести больше значений, чем есть в условии.' : '' };
   });
   return { ok: results.every((r) => r.ok), issues, results };
 }

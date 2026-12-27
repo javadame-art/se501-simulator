@@ -61,7 +61,7 @@ function workspace(lesson, step, onSolved) {
   };
   const attach = () => {
     ws?.destroy();
-    ws = new Workspace(world, { windows: p.windows, open: p.open });
+    ws = new Workspace(world, { windows: p.windows, open: p.open, diagram: p.diagram });
     fill(host, ws.el);
     world.onChange(evaluate);
     world.onFail = (line, lines) => store.recordCommand(lesson.id, step.id, line, strip(lines.findLast((l) => l.startsWith('\u0001h')) ?? lines[0] ?? ''));

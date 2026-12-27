@@ -1,5 +1,5 @@
 // Главный экран: карточка текущего урока, прогресс и лента всех уроков.
-import { button, copyText, dialog, fill, h, plural, toast } from '../core/dom.js';
+import { button, copyText, dialog, fill, h, plural, saveFile, toast } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { course } from '../core/content.js';
 import { STATUS, courseProgress, currentLesson, lessonProgress, progressText, resumeStep } from '../core/progress.js';
@@ -72,24 +72,14 @@ export const testStatus = (t) => (t?.passed ? `пройден на ${t.best}%` :
 function makeReport() {
   const report = buildReport();
   const text = reportText(report);
-  // На телефоне файл надёжнее отдать через «Поделиться»: там есть «Сохранить в Файлы».
-  const phoneFile = new File([reportFile(report)], 'progress-report.json', { type: 'application/json' });
-  const phone = matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare?.({ files: [phoneFile] }));
-  const share = () => navigator.share({ files: [phoneFile] }).catch((e) => e.name !== 'AbortError' && toast('Телефон не дал сохранить файл. Попробуй ещё раз.', 'bad'));
-  const file = () => {
-    const url = URL.createObjectURL(new Blob([reportFile(report)], { type: 'application/json' }));
-    const a = h('a', { href: url, download: 'progress-report.json' });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  };
+  const file = () => saveFile('progress-report.json', reportFile(report), 'application/json');
+  const phone = matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare);
   if (!phone) file();
   copyText(text);
   dialog({ title: 'Отчёт готов', wide: true, body: [
     h('p', phone ? 'Нажми «Сохранить файл» и выбери «Сохранить в Файлы»: из этого файла можно вернуть весь прогресс. А текст отчёта уже скопирован, его можно вставить в чат.' : 'Файл progress-report.json скачивается, а этот текст уже в буфере обмена. Вставь его в чат сочетанием Ctrl+V.'),
     h('textarea.field.mono', { rows: 14, readOnly: true, 'aria-label': 'Текст отчёта', value: text }),
-  ], actions: [phone ? { label: 'Сохранить файл', onclick: () => (share(), false) } : { label: 'Скачать ещё раз', onclick: () => (file(), false) }, { label: 'Скопировать ещё раз', onclick: () => (copyText(text), false) }, { label: 'Готово', kind: 'primary' }] });
+  ], actions: [{ label: phone ? 'Сохранить файл' : 'Скачать ещё раз', onclick: () => (file(), false) }, { label: 'Скопировать ещё раз', onclick: () => (copyText(text), false) }, { label: 'Готово', kind: 'primary' }] });
 }
 
 function loadProgress() {

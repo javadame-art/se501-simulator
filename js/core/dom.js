@@ -103,6 +103,21 @@ export async function copyText(text) {
   }
 }
 
+/** Отдать человеку файл. На телефоне через «Поделиться»: там есть «Сохранить в Файлы». */
+export function saveFile(name, data, type) {
+  const file = new File([data], name, { type });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    navigator.share({ files: [file] }).catch((e) => e.name !== 'AbortError' && toast('Телефон не дал сохранить файл. Попробуй ещё раз.', 'bad'));
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 export const plural = (n, one, few, many) => {
   const [a, b] = [Math.abs(n) % 10, Math.abs(n) % 100];
   return `${n} ${a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many}`;

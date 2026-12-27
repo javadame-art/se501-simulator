@@ -194,7 +194,7 @@ export class HubView {
       this.hub.canWrite(repo) ? h('span.row', button('Изменить', { icon: 'edit', kind: 'small', onclick: () => this.go('edit', { repo: repo.full, branch, path }) }), button('', { icon: 'trash', kind: 'small', title: 'Удалить файл', onclick: () => {
         if (this.attempt(() => this.hub.commitFile({ repo: repo.full, branch, path, text: null }), 'Файл удалён коммитом')) this.go('code', { repo: repo.full, branch });
       } })) : null),
-    h('pre.mono.numbered', text.replace(/\n$/, '').split('\n').map((l) => h('span', l || ' '))));
+    picture(text, path) ?? h('pre.mono.numbered', text.replace(/\n$/, '').split('\n').map((l) => h('span', l || ' '))));
   }
   editPage(repo) {
     const { path, branch } = this.page;
@@ -360,9 +360,11 @@ export class HubView {
   }
 }
 
+const picture = (text, path) => (text?.startsWith('data:image/') ? h('div.picture', h('img', { src: text, alt: `Картинка ${path}` })) : null);
+
 function diffCard({ path, before, after }) {
   return h('div.hub-card', h('header', h('b', path), h('span.tag', before === undefined ? 'новый' : after === undefined ? 'удалён' : 'изменён')),
-    h('pre.mono.diff', diffLines(before ?? '', after ?? '').map((d) => h('span', { class: { '+': 'plus', '-': 'minus', ' ': '' }[d.t] }, `${d.t} ${d.line}`))));
+    picture(after ?? before, path) ?? h('pre.mono.diff', diffLines(before ?? '', after ?? '').map((d) => h('span', { class: { '+': 'plus', '-': 'minus', ' ': '' }[d.t] }, `${d.t} ${d.line}`))));
 }
 function markdown(text) {
   return parseMarkdown(text.replace(/^# /gm, '## ')).map((b) => {

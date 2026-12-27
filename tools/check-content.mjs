@@ -196,6 +196,7 @@ for (const q of [...trainer.templates, ...trainer.tasks.map((t) => ({ ...t, type
   if (!lesson) err(`Тренажёр, ${q.id}`, `урока ${q.lesson} нет`);
   else checkQuestion(`Тренажёр, ${q.id}`, q, lesson);
 }
+for (const q of trainer.oral ?? []) if (!ids.has(q.lesson) || !q.q || !q.a) err(`Тренажёр, «${q.q}»`, 'нужны поля lesson, q и a');
 for (const e of read('exams.json')?.exams ?? []) {
   for (const id of e.lessons) if (!ids.has(id)) err(`Экзамен ${e.id}`, `урока ${id} нет`);
   for (const p of e.practice ?? []) if (!lessons.find((l) => l.id === p.lesson)?.steps.some((s) => s.id === p.step)) err(`Экзамен ${e.id}`, `шага ${p.step} нет`);

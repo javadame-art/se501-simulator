@@ -7,6 +7,7 @@ export function shapePath(shape, w, h) {
   const r = h / 2;
   switch (shape) {
     case 'terminal': return `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+    case 'ellipse': return `M0 ${h / 2}A${w / 2} ${h / 2} 0 0 1 ${w} ${h / 2}A${w / 2} ${h / 2} 0 0 1 0 ${h / 2}Z`;
     case 'io': return `M14 0H${w}L${w - 14} ${h}H0Z`;
     case 'decision': return `M${w / 2} 0L${w} ${h / 2}L${w / 2} ${h}L0 ${h / 2}Z`;
     default: return `M0 0H${w}V${h}H0Z`;

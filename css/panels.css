@@ -233,6 +233,69 @@ tr.changed td{animation:changed .8s var(--ease)}
 .fe-canvas .selected path{stroke-width:3;fill:var(--accent-bg)}
 .fe-canvas .target path{stroke-dasharray:5 4}
 .fe-canvas .wrong path{stroke:var(--bad);fill:var(--bad-bg)}
+/* ---------- draw.io на учебном компьютере ---------- */
+.panel-body>.dio{flex:1;min-height:0}
+.dio{display:flex;flex-direction:column}
+.dio-bar{gap:12px}
+.dio-name{flex:1;display:grid;line-height:1.25;font-size:16px}
+.dio-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dio-name small{color:var(--soft);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dio-name small.warn{color:var(--bad)}
+.dio-tools{display:flex;align-items:center;gap:1px;font-size:15px;color:var(--soft)}
+.dio-tools .btn{min-width:38px;padding:6px 8px}
+.dio-tools .btn:nth-child(2){margin-right:8px}
+.dio-main{flex:1;display:flex;min-height:0}
+.dio-side{flex:none;width:192px;overflow-y:auto;padding:12px 10px;border-right:1px solid var(--line);display:grid;gap:14px;align-content:start}
+.dio-group>b{display:block;font-size:15px;margin:0 0 7px 4px}
+.dio-group>div{display:grid;gap:5px}
+.dio-shape{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 9px;padding:7px 8px;border:1px solid transparent;border-radius:10px;background:none;text-align:left;font-size:14.5px;line-height:1.2;touch-action:none;cursor:grab}
+.dio-shape:hover,.dio-shape:focus-visible{background:var(--sunken);border-color:var(--line)}
+.dio-shape svg{grid-row:1/3;width:36px;height:24px}
+.dio-shape span,.dio-shape small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dio-shape small{color:var(--soft);font-size:13px}
+.dio-shape svg,.dio-picker svg,.dio-ghost svg{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.dio-ghost{position:fixed;left:0;top:0;z-index:95;pointer-events:none;opacity:.8}
+.dio-work{flex:1;display:flex;flex-direction:column;min-width:0}
+.dio-format{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:56px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}
+.dio-format p{flex:1}
+.dio-format .field{flex:1 1 130px;width:auto}
+.dio-colors{display:flex;gap:5px}
+.dio-colors button{width:26px;height:26px;padding:0;border:2px solid var(--line-strong);border-radius:8px;background:var(--surface)}
+.dio-colors button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.dio-stage{flex:1;min-height:260px;overflow:auto;background:var(--bg);touch-action:pan-x pan-y;outline-offset:-2px}
+.dio-sheet{position:relative;width:max-content;min-width:100%;min-height:100%;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/20px 20px}
+.dio-canvas{display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dio-canvas .fl-node,.dio-dir,.dio-edge{touch-action:none;cursor:pointer}
+.dio-canvas .fl-node{cursor:grab}
+.dio-canvas .fl-node path{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
+.dio-canvas .fl-node.selected{filter:drop-shadow(0 0 0 var(--accent)) drop-shadow(0 0 3px var(--accent))}
+.dio-canvas .fl-node.target path{stroke:var(--accent)!important;stroke-width:3;stroke-dasharray:6 4}
+.dio-canvas .fl-node.wrong path{stroke:var(--bad)!important;fill:var(--bad-bg)!important}
+.dio-canvas .fl-node.wrong text,.dio-canvas .fl-node.active text{fill:var(--ink)!important}
+.dio-canvas .fl-node.active path{fill:var(--mark)!important;stroke:var(--ink)!important;stroke-width:2.6}
+.dio-canvas .fl-node.active.yes path{fill:var(--ok-bg)!important;stroke:var(--ok)!important}
+.dio-canvas .fl-node.active.no path{fill:var(--bad-bg)!important;stroke:var(--bad)!important}
+.dio-canvas .fl-edge{stroke:var(--ink)}
+.dio-canvas .fl-arrow,.dio-canvas .fl-label{fill:var(--ink)}
+.dio-edge.selected .fl-edge{stroke:var(--accent);stroke-width:3}
+.dio-edge.selected .fl-arrow,.dio-edge.selected .fl-label{fill:var(--accent)}
+.dio-draft{stroke:var(--accent)!important;stroke-dasharray:6 4}
+.dio-hit{fill:none;stroke:transparent;stroke-width:22;pointer-events:all}
+circle.dio-hit{fill:transparent;stroke:none}
+.dio-dir circle:not(.dio-hit){fill:var(--accent)}
+.dio-dir path{fill:none;stroke:var(--accent-ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dio-dir.on circle:not(.dio-hit){fill:var(--ink)}
+.dio-dir.on path{stroke:var(--bg)}
+.dio-picker{position:absolute;z-index:3;display:flex;gap:4px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 12px 34px rgba(10,15,30,.2)}
+.dio-picker button{width:52px;height:46px;padding:0;border:0;border-radius:9px;background:none;display:grid;place-items:center}
+.dio-picker button:hover,.dio-picker button:focus-visible{background:var(--accent-bg)}
+.dio-foot{padding:10px 13px;border-top:1px solid var(--line);display:grid;gap:10px;max-height:44%;overflow:auto}
+.dio-foot .report{max-height:none;overflow:visible}
+.dio-foot .report:empty{display:none}
+.dio-dialog .seg button{white-space:nowrap}
+.picture{padding:16px;overflow:auto;background:#fff}
+.picture img{display:block;max-width:100%;height:auto;margin:0 auto}
+
 .fe-run{padding:13px 16px;border-radius:13px;background:var(--sunken);display:grid;gap:5px;font-size:17px}
 
 /* ---------- Таблица трассировки ---------- */
@@ -245,6 +308,8 @@ tr.changed td{animation:changed .8s var(--ease)}
 @media (max-width:920px){
   .panel{height:auto;min-height:0}
   .panel-body>.terminal,.panel-body>.explorer,.panel-body>.hub{height:min(560px,76dvh);flex:none}
+  .dio-stage{flex:none;height:min(430px,58dvh)}
+  .dio-foot{max-height:none}
   .code-tab>.editor{max-height:380px;flex:none}
   .console{min-height:150px;max-height:320px}
   .report{max-height:none}
@@ -274,6 +339,21 @@ tr.changed td{animation:changed .8s var(--ease)}
   .hub-nav .icon,.hub-tabs .icon{display:none}
   .hub-head{gap:9px}
   .fe-palette{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* На телефоне фигуры стоят строкой над листом. */
+  .dio-main{flex-direction:column}
+  .dio-side{width:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+  .dio-group.extra,.dio-group>b{display:none}
+  .dio-group>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .dio-shape{grid-template-columns:1fr;justify-items:center;text-align:center;gap:3px;padding:6px 2px;border-color:var(--line);font-size:13.5px}
+  .dio-shape svg{grid-row:auto}
+  .dio-shape small{font-size:12px;white-space:normal}
+  .dio-name{order:3;flex:1 0 100%;display:flex;gap:10px;align-items:baseline}
+  .dio-name small{flex:1}
+  .dio-tools{margin-left:auto}
+  .dio-tools span{display:none}
+  .dio-tools .btn{min-width:36px;padding:6px}
+  .dio-tools .btn:nth-child(2){margin-right:0}
+  .dio-format{padding:8px 10px}
   .ed-input,.console-input,.term-input,.trace .cell{font-size:16px}
   .editor{font-size:16px}
 }

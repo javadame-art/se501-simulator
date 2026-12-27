@@ -266,6 +266,7 @@ export class Shell {
         const node = this.world.fs.get(this.path(n));
         if (!node) throw this.noEntry('cat', n);
         if (node.t === 'd') throw new ShellFail(`cat: ${n}: Is a directory`, 'Это папка. Её содержимое показывает команда ls.');
+        if (node.text.startsWith('data:image/')) return [HINT('Это картинка, а не текст. Посмотри её во вкладке «Папки».')];
         return node.text ? node.text.replace(/\n$/, '').split('\n') : [HINT('Файл пустой.')];
       });
     },

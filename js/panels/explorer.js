@@ -9,8 +9,9 @@ import { highlight } from '../core/highlight.js';
 const STATE_TITLES = { untracked: 'новый, Git не следит', modified: 'изменён', staged: 'в индексе', committed: 'сохранён в коммите', ignored: 'в .gitignore', conflict: 'конфликт' };
 
 export class ExplorerView {
-  constructor(world, { onTerminal } = {}) {
+  constructor(world, { onTerminal, onDiagram } = {}) {
     this.world = world;
+    this.onDiagram = onDiagram;
     this.onTerminal = onTerminal;
     this.path = world.cwd;
     this.hidden = false;
@@ -101,6 +102,7 @@ export class ExplorerView {
   openItem(item, path) {
     if (item.system) toast('Внутри .git лежит история репозитория. Руками там ничего не меняют.');
     else if (item.type === 'dir') this.go(path);
+    else if (this.onDiagram && item.name.endsWith('.drawio')) this.onDiagram(path);
     else this.open(path);
   }
 
@@ -177,6 +179,13 @@ export class ExplorerView {
 
   renderFile() {
     const saved = this.world.fs.read(this.file);
+    if (saved.startsWith('data:image/')) {
+      this.editor = null;
+      fill(this.el,
+        h('div.win-bar', button('', { icon: 'back', kind: 'quiet small', title: 'Вернуться к папке', onclick: () => this.go(parent(this.file)) }), h('strong.ed-title', base(this.file))),
+        h('div.picture', h('img', { src: saved, alt: `Картинка ${base(this.file)}` })));
+      return;
+    }
     if (this.editor && this.editorFile === this.file) {
       // Файл поменяли из терминала, а в блокноте нет своих правок: показываем новое.
       if (!this.dirty && this.editor.value !== saved) this.editor.value = saved;

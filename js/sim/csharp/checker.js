@@ -37,6 +37,7 @@ export function check(program) {
   new Checker(program).run();
   return program;
 }
+const BITS = ['&', '|', '^', '<<', '>>'];
 
 class Checker {
   constructor(program) {
@@ -593,7 +594,7 @@ class Checker {
         this.requireImplicit(e.value, from, type);
         return type;
       }
-      e.opType = this.operation(e.op[0], type, from, e);
+      e.opType = this.operation(e.op.slice(0, -1), type, from, e);
       if (!canImplicit(e.opType, type) && (!canImplicit(from, type) || !canExplicit(e.opType, type))) this.requireImplicit(e.value, e.opType, type);
       return type;
     }
@@ -611,7 +612,7 @@ class Checker {
     }
     this.read(e.target);
     const from = this.expr(e.value);
-    const op = e.op[0];
+    const op = e.op.slice(0, -1);
     e.opType = this.operation(op, info.type, from, e);
     if (!canImplicit(e.opType, info.type)) {
       if (!canImplicit(from, info.type) || !canExplicit(e.opType, info.type)) this.requireImplicit(e.value, e.opType, info.type);
@@ -652,6 +653,10 @@ class Checker {
       e.optype = 'bool';
       return 'bool';
     }
+    if (['&', '|', '^'].includes(op) && a === 'bool' && b === 'bool') {
+      e.optype = 'bool';
+      return 'bool';
+    }
     if (op === '+' && (isText(a) || isText(b))) {
       e.optype = 'string';
       return 'string';
@@ -678,6 +683,7 @@ class Checker {
       if ((a === 'bool' || b === 'bool') && '<=>='.includes(op)) bad('Двойное сравнение вроде 0 < x < 10 в C# не работает. Пиши 0 < x && x < 10.');
       bad();
     }
+    if (BITS.includes(op) && ![a, b].every((t) => ['int', 'long', 'char'].includes(t))) bad('Битовые операции работают с целыми числами.');
     const has = (t) => a === t || b === t;
     let type = 'int';
     if (has('decimal')) {
@@ -686,6 +692,7 @@ class Checker {
     } else if (has('double')) type = 'double';
     else if (has('float')) type = 'float';
     else if (has('long')) type = 'long';
+    if (op === '<<' || op === '>>') type = a === 'long' ? 'long' : 'int';
     e.optype = type;
     return ['==', '!=', '<', '>', '<=', '>='].includes(op) ? 'bool' : type;
   }
