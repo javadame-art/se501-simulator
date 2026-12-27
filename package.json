@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "start": "npx --yes serve .",
-    "check": "node tools/check-content.mjs",
+    "check": "node tools/check-content.mjs && node tools/check-content.mjs --lang az",
     "test": "node --test tests/run.mjs",
     "audio": "python tools/generate_audio.py"
   }

@@ -10,6 +10,8 @@
 //   ```shapes          фигуры блок-схем
 //   ```tree            дерево папок
 
+import { t } from './i18n.js';
+
 export function parseMarkdown(source) {
   const lines = Array.isArray(source) ? source : String(source ?? '').split('\n');
   const blocks = [];
@@ -98,7 +100,7 @@ const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/
 export function inline(text) {
   // Код на время прячем, чтобы звёздочки в нём не считались разметкой, а жирный текст мог содержать код.
   const codes = [];
-  return escape(String(text).replace(/`([^`]+)`/g, (_, code) => `\uE000${codes.push(code) - 1}\uE001`))
+  return escape(t(String(text)).replace(/`([^`]+)`/g, (_, code) => `\uE000${codes.push(code) - 1}\uE001`))
     .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, label) => `<button type="button" class="term" data-term="${id}">${label ?? id}</button>`)
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')

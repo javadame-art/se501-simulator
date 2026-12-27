@@ -16,10 +16,12 @@ const blank = () => ({
   last: null, // { lesson, step }
   places: {}, // урок: шаг, на котором остановились
 });
-const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true };
+const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true, lang: 'ru' };
 
 let data = blank();
 let settings = { ...defaults };
+// Учебный компьютер и код у каждого языка свои: в файлах и коммитах разный текст.
+const own = (key) => (settings.lang === 'ru' ? key : `${settings.lang}:${key}`);
 const listeners = new Set();
 
 export function loadStore() {
@@ -101,19 +103,19 @@ export const store = {
     save();
   },
 
-  code: (key) => data.code[key] ?? null,
+  code: (key) => data.code[own(key)] ?? null,
   saveCode(key, text) {
-    data.code[key] = text;
+    data.code[own(key)] = text;
     save();
   },
   dropCode(key) {
-    delete data.code[key];
+    delete data.code[own(key)];
     save();
   },
 
-  world: (key) => data.worlds[key] ?? null,
+  world: (key) => data.worlds[own(key)] ?? null,
   saveWorld(key, snapshot) {
-    data.worlds[key] = snapshot;
+    data.worlds[own(key)] = snapshot;
     save();
   },
 

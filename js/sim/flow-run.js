@@ -50,7 +50,7 @@ export function inspectFlow({ nodes, edges }) {
   }
   return issues;
 }
-const isStart = (n) => n.shape === 'terminal' && /^\s*(начало|старт|start|begin|başla)/iu.test(n.text);
+export const isStart = (n) => n.shape === 'terminal' && /^\s*(начало|старт|start|begin|başla)/iu.test(n.text);
 
 /** @returns {{ output: string[], error, needInput, trace: [{ node, vars, note }] }} */
 export function runFlow({ nodes, edges }, inputs = []) {

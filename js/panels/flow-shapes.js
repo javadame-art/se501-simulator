@@ -1,6 +1,8 @@
 // Рисование блок-схем в SVG. Работает со строками, поэтому одинаково годится для браузера и для тестов.
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+import { t } from '../core/i18n.js';
+
+const esc = (s) => t(String(s)).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** Контур блока: terminal (овал), process (прямоугольник), io (параллелограмм), decision (ромб). */
 export function shapePath(shape, w, h) {
@@ -46,6 +48,6 @@ export function flowToSvg(flow, title = 'Блок-схема программы'
   const edges = flow.edges
     .map((e) => `<path class="fl-edge" d="${polyline(e.pts)}"/>${e.arrow ? `<path class="fl-arrow" d="${arrowHead(e.pts)}"/>` : ''}`)
     .join('');
-  const labels = flow.labels.map((l) => `<text class="fl-label" x="${l.x}" y="${l.y}">${l.text}</text>`).join('');
+  const labels = flow.labels.map((l) => `<text class="fl-label" x="${l.x}" y="${l.y}">${t(l.text)}</text>`).join('');
   return `<svg class="flow" viewBox="0 0 ${flow.width} ${flow.height}" width="${flow.width}" height="${flow.height}" role="img" aria-label="${esc(title)}">${edges}${flow.nodes.map((n) => nodeSvg(n)).join('')}${labels}</svg>`;
 }

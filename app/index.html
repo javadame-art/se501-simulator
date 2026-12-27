@@ -34,5 +34,21 @@ main ol{text-align:left;display:grid;gap:12px;padding-left:1.3em;margin:0}
 </ol>
 <a class="btn primary" href="../">Открыть курс</a>
 </main>
+<script>
+// Если на сайте выбран азербайджанский, инструкция тоже на нём.
+try {
+  if (JSON.parse(localStorage.getItem('se501.progress.v1') || '{}').settings?.lang === 'az') {
+    document.documentElement.lang = 'az';
+    document.querySelector('h1').textContent = 'Kursu telefonun ekranına qoy';
+    document.querySelector('ol').innerHTML = [
+      'Bu səhifəni <b>Safari</b>-də aç və yuxarıdakı şəkil yüklənənə qədər gözlə.',
+      '«Paylaş» düyməsinə bas: yuxarı oxlu kvadrat. Görünmürsə, əvvəlcə üç nöqtəyə bas.',
+      '«Əsas ekrana əlavə et» seç. Açılan pəncərədə solda bu şəkil olmalıdır.',
+      '«Əlavə et» bas.',
+    ].map((t) => `<li>${t}</li>`).join('');
+    document.querySelector('main .btn').textContent = 'Kursu aç';
+  }
+} catch { /* останется русский текст */ }
+</script>
 </body>
 </html>

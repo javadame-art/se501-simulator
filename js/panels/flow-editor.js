@@ -1,9 +1,10 @@
 // Редактор блок-схем: студент ставит блоки, пишет в них текст и соединяет стрелками.
 import { button, fill, h, toast } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { store } from '../core/store.js';
 import { measure } from '../sim/csharp/flow.js';
-import { checkFlow, inspectFlow, runFlow } from '../sim/flow-run.js';
+import { branch, checkFlow, inspectFlow, isStart, runFlow } from '../sim/flow-run.js';
 import { arrowHead, nodeSvg, polyline, shapePath } from './flow-shapes.js';
 
 const SHAPES = [['terminal', 'Начало или конец'], ['io', 'Ввод и вывод'], ['process', 'Действие'], ['decision', 'Условие']];
@@ -64,7 +65,7 @@ export class FlowEditor {
   }
 
   initial() {
-    const blocks = this.practice.blocks ?? [{ shape: 'terminal', text: 'Начало' }];
+    const blocks = this.practice.blocks ?? [{ shape: 'terminal', text: t('Начало') }];
     const nodes = blocks.map((b, i) => ({ id: `n${i + 1}`, shape: b.shape, text: b.text, x: 130 + (i % 2) * 230, y: 20 + Math.floor(i / 2) * 90 }));
     return { nodes, edges: [], next: nodes.length + 1 };
   }
@@ -77,11 +78,11 @@ export class FlowEditor {
 
   addNode(shape) {
     const id = `n${this.graph.next++}`;
-    const hasStart = this.graph.nodes.some((n) => /^начало/i.test(n.text));
+    const hasStart = this.graph.nodes.some(isStart);
     const low = Math.max(0, ...this.graph.nodes.map((n) => n.y + measure(n.shape, n.text).h));
     const from = this.node(this.selected);
     const y = from ? from.y + measure(from.shape, from.text).h + 40 : low + 30;
-    this.graph.nodes.push({ id, shape, text: shape === 'terminal' && !hasStart ? 'Начало' : START_TEXT[shape], x: from?.x ?? 200, y: this.freeY(from?.x ?? 200, y) });
+    this.graph.nodes.push({ id, shape, text: t(shape === 'terminal' && !hasStart ? 'Начало' : START_TEXT[shape]), x: from?.x ?? 200, y: this.freeY(from?.x ?? 200, y) });
     this.selected = id;
     this.save();
     this.draw();
@@ -218,11 +219,11 @@ export class FlowEditor {
       this.save();
       this.drawCanvas();
     } });
-    const has = (label) => this.graph.edges.some((e) => e.from === n.id && (e.label ?? '') === label);
-    const isEnd = n.shape === 'terminal' && !/^начало/i.test(n.text);
+    const has = (label) => this.graph.edges.some((e) => e.from === n.id && branch(e.label ?? '') === branch(label));
+    const isEnd = n.shape === 'terminal' && !isStart(n);
     const link = (label, title) => button(title, { icon: has(label) ? 'check' : 'next', kind: 'small', onclick: () => this.startLink(label) });
     fill(this.inspector, this.field,
-      n.shape === 'decision' ? [link('да', 'Стрелка «да»'), link('нет', 'Стрелка «нет»')] : isEnd ? null : link('', 'Стрелка к…'),
+      n.shape === 'decision' ? [link(t('да'), 'Стрелка «да»'), link(t('нет'), 'Стрелка «нет»')] : isEnd ? null : link('', 'Стрелка к…'),
       button('', { icon: 'trash', kind: 'small quiet', title: 'Удалить блок', onclick: () => this.remove() }));
   }
 
@@ -288,7 +289,7 @@ function route(a, b, label, edges) {
   const bottom = [a.cx, a.y + a.h];
   const top = [b.cx, b.y];
   const below = b.y > a.y + a.h + 8;
-  if (a.shape === 'decision' && label === 'нет') {
+  if (a.shape === 'decision' && branch(label) === 'нет') {
     const right = b.cx >= a.cx - 10;
     const side = right ? [a.x + a.w, a.y + a.h / 2] : [a.x, a.y + a.h / 2];
     const at = [side[0] + (right ? 6 : -30), side[1] - 7];
@@ -304,7 +305,7 @@ function route(a, b, label, edges) {
     return { pts: [bottom, [a.cx, mid], [b.cx, mid], top], at };
   }
   // Возврат вверх идёт слева, чтобы не пересекать стрелку «нет».
-  const taken = edges.some((e) => e.from === a.id && e.label === 'нет');
+  const taken = edges.some((e) => e.from === a.id && branch(e.label) === 'нет');
   const lane = Math.max(8, Math.min(a.x, b.x) - (taken ? 34 : 24));
   return { pts: [bottom, [a.cx, a.y + a.h + 14], [lane, a.y + a.h + 14], [lane, b.y - 14], [b.cx, b.y - 14], top], at };
 }

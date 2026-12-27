@@ -1,10 +1,12 @@
 // Проверка контента. Запуск: node tools/check-content.mjs
+// Перевод на азербайджанский: node tools/check-content.mjs --lang az
 // Проигрывает решения всех заданий, считает ответы на все вопросы и ищет термины без вопросов.
 // Ошибки (✖) нужно исправить, предупреждения (▲) показывают, что стоит дополнить.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assemble } from '../js/core/content.js';
+import { localize } from '../js/core/i18n.js';
 import { parseMarkdown, termsIn } from '../js/core/markdown.js';
 import { checkCode } from '../js/core/code-check.js';
 import { answerOf, answerText, instantiate, isRight, shellWorld, traceRows } from '../js/core/questions.js';
@@ -42,12 +44,34 @@ const read = (file) => {
   }
 };
 
-const index = read('index.json');
-const lessons = index.lessons.map((f) => read(`lessons/${f}`)).filter(Boolean);
+// ---------- Перевод ----------
+// С ключом --lang az те же проверки проходит переведённый курс: решения, ответы и примеры тоже переведены.
+const code = process.argv.includes('--lang') ? process.argv[process.argv.indexOf('--lang') + 1] : null;
+const words = {};
+const russian = /[А-Яа-яЁё]/;
+const missing = new Set();
+const seen = new Set();
+const source = read;
+if (code) {
+  for (const f of ['ui.json', 'common.json', ...fs.readdirSync(path.join(root, code, 'lessons')).map((n) => `lessons/${n}`)]) Object.assign(words, source(`${code}/${f}`));
+}
+const collect = (value) => {
+  if (typeof value === 'string' && russian.test(value)) (value in words ? seen : missing).add(value);
+  else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+};
+const translated = (file) => {
+  const data = source(file);
+  if (!code || !data) return data;
+  collect(data);
+  return localize(data, words);
+};
+
+const index = translated('index.json');
+const lessons = index.lessons.map((f) => translated(`lessons/${f}`)).filter(Boolean);
 for (const f of fs.readdirSync(path.join(root, 'lessons'))) {
   if (f.endsWith('.json') && !f.startsWith('_') && !index.lessons.includes(f)) warn(`Файл lessons/${f} лежит в папке, но не записан в content/index.json: на сайте его не видно.`);
 }
-const extra = read('glossary.json')?.terms ?? [];
+const extra = translated('glossary.json')?.terms ?? [];
 const { terms, questions } = assemble(lessons, extra);
 const ids = new Set();
 const stats = { steps: 0, practices: 0, questions: 0, tests: 0 };
@@ -67,6 +91,7 @@ function checkQuestion(where, q0, lesson) {
       answerText(q);
       switch (q.type) {
         case 'choice':
+          if (new Set(q.options).size !== q.options.length) err(where, `одинаковые варианты ответа: ${q.options.join(' / ')}`);
           for (const a of [].concat(q.answer)) if (!q.options[a]) err(where, `правильный ответ ${a} не попадает в список вариантов`);
           if (new Set(q.options).size !== q.options.length) err(where, `варианты ответа повторяются: ${q.options.join(' | ')}`);
           break;
@@ -190,25 +215,34 @@ for (const lesson of lessons) {
 }
 
 // ---------- Тренажёр, экзамены, шпаргалка ----------
-const trainer = read('trainer.json') ?? { templates: [], tasks: [] };
+const trainer = translated('trainer.json') ?? { templates: [], tasks: [] };
 for (const q of [...trainer.templates, ...trainer.tasks.map((t) => ({ ...t, type: 'code' }))]) {
   const lesson = lessons.find((l) => l.id === q.lesson);
   if (!lesson) err(`Тренажёр, ${q.id}`, `урока ${q.lesson} нет`);
   else checkQuestion(`Тренажёр, ${q.id}`, q, lesson);
 }
 for (const q of trainer.oral ?? []) if (!ids.has(q.lesson) || !q.q || !q.a) err(`Тренажёр, «${q.q}»`, 'нужны поля lesson, q и a');
-for (const e of read('exams.json')?.exams ?? []) {
+for (const e of translated('exams.json')?.exams ?? []) {
   for (const id of e.lessons) if (!ids.has(id)) err(`Экзамен ${e.id}`, `урока ${id} нет`);
   for (const p of e.practice ?? []) if (!lessons.find((l) => l.id === p.lesson)?.steps.some((s) => s.id === p.step)) err(`Экзамен ${e.id}`, `шага ${p.step} нет`);
 }
-read('cheatsheet.json');
-read('pronunciation.json');
+translated('cheatsheet.json');
+source(code ? `${code}/pronunciation.json` : 'pronunciation.json');
 
 // ---------- Термины без вопросов ----------
 const asked = new Set([...questions, ...lessons.flatMap((l) => [...(l.test?.questions ?? []), ...l.steps.flatMap((s) => s.practice?.questions ?? [])])].flatMap((q) => q.terms ?? []));
 const silent = [...terms.values()].filter((t) => !asked.has(t.id));
 if (silent.length) warn(`Термины без вопросов (${silent.length}): ${silent.map((t) => `${t.term} [${t.id}]`).join(', ')}`);
 for (const t of terms.values()) if (t.lesson && !t.step) warn(`Термин ${t.id}: не указан шаг, где он объясняется.`);
+
+// Перевод: чего не хватает и что осталось от старых уроков.
+if (code) {
+  if (missing.size) warn(`Без перевода осталось строк: ${missing.size}. Они покажутся на русском. Например: ${[...missing].slice(0, 5).map((m) => `«${m.slice(0, 60)}»`).join(', ')}`);
+  for (const f of ['common.json', ...index.lessons.map((n) => `lessons/${n}`)]) {
+    const old = Object.keys(source(`${code}/${f}`)).filter((k) => !seen.has(k));
+    if (old.length) warn(`${code}/${f}: ${old.length} строк больше не встречаются в уроках, их можно удалить. Например: «${old[0].slice(0, 60)}»`);
+  }
+}
 
 for (const w of warnings) console.log(ci ? `::warning::${w}` : `▲ ${w}`);
 for (const e of errors) console.log(ci ? `::error::${e}` : `✖ ${e}`);

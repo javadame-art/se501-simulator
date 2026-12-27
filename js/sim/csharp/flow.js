@@ -1,6 +1,7 @@
 // Строит блок-схему по коду: дерево программы → координаты блоков и стрелок.
 // Идентификаторы блоков совпадают с идентификаторами шагов интерпретатора,
 // поэтому схема и код подсвечиваются синхронно.
+import { t } from '../../core/i18n.js';
 import { containsRead, unwrap } from './interpreter.js';
 
 const CHAR = 7.85; // ширина символа моноширинного шрифта 13px
@@ -61,7 +62,7 @@ export function wrapText(text, max) {
 
 /** Размер блока под его текст. Общий для схем из кода и для редактора. */
 export function measure(shape, text) {
-  const lines = wrapText(text, shape === 'decision' ? 18 : 24);
+  const lines = wrapText(t(text), shape === 'decision' ? 18 : 24);
   const tw = Math.max(...lines.map((l) => l.length)) * CHAR;
   const th = lines.length * LINE;
   if (shape === 'decision') {
@@ -339,7 +340,7 @@ class Builder {
       const seq = this.sequence(body);
       const labels = section.labels.filter((l) => l.value);
       if (section.labels.some((l) => !l.value)) fallback = seq;
-      if (labels.length) rows.push({ cond: this.node(`${section.id}:cond`, 'decision', labels.map((l) => `${subject} == ${this.text(l.value)}`).join(' или ')), body: seq });
+      if (labels.length) rows.push({ cond: this.node(`${section.id}:cond`, 'decision', labels.map((l) => `${subject} == ${this.text(l.value)}`).join(` ${t('или')} `)), body: seq });
     }
     if (!rows.length) return fallback;
     return this.ladder(rows, fallback, true);

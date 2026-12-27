@@ -13,10 +13,13 @@ import { diagramXml, readDiagram, realUrl } from '../js/sim/drawio.js';
 import { checkFlow, runFlow } from '../js/sim/flow-run.js';
 import { strip } from '../js/sim/shell.js';
 import { groupOf, isWorkspace, prepareWorld } from '../js/sim/practice-world.js';
+import { localize, setLanguage, t } from '../js/core/i18n.js';
 import { inline, parseMarkdown } from '../js/core/markdown.js';
 import { setPronunciation, speechOf } from '../js/core/speech.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Одинаковые строки хранятся один раз, поэтому урок переводят всеми словарями сразу.
+const shared = (code) => Object.assign({}, ...['ui.json', 'common.json', ...json('content/index.json').lessons.map((f) => `lessons/${f}`)].map((f) => json(`content/${code}/${f}`)));
 const json = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 
 // ---------- C# ----------
@@ -257,18 +260,43 @@ test('draw.io: файл .drawio записывается, читается и о
 
 // ---------- Озвучка ----------
 
-test('Озвучка: браузер и generate_audio.py готовят один и тот же текст', (t) => {
+for (const code of ['ru', 'az']) test(`Озвучка (${code}): браузер и generate_audio.py готовят один и тот же текст`, (t) => {
   const python = ['python3', 'python'].find((name) => spawnSync(name, ['--version']).status === 0);
   if (!python) return t.skip('Python не установлен');
-  const r = spawnSync(python, ['tools/generate_audio.py', '--print-texts'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  const r = spawnSync(python, ['tools/generate_audio.py', '--print-texts', '--lang', code], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
   assert.equal(r.status, 0, r.stderr);
-  const python_texts = JSON.parse(r.stdout);
-  setPronunciation(json('content/pronunciation.json'));
+  const fromPython = JSON.parse(r.stdout);
+  setPronunciation(json(code === 'ru' ? 'content/pronunciation.json' : `content/${code}/pronunciation.json`));
   for (const file of json('content/index.json').lessons) {
-    const lesson = json(`content/lessons/${file}`);
+    const lesson = localize(json(`content/lessons/${file}`), code === 'ru' ? {} : shared(code));
     for (const step of lesson.sections.flatMap((s) => s.steps)) {
       const text = step.voice ?? [`${step.title}.`, ...parseMarkdown(step.text).map(speechOf)].filter(Boolean).join('\n');
-      assert.equal([].concat(text).join('\n'), python_texts[`${lesson.id}/${step.id}`], `${lesson.id}/${step.id}`);
+      assert.equal([].concat(text).join('\n'), fromPython[`${lesson.id}/${step.id}`], `${lesson.id}/${step.id}`);
+    }
+  }
+  setPronunciation(json('content/pronunciation.json'));
+});
+
+// ---------- Перевод ----------
+
+test('Перевод: строки интерфейса с подстановкой, цвет терминала и склеенные предложения', () => {
+  setLanguage('az', { 'Шаг {0} из {1}': 'Addım {0} / {1}', 'Готово': 'Hazırdır', 'Осталось вопросов: {0}': 'Qalan sual: {0}', 'Нет ветки {0}.{1}': '{0} branch-ı yoxdur.{1}', 'Возможно, нужна {0}.': 'Yəqin ki, {0} lazımdır.' });
+  assert.equal(t('Шаг 2 из 20'), 'Addım 2 / 20');
+  assert.equal(t(' Готово '), ' Hazırdır ');
+  assert.equal(t('\u0001h\u0002Готово\u0003'), '\u0001h\u0002Hazırdır\u0003');
+  assert.equal(t('Нет ветки main. Возможно, нужна master.'), 'main branch-ı yoxdur. Yəqin ki, master lazımdır.');
+  assert.equal(t('Готово. Готово'), 'Готово. Hazırdır', 'чего нет в словаре, остаётся на русском');
+  assert.equal(inline('Готово'), 'Hazırdır');
+  setLanguage('ru');
+  assert.equal(t('Готово'), 'Готово');
+});
+test('Перевод: в словарях совпадают подстановки, термины и столбцы таблиц', () => {
+  const files = ['ui.json', 'common.json', ...json('content/index.json').lessons.map((f) => `lessons/${f}`)];
+  const marks = (s) => [...(s.match(/\{\{\w+\}\}|\{\d\}/g) ?? []), ...[...s.matchAll(/\[\[([^\]|]+)/g)].map((m) => m[1])].sort();
+  for (const f of files) {
+    for (const [from, to] of Object.entries(json(`content/az/${f}`))) {
+      assert.deepEqual(marks(to), marks(from), `${f}: ${from}`);
+      if (from.startsWith('| ')) assert.equal(to.split('|').length, from.split('|').length, `${f}: ${from}`);
     }
   }
 });

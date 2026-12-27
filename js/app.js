@@ -1,11 +1,12 @@
 // Запуск приложения: загрузка уроков, адреса страниц.
 import { button, fill, h } from './core/dom.js';
+import { t } from './core/i18n.js';
 import { course, lessonById, loadCourse, stepById } from './core/content.js';
 import { setupTermPopovers } from './core/render.js';
 import { route, startRouter } from './core/router.js';
 import { loadAudioManifest } from './core/speech.js';
 import { keepStill } from './core/still.js';
-import { loadStore } from './core/store.js';
+import { loadStore, store } from './core/store.js';
 import { applyTheme } from './views/shell.js';
 import { homeView } from './views/home.js';
 import { leaveLesson, lessonQuizView, lessonView } from './views/lesson.js';
@@ -39,17 +40,18 @@ function show({ name, parts }) {
     view = testView(lesson);
   }
   view ??= (PAGES[name] ?? homeView)(parts);
-  document.title = title ? `${title} | ${course.title}` : course.title;
+  document.title = title ? `${t(title)} | ${course.title}` : course.title;
   fill(app, view);
   scrollTo(0, 0);
 }
 
 async function start() {
   loadStore();
+  document.documentElement.lang = store.settings.lang;
   applyTheme();
   keepStill();
   try {
-    await Promise.all([loadCourse(), loadAudioManifest()]);
+    await Promise.all([loadCourse(store.settings.lang), loadAudioManifest()]);
   } catch (e) {
     const local = location.protocol === 'file:';
     fill(app, h('div.crash', h('h1', 'Уроки не загрузились'),
@@ -57,6 +59,8 @@ async function start() {
       button('Попробовать снова', { kind: 'primary', onclick: () => location.reload() })));
     return;
   }
+  const skip = document.querySelector('.skip');
+  if (skip) fill(skip, 'К содержанию');
   setupTermPopovers();
   startRouter(show);
   addEventListener('app:refresh', () => route(true));

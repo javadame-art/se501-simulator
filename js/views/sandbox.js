@@ -1,5 +1,6 @@
 // Песочница: все симуляторы без заданий.
 import { fill, h } from '../core/dom.js';
+import { t, tAll } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { store } from '../core/store.js';
 import { World } from '../sim/world.js';
@@ -36,12 +37,12 @@ export function sandboxView() {
   const computer = (open) => {
     const saved = store.world('sandbox');
     const world = new World(saved);
-    if (!saved) world.run([{ do: 'repo', owner: 'teacher', name: 'csharp-examples', desc: 'Примеры программ на C# для студентов', files: { 'README.md': ['# csharp-examples', 'Примеры для первого курса.'], 'Hello.cs': ['Console.WriteLine("Привет!");'] } }]);
+    if (!saved) world.run([tAll({ do: 'repo', owner: 'teacher', name: 'csharp-examples', desc: 'Примеры программ на C# для студентов', files: { 'README.md': ['# csharp-examples', 'Примеры для первого курса.'], 'Hello.cs': ['Console.WriteLine("Привет!");'] } })]);
     world.onChange(() => store.saveWorld('sandbox', world.snapshot()));
     return new Workspace(world, { open, windows: ['terminal', 'explorer', 'drawio', 'github', 'scope'] });
   };
   const make = {
-    code: () => new CSharpPanel({ practice: { starter: STARTER }, key: 'sandbox/code' }),
+    code: () => new CSharpPanel({ practice: { starter: t(STARTER) }, key: 'sandbox/code' }),
     computer: () => computer('terminal'),
     flow: () => new FlowEditor({ key: 'sandbox/flow' }),
     drawio: () => computer('drawio'),

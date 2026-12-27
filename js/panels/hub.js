@@ -1,11 +1,12 @@
 // Учебный GitHub: страницы репозиториев, коммитов, Pull Request, Issues, Gist и релизов.
+import { locale } from '../core/i18n.js';
 import { button, copyText, fill, h, plural, toast } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { parseMarkdown, inline } from '../core/markdown.js';
 import { GitHub, HubError, ME } from '../sim/github.js';
 import { diffLines, history, short } from '../sim/git.js';
 
-const when = (t) => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (t) => new Date(t).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const firstLine = (m) => m.split('\n')[0];
 const LABELS = [['bug', 'ошибка'], ['enhancement', 'улучшение'], ['documentation', 'документация']];
 const METHODS = [['merge', 'Create a merge commit'], ['squash', 'Squash and merge'], ['rebase', 'Rebase and merge']];

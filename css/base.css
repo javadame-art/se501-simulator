@@ -6,6 +6,12 @@
 @font-face{font-family:"JB Mono";src:url(../assets/fonts/jetbrains-mono-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
 @font-face{font-family:"JB Mono";src:url(../assets/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0-FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
 
+@font-face{font-family:"Onest";src:url(../assets/fonts/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+/* Буквы ə, ğ, ş и İ. Файлы загружаются, только когда они есть на странице. В Golos буквы ə нет, поэтому её даёт Onest. */
+@font-face{font-family:"Onest";src:url(../assets/fonts/onest-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F}
+@font-face{font-family:"Geologica";src:url(../assets/fonts/geologica-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F}
+@font-face{font-family:"JB Mono";src:url(../assets/fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F}
+
 :root{
   color-scheme:light;
   --bg:#fbfbf9; --surface:#fff; --sunken:#f2f3f0; --line:#dfe2dd; --line-strong:#c3c8c2;
@@ -15,12 +21,13 @@
   --glass-shadow:0 1px 2px rgba(27,33,48,.07),0 8px 22px rgba(27,33,48,.08);
   --term-bg:#10161b; --term-ink:#dfe7e6;
   --t-com:#5f7a5f; --t-str:#a3401b; --t-num:#0b6e7a; --t-type:#1f4fd8; --t-kw:#7a2fb0; --t-cls:#0f6b54; --t-fn:#6d5200;
-  --text:"Golos",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --text:"Golos","Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --head:"Geologica","Golos",system-ui,sans-serif;
   --mono:"JB Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
   --ease:cubic-bezier(.22,.8,.3,1);
   --top:64px;
 }
+:root:lang(az){--text:"Onest","Golos",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :root[data-theme=dark]{
   color-scheme:dark;
   --bg:#12171b; --surface:#1a2126; --sunken:#161c21; --line:#2b343a; --line-strong:#46525a;

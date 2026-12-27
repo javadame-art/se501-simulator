@@ -1,5 +1,6 @@
 // Загрузка учебного контента. Урок добавляется файлом в content/lessons и строкой в content/index.json.
-import { setPronunciation } from './speech.js';
+import { localize, setLanguage } from './i18n.js';
+import { reloadVoices, setPronunciation } from './speech.js';
 
 export const course = { lessons: [], terms: new Map(), questions: [], homework: [], cheatsheet: [], exams: [], trainer: { templates: [], tasks: [] } };
 
@@ -14,12 +15,23 @@ async function json(path) {
   }
 }
 
-export async function loadCourse() {
-  const index = await json('index.json');
-  const [lessons, glossary, cheatsheet, exams, trainer, pronunciation] = await Promise.all([
+/** Все словари языка одним списком. Если словаря для файла нет, этот урок останется на русском. */
+async function dictionary(code, files) {
+  const parts = await Promise.all(files.map((f) => json(`${code}/${f}`).catch(() => ({}))));
+  return Object.assign({}, ...parts);
+}
+
+export async function loadCourse(code = 'ru') {
+  let index = await json('index.json');
+  const loaded = Promise.all([
     Promise.all(index.lessons.map((f) => json(`lessons/${f}`))),
-    json('glossary.json'), json('cheatsheet.json'), json('exams.json'), json('trainer.json'), json('pronunciation.json'),
+    json('glossary.json'), json('cheatsheet.json'), json('exams.json'), json('trainer.json'), json(code === 'ru' ? 'pronunciation.json' : `${code}/pronunciation.json`),
   ]);
+  const words = code === 'ru' ? null : await dictionary(code, ['ui.json', 'common.json', ...index.lessons.map((f) => `lessons/${f}`)]);
+  setLanguage(code, words);
+  reloadVoices();
+  let [lessons, glossary, cheatsheet, exams, trainer, pronunciation] = await loaded;
+  if (words) [index, lessons, glossary, cheatsheet, exams, trainer] = localize([index, lessons, glossary, cheatsheet, exams, trainer], words);
   setPronunciation(pronunciation);
   Object.assign(course, assemble(lessons, glossary.terms), { title: index.title, subtitle: index.subtitle, author: index.author, cheatsheet: cheatsheet.groups, exams: exams.exams, trainer });
   return course;

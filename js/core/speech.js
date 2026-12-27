@@ -2,16 +2,20 @@
 // Если файла нет, читает лучший русский голос браузера (Web Speech API).
 // Правила превращения урока в текст для голоса повторены в tools/generate_audio.py:
 // меняешь здесь, поменяй и там (tests/run.mjs сверяет оба варианта).
+import { lang } from './i18n.js';
 import { plain } from './markdown.js';
 
-let dict = { phrases: {}, words: {}, symbols: {} };
+// say: служебные слова голоса («затем», «точка»), у каждого языка свои.
+let dict = { phrases: {}, words: {}, symbols: {}, say: {} };
 export const setPronunciation = (d) => {
-  dict = d;
+  dict = { phrases: {}, words: {}, symbols: {}, say: {}, ...d };
 };
+const say = (key) => dict.say[key] ?? '';
 
 export const speechSupported = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 
-export const VOICES = { svetlana: 'Светлана', dmitry: 'Дмитрий' };
+const VOICES = { ru: { svetlana: 'Светлана', dmitry: 'Дмитрий' }, az: { banu: 'Banu', babek: 'Babək' } };
+export const recordedVoices = () => VOICES[lang()];
 
 // audio/manifest.json: { "урок/шаг": { svetlana: "урок/шаг.mp3", dmitry: "урок/шаг.dmitry.mp3" } }
 let manifest = {};
@@ -25,19 +29,25 @@ export async function loadAudioManifest() {
 }
 /** Адрес mp3 для шага: выбранный голос, а если его нет, любой другой. */
 export function audioFor(lesson, step, voice) {
-  const entry = manifest[`${lesson}/${step}`];
+  const entry = manifest[`${lang() === 'ru' ? '' : `${lang()}/`}${lesson}/${step}`];
   if (!entry || voice === 'browser') return null;
   const file = entry[voice] ?? Object.values(entry)[0];
   return file ? new URL(`../../audio/${file}`, import.meta.url).href : null;
 }
-export const hasAudio = () => Object.keys(manifest).length > 0;
+export const hasAudio = () => Object.keys(manifest).some((key) => key.startsWith(`${lang()}/`) === (lang() !== 'ru'));
 
 let voices = [];
 const voiceListeners = new Set();
 function refresh() {
-  voices = speechSynthesis.getVoices().filter((v) => /^ru\b/i.test(v.lang.replace('_', '-')));
+  const all = speechSynthesis.getVoices();
+  const of = (code) => all.filter((v) => v.lang.toLowerCase().startsWith(code));
+  voices = of(lang());
+  // Азербайджанский голос есть не везде. Турецкий читает похоже, если заменить три буквы.
+  if (!voices.length && lang() === 'az') voices = of('tr');
   for (const fn of voiceListeners) fn();
 }
+export const reloadVoices = () => speechSupported() && refresh();
+const turkish = (text) => text.replace(/[əƏxXqQ]/g, (c) => ({ ə: 'e', Ə: 'E', x: 'h', X: 'H', q: 'g', Q: 'G' })[c]);
 if (speechSupported()) {
   refresh();
   speechSynthesis.addEventListener?.('voiceschanged', refresh);
@@ -52,13 +62,13 @@ export function bestVoice() {
   return [...voices].sort((a, b) => (rank(a) < 0 ? 99 : rank(a)) - (rank(b) < 0 ? 99 : rank(b)))[0] ?? null;
 }
 
-const WORD = /^[A-Za-zА-Яа-яЁё_]+/;
+const WORD = /^[A-Za-zА-Яа-яЁёƏəĞğİıŞşÇçÖöÜü_]+/;
 
 /** Код словами: git init → «гит инит», i % 2 == 0 → «ай, остаток от деления на, 2, равно, 0». */
 export function codeToWords(code) {
   const key = code.trim().replace(/[;:]$/, '');
   if (key in dict.phrases) return ` ${dict.phrases[key]} `;
-  if (/^(https?:|git@)/.test(key)) return ' адрес на гитхабе ';
+  if (/^(https?:|git@)/.test(key)) return ` ${say('address')} `;
   const isPath = /^[~\w.\\/:-]*[\w~.][\\/.][\w.\\/-]*$/.test(key) && !/^[\d.]+$/.test(key);
   const ops = Object.keys(dict.symbols).sort((x, y) => y.length - x.length || (x < y ? -1 : 1));
   let out = '';
@@ -73,11 +83,12 @@ export function codeToWords(code) {
     }
     if (isPath) {
       if (rest.startsWith('..')) {
-        out += ' две точки';
+        out += ` ${say('dots')}`;
         i += 2;
         continue;
       }
-      out += { '/': ' слэш', '\\': ' слэш', '.': ' точка', '~': ' тильда', ':': ' двоеточие', '-': ' дефис' }[rest[0]] ?? '';
+      const sign = { '/': 'slash', '\\': 'slash', '.': 'dot', '~': 'tilde', ':': 'colon', '-': 'dash' }[rest[0]];
+      if (sign) out += ` ${say(sign)}`;
       i++;
       continue;
     }
@@ -90,7 +101,7 @@ export function codeToWords(code) {
 function wordToSpeech(word) {
   const whole = dict.words[word.toLowerCase()];
   if (whole) return whole;
-  const parts = word.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[А-ЯЁа-яё]+|\d+(?:[.,]\d+)?/g) ?? [];
+  const parts = word.match(/[A-ZƏĞİŞÇÖÜ]?[a-zəğışçöü]+|[A-ZƏĞİŞÇÖÜ]+(?![a-zəğışçöü])|[А-ЯЁа-яё]+|\d+(?:[.,]\d+)?/g) ?? [];
   return parts.map((p) => dict.words[p.toLowerCase()] ?? p).join(' ');
 }
 
@@ -98,11 +109,11 @@ function wordToSpeech(word) {
 export function toSpeech(text) {
   return plain(String(text))
     .split(/(`[^`]+`)/)
-    .map((part) => (/^`.+`$/.test(part) ? codeToWords(part.slice(1, -1)) : part.replace(/\.?[A-Za-z][A-Za-z#+.]*[A-Za-z#+]|[A-Za-z]/g, (w) => dict.words[w.toLowerCase()] ?? w)))
+    .map((part) => (/^`.+`$/.test(part) ? codeToWords(part.slice(1, -1)) : part.replace(/\.?[A-Za-zƏəĞğİıŞşÇçÖöÜü][A-Za-zƏəĞğİıŞşÇçÖöÜü#+.]*[A-Za-zƏəĞğİıŞşÇçÖöÜü#+]|[A-Za-z]/g, (w) => dict.words[w.toLowerCase()] ?? w)))
     .join('')
-    .replace(/→|->/g, ', затем ')
-    .replace(/−/g, 'минус ')
-    .replace(/×/g, ' умножить на ')
+    .replace(/→|->/g, `, ${say('then')} `)
+    .replace(/−/g, `${say('minus')} `)
+    .replace(/×/g, ` ${say('times')} `)
     .replace(/[«»"]/g, '')
     .replace(/\s+/g, ' ')
     .replace(/\s+([,.!?:;])/g, '$1')
@@ -123,9 +134,9 @@ export function speechOf(block) {
     }).filter(Boolean).join('. ')}.`;
     case 'code':
       if (block.say) return toSpeech(block.say);
-      if (block.lang === 'flow') return 'Посмотри на блок-схему. Проследи по стрелкам сверху вниз.';
-      if (block.lang === 'pipeline') return `${block.code.split(/->|\n/).map((p) => bare(p.split('|')[0])).filter(Boolean).join(', затем ')}.`;
-      return { csharp: 'Пример кода показан на экране.', terminal: 'Пример работы в терминале показан на экране.', shapes: 'Фигуры показаны на экране.' }[block.lang] ?? '';
+      if (block.lang === 'flow') return say('flow');
+      if (block.lang === 'pipeline') return `${block.code.split(/->|\n/).map((p) => bare(p.split('|')[0])).filter(Boolean).join(`, ${say('then')} `)}.`;
+      return ['csharp', 'terminal', 'shapes'].includes(block.lang) ? say(block.lang) : '';
     default: return '';
   }
 }
@@ -227,9 +238,11 @@ class Speaker {
       return;
     }
     this.emit();
-    const u = new SpeechSynthesisUtterance(this.queue[this.at].text);
-    u.lang = 'ru-RU';
+    const u = new SpeechSynthesisUtterance();
     const voice = bestVoice();
+    const { text } = this.queue[this.at];
+    u.text = voice?.lang.startsWith('tr') ? turkish(text) : text;
+    u.lang = voice?.lang ?? { ru: 'ru-RU', az: 'az-AZ' }[lang()];
     if (voice) u.voice = voice;
     u.rate = this.rate;
     const go = () => {

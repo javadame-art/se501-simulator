@@ -1,4 +1,5 @@
 // Отдельный тест урока: без подсказок и без оценки ответов до самого конца.
+import { locale } from '../core/i18n.js';
 import { button, dialog, fill, h, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { nextLesson } from '../core/progress.js';
@@ -21,7 +22,7 @@ export function testView(lesson) {
         h('p', `${plural(size, 'вопрос', 'вопроса', 'вопросов')} из банка, в котором их ${test.questions.length}. Каждый раз набор, числа и имена файлов другие.`),
         h('p', `Подсказок нет, правильные ответы откроются в конце. Чтобы сдать, нужно ${pass}%. Пересдавать можно сколько угодно, сохранится лучший результат.`)),
       saved ? h('section.attempts', h('p.verdict', { class: saved.passed ? 'ok' : 'bad' }, icon(saved.passed ? 'check' : 'reset', 22), saved.passed ? `Пройден на ${saved.best}%` : `Пока не пройден, лучший результат ${saved.best}%`),
-        h('h2.small-title', 'Все попытки'), h('ul.rows', [...saved.attempts].reverse().map((a) => h('li', h('div.row-link', h('span', new Date(a.at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })), h('b', `${a.percent}%, ${gradeOf(a.percent).toLowerCase()}`)))))) : null,
+        h('h2.small-title', 'Все попытки'), h('ul.rows', [...saved.attempts].reverse().map((a) => h('li', h('div.row-link', h('span', new Date(a.at).toLocaleString(locale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })), h('b', `${a.percent}%, ${gradeOf(a.percent).toLowerCase()}`)))))) : null,
       h('div.row.start', button(saved ? 'Пересдать тест' : 'Начать тест', { kind: 'primary big', onclick: run }), button('К списку уроков', { icon: 'home', kind: 'quiet', onclick: () => go('home') })));
   };
 

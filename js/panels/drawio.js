@@ -2,6 +2,7 @@
 // фигуры слева, стрелки вокруг выделенной фигуры, «Файл» → «Сохранить как…» и «Экспорт…».
 // Файлы .drawio настоящие: их открывает app.diagrams.net.
 import { button, dialog, fill, h, saveFile, toast } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { HOME, base, join, parent } from '../sim/fs.js';
 import { COLORS, diagramXml, pictureSvg, realUrl, routeOf, sceneOf, shapeSvg } from '../sim/drawio.js';
@@ -131,7 +132,7 @@ export class DrawioView {
 
   /** Нажатие ставит фигуру на лист, перетаскивание ставит её туда, где отпустил. */
   shapeButton(s) {
-    const b = h('button.dio-shape', { type: 'button', title: `${s.name}: ${s.note}`, 'aria-label': `${s.name}, ${s.note}` });
+    const b = h('button.dio-shape', { type: 'button', title: `${s.name}: ${t(s.note)}`, 'aria-label': `${s.name}, ${t(s.note)}` });
     b.innerHTML = preview(s);
     b.append(h('span', s.name), h('small', s.note));
     let start = null;
@@ -376,7 +377,7 @@ export class DrawioView {
         edge.label = label;
         this.commit();
       } });
-      fill(this.format, text(edge.label, 'Подпись стрелки', (v) => { edge.label = v; }), quick('да'), quick('нет'), trash());
+      fill(this.format, text(edge.label, 'Подпись стрелки', (v) => { edge.label = v; }), quick(t('да')), quick(t('нет')), trash());
     } else {
       fill(this.format, h('p.muted', this.graph.nodes.length ? 'Нажми на фигуру: появятся стрелки по краям. Двойное нажатие меняет текст.' : 'Нажми на фигуру или перетащи её на лист.'));
     }
@@ -426,7 +427,9 @@ export class DrawioView {
     const b = boxes.get(from);
     const list = SECTIONS[0][1].map((id) => {
       const s = SHAPES[id];
-      const el = h('button', { type: 'button', title: s.name, 'aria-label': `${s.name}, ${s.note}`, onclick: () => {
+      const el = h('button', { type: 'button', title: s.name, 'aria-label': `${s.name}, ${t(s.note)}`, onpointerdown: (e) => { e.currentTarget.dataset.pressed = '1'; }, onclick: (e) => {
+        // На телефоне список открывается под пальцем, и то же касание могло бы сразу выбрать фигуру.
+        if (e.detail && !e.currentTarget.dataset.pressed) return;
         const side = { right: 1, left: -1 }[dir] ?? 0;
         const [x, y] = at ? [at[0], at[1] - 10] : side ? [b.cx + side * (b.w / 2 + 130), b.y + b.h / 2 - 19] : [b.cx, dir === 'down' ? b.y + b.h + 45 : Math.max(10, b.y - 85)];
         const node = { id: `n${this.graph.next++}`, shape: s.shape, text: '', x: snap(Math.max(70, x)), y: snap(y) };

@@ -1,5 +1,6 @@
 // Окно терминала: вывод, строка ввода, история стрелками, дополнение по Tab.
 import { fill, h } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { paintTerminal } from '../core/highlight.js';
 import { store } from '../core/store.js';
 
@@ -72,7 +73,7 @@ export class TerminalView {
     if (item.prompt) this.log.append(h('div.term-cmd', { html: `${item.prompt}<span>${paintTerminal(item.text)}</span>` }));
     else {
       if ((this.exam || !store.settings.explain) && item.text.startsWith('\u0001h')) return;
-      this.log.append(h('div', { class: item.cls ?? '', html: paintTerminal(item.text) || '&nbsp;' }));
+      this.log.append(h('div', { class: item.cls ?? '', html: paintTerminal(t(item.text)) || '&nbsp;' }));
     }
   }
 

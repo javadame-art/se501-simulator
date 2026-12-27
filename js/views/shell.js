@@ -1,9 +1,10 @@
 // Общая рамка страниц: верхняя стеклянная панель, меню, тема, настройки.
 import { button, dialog, fill, h, toast } from '../core/dom.js';
+import { LANGUAGES } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
 import { href } from '../core/router.js';
-import { VOICES, bestVoice, hasAudio, onVoices, speaker, speechSupported } from '../core/speech.js';
-import { store } from '../core/store.js';
+import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
+import { flush, store } from '../core/store.js';
 
 const NAV = [['home', 'Уроки'], ['homework', 'Домашние задания'], ['trainer', 'Тренажёр'], ['exams', 'Экзамены'], ['cheatsheet', 'Шпаргалка'], ['glossary', 'Глоссарий'], ['sandbox', 'Песочница']];
 
@@ -40,7 +41,7 @@ export function page(name, content) {
 }
 
 export function voiceSelect(onchange) {
-  const options = [...Object.entries(VOICES), ...(speechSupported() ? [['browser', 'Голос браузера']] : [])];
+  const options = [...Object.entries(recordedVoices()), ...(speechSupported() ? [['browser', 'Голос браузера']] : [])];
   return h('select.field.small', { 'aria-label': 'Голос', onchange: (e) => {
     store.set('voice', e.target.value);
     onchange?.();
@@ -62,6 +63,12 @@ export function openSettings() {
     applyTheme();
     for (const b of theme.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
   } }, label)));
+  const language = h('div.seg', { role: 'group', 'aria-label': 'Язык' }, Object.entries(LANGUAGES).map(([id, label]) => h('button', { type: 'button', lang: id, 'aria-pressed': String(settings.lang === id), onclick: () => {
+    if (settings.lang === id) return;
+    store.set('lang', id);
+    flush();
+    location.reload(); // уроки и подписи загружаются заново на другом языке
+  } }, label)));
   const info = h('small');
   const describeVoice = () => {
     if (hasAudio()) fill(info, 'Есть записанная озвучка. Если для шага нет файла, прочитает голос браузера.');
@@ -70,6 +77,7 @@ export function openSettings() {
   describeVoice();
   const off = onVoices(describeVoice);
   dialog({ title: 'Настройки', onclose: off, body: h('div.settings',
+    h('section', h('h3', 'Язык'), language),
     h('section', h('h3', 'Тема'), theme),
     h('section', h('h3', 'Озвучка'), h('div.row.start', h('label.stack', 'Голос', voiceSelect()), h('label.stack', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),

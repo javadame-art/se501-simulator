@@ -1,5 +1,8 @@
 // Маленькие помощники для сборки интерфейса без фреймворка.
+import { lang, t } from './i18n.js';
 import { icon } from './icons.js';
+
+const SPOKEN = ['title', 'aria-label', 'placeholder', 'alt', 'label'];
 
 /** h('button.primary', { onclick }, 'Текст') создаёт элемент. */
 export function h(spec, props, ...children) {
@@ -18,7 +21,7 @@ export function h(spec, props, ...children) {
     else if (key === 'dataset') Object.assign(el.dataset, value);
     else if (key in el && !['list', 'form', 'role'].includes(key) && typeof value !== 'string') el[key] = value;
     else if (key === 'value') el.value = value;
-    else el.setAttribute(key, value === true ? '' : value);
+    else el.setAttribute(key, value === true ? '' : SPOKEN.includes(key) ? t(value) : value);
   }
   add(el, children);
   return el;
@@ -27,7 +30,7 @@ export function h(spec, props, ...children) {
 export function add(el, children) {
   for (const c of children.flat(Infinity)) {
     if (c === null || c === undefined || c === false) continue;
-    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    el.append(c instanceof Node ? c : document.createTextNode(t(String(c))));
   }
   return el;
 }
@@ -119,6 +122,7 @@ export function saveFile(name, data, type) {
 }
 
 export const plural = (n, one, few, many) => {
+  if (lang() !== 'ru') return `${n} ${t(one)}`; // в азербайджанском после числа слово не меняется
   const [a, b] = [Math.abs(n) % 10, Math.abs(n) % 100];
   return `${n} ${a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many}`;
 };

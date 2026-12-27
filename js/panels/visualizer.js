@@ -102,7 +102,7 @@ export class Visualizer {
     const s = steps[this.at];
     const last = this.at === steps.length - 1;
     this.slider.value = this.at;
-    this.count.textContent = `${this.at + 1} из ${steps.length}`;
+    fill(this.count, `${this.at + 1} из ${steps.length}`);
     this.prevBtn.disabled = this.at === 0;
     this.nextBtn.disabled = last;
     this.source.mark(s.line, 'current', s.range);
@@ -115,7 +115,7 @@ export class Visualizer {
       fill(this.note, `Строка ${error.line}: ${error.message}`, error.hint ? h('small', error.hint) : null);
       this.source.mark(error.line, 'error');
     } else if (last && this.waits) this.askInput(pending);
-    this.varsTitle.textContent = s.method ? `Переменные метода ${s.method}` : 'Переменные';
+    fill(this.varsTitle, s.method ? `Переменные метода ${s.method}` : 'Переменные');
     this.drawVars(s.vars);
     this.drawLoop();
     let text = '';

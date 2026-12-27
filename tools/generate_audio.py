@@ -7,11 +7,14 @@
     audio/<урок>/<шаг>.mp3          голос Светланы (ru-RU-SvetlanaNeural)
     audio/<урок>/<шаг>.dmitry.mp3   голос Дмитрия  (ru-RU-DmitryNeural)
 
+На азербайджанском (--lang az) файлы лежат в audio/az/, голоса Banu и Babek.
+
 Уже готовые файлы, текст которых не менялся, пропускаются.
 
 Установка:   pip install edge-tts
 Запуск:      python tools/generate_audio.py
 Только один: python tools/generate_audio.py --lesson git --voices svetlana
+На азербайджанском: python tools/generate_audio.py --lang az
 """
 import argparse
 import asyncio
@@ -26,7 +29,11 @@ CONTENT = ROOT / "content"
 AUDIO = ROOT / "audio"
 MANIFEST = AUDIO / "manifest.json"  # какие файлы есть: его читает сайт
 CACHE = AUDIO / "cache.json"  # отпечатки текстов: по ним видно, что изменилось
-VOICES = {"svetlana": "ru-RU-SvetlanaNeural", "dmitry": "ru-RU-DmitryNeural"}
+ALL_VOICES = {
+    "ru": {"svetlana": "ru-RU-SvetlanaNeural", "dmitry": "ru-RU-DmitryNeural"},
+    "az": {"banu": "az-AZ-BanuNeural", "babek": "az-AZ-BabekNeural"},
+}
+VOICES = {voice: name for group in ALL_VOICES.values() for voice, name in group.items()}
 
 # ---------------------------------------------------------------------------
 # Текст урока -> текст для голоса.
@@ -34,7 +41,11 @@ VOICES = {"svetlana": "ru-RU-SvetlanaNeural", "dmitry": "ru-RU-DmitryNeural"}
 # tests/run.mjs сверяет, что обе версии дают одинаковый результат.
 # ---------------------------------------------------------------------------
 
-DICT = {"phrases": {}, "words": {}, "symbols": {}}
+DICT = {"phrases": {}, "words": {}, "symbols": {}, "say": {}}
+
+
+def say(key):
+    return DICT["say"].get(key, "")
 
 
 def is_list(line):
@@ -128,11 +139,11 @@ def word_to_speech(word):
     whole = DICT["words"].get(word.lower())
     if whole:
         return whole
-    parts = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[А-ЯЁа-яё]+|[0-9]+(?:[.,][0-9]+)?", word)
+    parts = re.findall(r"[A-ZƏĞİŞÇÖÜ]?[a-zəğışçöü]+|[A-ZƏĞİŞÇÖÜ]+(?![a-zəğışçöü])|[А-ЯЁа-яё]+|[0-9]+(?:[.,][0-9]+)?", word)
     return " ".join(DICT["words"].get(p.lower(), p) for p in parts)
 
 
-PATH_SIGNS = {"/": " слэш", "\\": " слэш", ".": " точка", "~": " тильда", ":": " двоеточие", "-": " дефис"}
+PATH_SIGNS = {"/": "slash", "\\": "slash", ".": "dot", "~": "tilde", ":": "colon", "-": "dash"}
 
 
 def code_to_words(code):
@@ -140,23 +151,24 @@ def code_to_words(code):
     if key in DICT["phrases"]:
         return f" {DICT['phrases'][key]} "
     if re.match(r"(https?:|git@)", key):
-        return " адрес на гитхабе "
+        return f" {say('address')} "
     is_path = re.match(r"^[~\w.\\/:-]*[\w~.][\\/.][\w.\\/-]*$", key, re.A) is not None and not re.match(r"^[\d.]+$", key, re.A)
     ops = sorted(DICT["symbols"], key=lambda o: (-len(o), o))
     out, i = "", 0
     while i < len(key):
         rest = key[i:]
-        word = re.match(r"[A-Za-zА-Яа-яЁё_]+", rest) or re.match(r"[0-9]+([.,][0-9]+)?", rest)
+        word = re.match(r"[A-Za-zА-Яа-яЁёƏəĞğİıŞşÇçÖöÜü_]+", rest) or re.match(r"[0-9]+([.,][0-9]+)?", rest)
         if word:
             out += " " + word_to_speech(word[0])
             i += len(word[0])
             continue
         if is_path:
             if rest.startswith(".."):
-                out += " две точки"
+                out += " " + say("dots")
                 i += 2
                 continue
-            out += PATH_SIGNS.get(rest[0], "")
+            if rest[0] in PATH_SIGNS:
+                out += " " + say(PATH_SIGNS[rest[0]])
             i += 1
             continue
         op = next((o for o in ops if rest.startswith(o)), None)
@@ -171,10 +183,10 @@ def to_speech(text):
     words = DICT["words"]
     out = "".join(
         code_to_words(p[1:-1]) if re.fullmatch(r"`.+`", p)
-        else re.sub(r"\.?[A-Za-z][A-Za-z#+.]*[A-Za-z#+]|[A-Za-z]", lambda m: words.get(m[0].lower(), m[0]), p)
+        else re.sub(r"\.?[A-Za-zƏəĞğİıŞşÇçÖöÜü][A-Za-zƏəĞğİıŞşÇçÖöÜü#+.]*[A-Za-zƏəĞğİıŞşÇçÖöÜü#+]|[A-Za-z]", lambda m: words.get(m[0].lower(), m[0]), p)
         for p in parts
     )
-    out = re.sub(r"→|->", ", затем ", out).replace("−", "минус ").replace("×", " умножить на ")
+    out = re.sub(r"→|->", f", {say('then')} ", out).replace("−", say("minus") + " ").replace("×", f" {say('times')} ")
     out = re.sub(r"[«»\"]", "", out)
     out = re.sub(r"\s+", " ", out)
     out = re.sub(r"\s+([,.!?:;])", r"\1", out)
@@ -184,9 +196,6 @@ def to_speech(text):
 
 def bare(text):
     return re.sub(r"[;:,.]+$", "", to_speech(text))
-
-
-CODE_NOTES = {"csharp": "Пример кода показан на экране.", "terminal": "Пример работы в терминале показан на экране.", "shapes": "Фигуры показаны на экране."}
 
 
 def speech_of(block):
@@ -205,11 +214,11 @@ def speech_of(block):
     if block["say"]:
         return to_speech(block["say"])
     if block["lang"] == "flow":
-        return "Посмотри на блок-схему. Проследи по стрелкам сверху вниз."
+        return say("flow")
     if block["lang"] == "pipeline":
         steps = [bare(p.split("|")[0]) for p in re.split(r"->|\n", block["code"])]
-        return ", затем ".join(s for s in steps if s) + "."
-    return CODE_NOTES.get(block["lang"], "")
+        return f", {say('then')} ".join(s for s in steps if s) + "."
+    return say(block["lang"]) if block["lang"] in ("csharp", "terminal", "shapes") else ""
 
 
 def step_text(step):
@@ -237,10 +246,27 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def load_steps(only=None):
-    DICT.update(read_json(CONTENT / "pronunciation.json"))
-    for name in read_json(CONTENT / "index.json")["lessons"]:
-        lesson = read_json(CONTENT / "lessons" / name)
+def localize(value, words):
+    """Подставляет перевод из content/<язык>/. Чего нет в словаре, остаётся на русском."""
+    if isinstance(value, str):
+        return words.get(value, value)
+    if isinstance(value, list):
+        return [localize(v, words) for v in value]
+    if isinstance(value, dict):
+        return {k: localize(v, words) for k, v in value.items()}
+    return value
+
+
+def load_steps(only=None, lang="ru"):
+    folder = CONTENT if lang == "ru" else CONTENT / lang
+    DICT.update(read_json(folder / "pronunciation.json", {}))
+    names = read_json(CONTENT / "index.json")["lessons"]
+    words = {}
+    if lang != "ru":
+        for name in ["ui.json", "common.json", *[f"lessons/{n}" for n in names]]:
+            words.update(read_json(folder / name, {}))
+    for name in names:
+        lesson = localize(read_json(CONTENT / "lessons" / name), words)
         if only and lesson["id"] not in only:
             continue
         for section in lesson["sections"]:
@@ -249,7 +275,8 @@ def load_steps(only=None):
 
 
 def file_name(lesson, step, voice):
-    return f"{lesson}/{step}.mp3" if voice == "svetlana" else f"{lesson}/{step}.{voice}.mp3"
+    folder = "az/" if voice in ALL_VOICES["az"] else ""
+    return f"{folder}{lesson}/{step}.mp3" if voice in ("svetlana", "banu") else f"{folder}{lesson}/{step}.{voice}.mp3"
 
 
 def fingerprint(text, voice):
@@ -275,7 +302,8 @@ async def synthesize(edge_tts, text, voice, target, tries=4):
 
 async def main():
     parser = argparse.ArgumentParser(description="Озвучка уроков через edge-tts")
-    parser.add_argument("--voices", default="svetlana,dmitry", help="какие голоса: svetlana,dmitry")
+    parser.add_argument("--lang", default="ru", choices=list(ALL_VOICES), help="язык: ru или az")
+    parser.add_argument("--voices", help="какие голоса: svetlana,dmitry или banu,babek")
     parser.add_argument("--lesson", action="append", help="id урока, можно указать несколько раз")
     parser.add_argument("--force", action="store_true", help="создать заново, даже если текст не менялся")
     parser.add_argument("--dry-run", action="store_true", help="показать, что будет создано, и выйти")
@@ -283,20 +311,20 @@ async def main():
     parser.add_argument("--print-texts", action="store_true", help="вывести тексты для голоса в JSON и выйти")
     args = parser.parse_args()
 
-    steps = list(load_steps(args.lesson))
+    steps = list(load_steps(args.lesson, args.lang))
     if args.print_texts:
         json.dump({f"{l}/{s}": t for l, s, t in steps}, sys.stdout, ensure_ascii=False)
         return 0
-    voices = [v.strip() for v in args.voices.split(",") if v.strip()]
+    voices = [v.strip() for v in (args.voices or ",".join(ALL_VOICES[args.lang])).split(",") if v.strip()]
     for v in voices:
-        if v not in VOICES:
-            parser.error(f"неизвестный голос {v}. Есть: {', '.join(VOICES)}")
+        if v not in ALL_VOICES[args.lang]:
+            parser.error(f"неизвестный голос {v}. Есть: {', '.join(ALL_VOICES[args.lang])}")
 
     cache = read_json(CACHE, {})
     # Убираем озвучку шагов, которых в уроках больше нет.
     if not args.lesson:
-        alive = {file_name(l, s, v) for l, s, _ in steps for v in VOICES}
-        for name in [n for n in cache if n not in alive]:
+        alive = {file_name(l, s, v) for l, s, _ in steps for v in ALL_VOICES[args.lang]}
+        for name in [n for n in cache if n not in alive and n.startswith("az/") == (args.lang == "az")]:
             (AUDIO / name).unlink(missing_ok=True)
             del cache[name]
             print(f"удалён лишний файл {name}")
@@ -346,7 +374,10 @@ async def main():
     files = {}
     for name in sorted(cache):
         if (AUDIO / name).exists():
-            stem, voice = (name[: -len(".dmitry.mp3")], "dmitry") if name.endswith(".dmitry.mp3") else (name[: -len(".mp3")], "svetlana")
+            stem = name[: -len(".mp3")]
+            voice = next((v for v in ("dmitry", "babek") if stem.endswith(f".{v}")), None)
+            stem = stem[: -len(voice) - 1] if voice else stem
+            voice = voice or ("banu" if name.startswith("az/") else "svetlana")
             files.setdefault(stem, {})[voice] = name
     write_json(CACHE, cache)
     write_json(MANIFEST, {"files": files})

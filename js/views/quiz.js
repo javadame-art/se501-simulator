@@ -51,7 +51,7 @@ export function quizSession({ questions, exam = false, pass = 70, repeat = false
     if (at >= queue.length && endless) queue.push(endless());
     if (at >= queue.length) return finish();
     const q = queue[at];
-    count.textContent = endless ? `Вопрос ${at + 1}` : `Вопрос ${Math.min(at + 1, queue.length)} из ${queue.length}`;
+    fill(count, endless ? `Вопрос ${at + 1}` : `Вопрос ${Math.min(at + 1, queue.length)} из ${queue.length}`);
     bar.style.width = `${(at / queue.length) * 100}%`;
     const foot = h('div.row.start');
     const card = questionCard(q, { exam, onAnswer: (right, response) => {
@@ -75,7 +75,7 @@ export function quizSession({ questions, exam = false, pass = 70, repeat = false
     const percent = Math.round((right / Math.max(1, answers.length)) * 100);
     const result = { percent, right, total: answers.length, wrong, passed: percent >= pass };
     onFinish?.(result);
-    count.textContent = 'Готово';
+    fill(count, 'Готово');
     bar.style.width = '100%';
     fill(stage, h('div.quiz-result', { class: result.passed ? 'ok' : 'bad' },
       h('p.big-number', `${percent}%`), h('h2', exam ? `Оценка: ${gradeOf(percent).toLowerCase()}` : result.passed ? 'Тест сдан' : 'Нужно ещё немного'),

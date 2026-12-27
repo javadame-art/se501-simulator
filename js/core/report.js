@@ -2,6 +2,7 @@
 import { course, lessonById, stepById } from './content.js';
 import { answerText, responseText } from './questions.js';
 import { plain } from './markdown.js';
+import { locale, t } from './i18n.js';
 import { store } from './store.js';
 import { STATUS, courseProgress, lessonProgress } from './progress.js';
 
@@ -13,10 +14,10 @@ export function logAnswer(q, right, response) {
     store.fixMistake(q.id);
     return;
   }
-  const clean = (t) => String(t).replace(/`/g, '');
+  const clean = (s) => String(s).replace(/`/g, '');
   store.recordMistake({
     id: q.id, lesson: q.lesson ?? '',
-    topic: (q.terms ?? []).map((t) => course.terms.get(t)?.term).filter(Boolean).join(', '),
+    topic: (q.terms ?? []).map((id) => course.terms.get(id)?.term).filter(Boolean).join(', '),
     q: clean(plain(q.q)) + (q.code ? `\n${[].concat(q.code).join('\n')}` : '') + (q.commands ? `\n${q.commands.join('\n')}` : ''),
     given: clean(responseText(q, response)), right: clean(answerText(q)),
   });
@@ -28,14 +29,14 @@ const lessonName = (id) => {
 };
 const stepName = (lesson, step) => stepById(lessonById(lesson), step)?.title ?? 'Тест';
 
-const date = (t) => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-const testLine = (t) => (t ? `${t.passed ? 'пройден' : 'не пройден'}, лучший результат ${t.best}%, попыток ${t.attempts.length}` : 'не сдавался');
+const date = (at) => new Date(at).toLocaleString(locale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const testLine = (score) => (score ? `${score.passed ? 'пройден' : 'не пройден'}, лучший результат ${score.best}%, попыток ${score.attempts.length}` : 'не сдавался');
 
 export function buildReport(now = new Date()) {
   const total = courseProgress();
   return {
     'Отчёт': 'Симулятор курса SE501',
-    'Дата': now.toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    'Дата': now.toLocaleString(locale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
     'Пройдено': `${total.done} из ${total.total} уроков (${total.percent}%)`,
     'Уроки': course.lessons.map((l) => {
       const p = lessonProgress(l);
@@ -83,7 +84,7 @@ export function reportText(r) {
   const help = r['Задачи, где понадобилась помощь'];
   out.push('', `ЗАДАЧИ, ГДЕ ПОНАДОБИЛАСЬ ПОМОЩЬ: ${help.length || 'нет'}`);
   help.forEach((h) => out.push(`- ${h['Урок']}, «${h['Задача']}»: подсказок ${h['Подсказок']}, решение ${h['Смотрел решение'] === 'да' ? 'открывал' : 'не открывал'}`));
-  return out.join('\n');
+  return out.map(t).join('\n');
 }
 
 /** Содержимое файла: понятный отчёт, а в самом конце данные, чтобы «Загрузить прогресс» всё восстановил. */
