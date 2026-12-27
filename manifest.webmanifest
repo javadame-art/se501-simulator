@@ -1,0 +1,17 @@
+{
+  "id": "/se501-simulator/",
+  "name": "Симулятор курса SE501",
+  "short_name": "SE501",
+  "description": "Интерактивный курс для новичка: компьютер с нуля, Git и GitHub, C#, алгоритмы и циклы.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfbf9",
+  "theme_color": "#fbfbf9",
+  "icons": [
+    { "src": "assets/icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

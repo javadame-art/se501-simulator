@@ -72,6 +72,10 @@ export const testStatus = (t) => (t?.passed ? `пройден на ${t.best}%` :
 function makeReport() {
   const report = buildReport();
   const text = reportText(report);
+  // На телефоне файл надёжнее отдать через «Поделиться»: там есть «Сохранить в Файлы».
+  const phoneFile = new File([reportFile(report)], 'progress-report.json', { type: 'application/json' });
+  const phone = matchMedia('(pointer:coarse)').matches && Boolean(navigator.canShare?.({ files: [phoneFile] }));
+  const share = () => navigator.share({ files: [phoneFile] }).catch((e) => e.name !== 'AbortError' && toast('Телефон не дал сохранить файл. Попробуй ещё раз.', 'bad'));
   const file = () => {
     const url = URL.createObjectURL(new Blob([reportFile(report)], { type: 'application/json' }));
     const a = h('a', { href: url, download: 'progress-report.json' });
@@ -80,12 +84,12 @@ function makeReport() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
-  file();
+  if (!phone) file();
   copyText(text);
   dialog({ title: 'Отчёт готов', wide: true, body: [
-    h('p', 'Файл progress-report.json скачивается, а этот текст уже в буфере обмена. Вставь его в чат сочетанием Ctrl+V.'),
+    h('p', phone ? 'Нажми «Сохранить файл» и выбери «Сохранить в Файлы»: из этого файла можно вернуть весь прогресс. А текст отчёта уже скопирован, его можно вставить в чат.' : 'Файл progress-report.json скачивается, а этот текст уже в буфере обмена. Вставь его в чат сочетанием Ctrl+V.'),
     h('textarea.field.mono', { rows: 14, readOnly: true, 'aria-label': 'Текст отчёта', value: text }),
-  ], actions: [{ label: 'Скачать ещё раз', onclick: () => (file(), false) }, { label: 'Скопировать ещё раз', onclick: () => (copyText(text), false) }, { label: 'Готово', kind: 'primary' }] });
+  ], actions: [phone ? { label: 'Сохранить файл', onclick: () => (share(), false) } : { label: 'Скачать ещё раз', onclick: () => (file(), false) }, { label: 'Скопировать ещё раз', onclick: () => (copyText(text), false) }, { label: 'Готово', kind: 'primary' }] });
 }
 
 function loadProgress() {
