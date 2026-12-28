@@ -97,8 +97,9 @@ def parse_markdown(source):
             while i < len(lines) and lines[i].startswith(">"):
                 text.append(re.sub(r"^>\s?", "", lines[i]))
                 i += 1
+            task = text[0].startswith("[!task]")
             text[0] = re.sub(r"^\[!(\w+)\]\s*", "", text[0])
-            blocks.append({"type": "note", "text": " ".join(text)})
+            blocks.append({"type": "note", "task": task, "text": " ".join(text)})
             continue
         if line.startswith("|"):
             rows = []
@@ -200,6 +201,8 @@ def bare(text):
 
 def speech_of(block):
     kind = block["type"]
+    if block.get("task") and DICT.get("lang", "ru") == "ru":  # условие на азербайджанском, перевод идёт следом
+        return ""
     if kind in ("p", "h", "note"):
         return to_speech(block["text"])
     if kind == "list":
@@ -259,7 +262,7 @@ def localize(value, words):
 
 def load_steps(only=None, lang="ru"):
     folder = CONTENT if lang == "ru" else CONTENT / lang
-    DICT.update(read_json(folder / "pronunciation.json", {}))
+    DICT.update(read_json(folder / "pronunciation.json", {}), lang=lang)
     names = read_json(CONTENT / "index.json")["lessons"]
     words = {}
     if lang != "ru":

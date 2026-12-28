@@ -196,6 +196,9 @@ tr.changed td{animation:changed .8s var(--ease)}
 .cells span{min-width:38px;padding:4px 8px;border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);font-weight:500;text-align:center}
 .cells small{font-size:13px;font-weight:400;color:var(--soft)}
 .cells .fresh span{background:var(--mark);font-weight:700}
+.cells.pile{flex-direction:column-reverse;align-items:start;gap:0}
+.cells.pile li{display:flex;align-items:center;gap:8px;margin:0 0 -1px}
+.cells.pile .more{order:-1}
 @keyframes changed{from{background:var(--mark)}}
 .loop .yes{color:var(--ok)}.loop .no{color:var(--bad)}
 .viz-out{min-height:52px;max-height:190px;overflow:auto;padding:11px 14px;border-radius:12px;background:var(--term-bg);color:var(--term-ink);font:15.5px/1.55 var(--mono);white-space:pre-wrap}

@@ -415,11 +415,7 @@
           "text": "Прочитать дробное число"
         },
         {
-          "code": [
-            "// комментарий",
-            "/* на несколько",
-            "   строк */"
-          ],
+          "code": ["// комментарий", "/* на несколько", "   строк */"],
           "text": "Заметка для человека"
         },
         {
@@ -483,10 +479,7 @@
           "text": "Сложить, вычесть, умножить, разделить, остаток"
         },
         {
-          "code": [
-            "7 / 2      // 3",
-            "7.0 / 2    // 3.5"
-          ],
+          "code": ["7 / 2      // 3", "7.0 / 2    // 3.5"],
           "text": "Целое деление и деление с дробью"
         },
         {
@@ -553,31 +546,15 @@
       "lang": "csharp",
       "items": [
         {
-          "code": [
-            "for (int i = 1; i <= n; i++)",
-            "{",
-            "    …",
-            "}"
-          ],
+          "code": ["for (int i = 1; i <= n; i++)", "{", "    …", "}"],
           "text": "Известно, сколько раз. Граница входит: `<=`"
         },
         {
-          "code": [
-            "while (n > 0)",
-            "{",
-            "    n--;",
-            "}"
-          ],
+          "code": ["while (n > 0)", "{", "    n--;", "}"],
           "text": "Пока верно условие. Меняй переменную внутри!"
         },
         {
-          "code": [
-            "do",
-            "{",
-            "    …",
-            "}",
-            "while (x != 0);"
-          ],
+          "code": ["do", "{", "    …", "}", "while (x != 0);"],
           "text": "Хотя бы один раз. В конце точка с запятой"
         },
         {
@@ -589,26 +566,103 @@
           "text": "Перейти к следующему повтору"
         },
         {
-          "code": [
-            "int sum = 0;",
-            "for (int i = m; i <= n; i++)",
-            "{",
-            "    sum += i;",
-            "}",
-            "Console.WriteLine(sum);"
-          ],
+          "code": ["int sum = 0;", "for (int i = m; i <= n; i++)", "{", "    sum += i;", "}", "Console.WriteLine(sum);"],
           "text": "Сумма чисел от m до n"
         },
         {
-          "code": [
-            "if (m > n)",
-            "{",
-            "    int temp = m;",
-            "    m = n;",
-            "    n = temp;",
-            "}"
-          ],
+          "code": ["if (m > n)", "{", "    int temp = m;", "    m = n;", "    n = temp;", "}"],
           "text": "Поменять числа местами"
+        }
+      ]
+    },
+    {
+      "title": "Функции и модули",
+      "items": [
+        {
+          "code": "static int Topla(int a, int b)\n{\n    return a + b;\n}",
+          "text": "Функция: тип ответа, имя, параметры, `return`"
+        },
+        {
+          "code": "int s = Topla(2, 3);",
+          "text": "Вызов: в `s` попадёт ответ"
+        },
+        {
+          "code": "static void Salamla(string ad)",
+          "text": "Функция без ответа"
+        },
+        {
+          "code": "static int Vur(int a, int b) => a * b;",
+          "text": "Короткая запись для одной строки"
+        },
+        {
+          "code": "public static class Statistika { … }",
+          "text": "Модуль: класс в своём файле `Statistika.cs`"
+        },
+        {
+          "code": "Statistika.Orta(a)",
+          "text": "Вызвать функцию из другого класса"
+        },
+        {
+          "code": "namespace Mekteb.Aletler;\nusing Mekteb.Aletler;",
+          "text": "Первую строку пишет модуль, вторую тот, кто им пользуется"
+        }
+      ]
+    },
+    {
+      "title": "Массивы и списки",
+      "items": [
+        {
+          "code": "int[] a = { 5, 3, 8 };\nint[] b = new int[4];",
+          "text": "С готовыми числами и на 4 нуля"
+        },
+        {
+          "code": "a[0], a[a.Length - 1]",
+          "text": "Первый и последний элемент"
+        },
+        {
+          "code": "for (int i = 0; i < a.Length; i++)",
+          "text": "Пройти по номерам, знак строгий"
+        },
+        {
+          "code": "foreach (int x in a)",
+          "text": "Взять каждый элемент"
+        },
+        {
+          "code": "string.Join(\", \", a)",
+          "text": "Собрать элементы в одну строку"
+        },
+        {
+          "code": "Array.Sort(a); a.Max(); a.Min(); a.Sum(); a.Average();",
+          "text": "Готовые команды"
+        },
+        {
+          "code": "List<int> l = new List<int>();\nl.Add(5); l.Remove(5); l.Count",
+          "text": "Список, который растёт и уменьшается"
+        }
+      ]
+    },
+    {
+      "title": "Стек, очередь, словарь",
+      "items": [
+        {
+          "code": "Stack<int> s = new Stack<int>();\ns.Push(1); s.Pop(); s.Peek();",
+          "text": "Последний вошёл, первый вышел"
+        },
+        {
+          "code": "Queue<int> q = new Queue<int>();\nq.Enqueue(1); q.Dequeue(); q.Peek();",
+          "text": "Первый вошёл, первый вышел"
+        },
+        {
+          "code": "Dictionary<string, int> d = new Dictionary<string, int>();\nd[\"Leyla\"] = 90;",
+          "text": "Ключ и значение"
+        },
+        {
+          "code": "if (d.ContainsKey(\"Leyla\"))",
+          "text": "Проверить, есть ли ключ"
+        },
+        {
+          "code": "foreach (var p in d) { … p.Key … p.Value … }",
+          "text": "Пройти по всем парам"
         }
       ]
     },
@@ -658,6 +712,30 @@
         {
           "code": "DivideByZeroException",
           "text": "Ошибка во время работы: деление на ноль"
+        },
+        {
+          "code": "CS0161",
+          "text": "В функции есть путь без `return`"
+        },
+        {
+          "code": "CS0122",
+          "text": "Функция закрыта: перед ней нет `public`"
+        },
+        {
+          "code": "CS7036",
+          "text": "Функции передали мало аргументов"
+        },
+        {
+          "code": "IndexOutOfRangeException",
+          "text": "Ошибка во время работы: в массиве нет элемента с таким номером"
+        },
+        {
+          "code": "KeyNotFoundException",
+          "text": "Ошибка во время работы: в словаре нет такого ключа"
+        },
+        {
+          "code": "InvalidOperationException",
+          "text": "Ошибка во время работы: стек или очередь пустые"
         }
       ]
     }

@@ -126,7 +126,9 @@ const bare = (text) => toSpeech(text).replace(/[;:,.]+$/, '');
 /** Фразы для одного блока урока. */
 export function speechOf(block) {
   switch (block.type) {
-    case 'p': case 'h': case 'note': return toSpeech(block.text);
+    // Условие преподавателя написано по-азербайджански: русский голос его не прочитает, перевод стоит ниже.
+    case 'note': return block.kind === 'task' && lang() === 'ru' ? '' : toSpeech(block.text);
+    case 'p': case 'h': return toSpeech(block.text);
     case 'list': return `${block.items.map((t, i) => (block.ordered ? `${i + 1}. ` : '') + bare(t)).join('. ')}.`;
     case 'table': return `${block.rows.map((r) => {
       const [first, ...rest] = r.map(bare).filter(Boolean);

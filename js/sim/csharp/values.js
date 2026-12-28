@@ -135,28 +135,65 @@ export function formatReal(value, type = 'double') {
   return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
 }
 
+/** Типы внутри угловых скобок: Dictionary<string,List<int>> → [string, List<int>]. */
+export function innerTypes(t) {
+  const list = [''];
+  let depth = 0;
+  for (const ch of t.slice(t.indexOf('<') + 1, -1)) {
+    if (ch === '<') depth++;
+    if (ch === '>') depth--;
+    if (ch === ',' && !depth) list.push('');
+    else list[list.length - 1] += ch;
+  }
+  return list;
+}
+
 const NET_NAMES = { int: 'Int32', long: 'Int64', float: 'Single', double: 'Double', decimal: 'Decimal', bool: 'Boolean', char: 'Char', string: 'String' };
 /** Полное имя типа в .NET: int[] → System.Int32[]. */
 export function netName(type) {
   if (type === 'Random') return 'System.Random';
-  const list = /^List<(.+)>$/.exec(type);
-  if (list) return `System.Collections.Generic.List\`1[${netName(list[1])}]`;
+  const kind = /^(\w+)</.exec(type)?.[1];
+  if (kind) {
+    const inner = innerTypes(type);
+    return `System.Collections.Generic.${kind}\`${inner.length}[${inner.map(netName).join()}]`;
+  }
   return `System.${NET_NAMES[type.replace(/\[.*/, '')]}${type.replace(/^[^[]*/, '')}`;
 }
-const isGroup = (type) => /[\]>]$/.test(type);
-const itemType = (type) => type.replace(/^List<(.+)>$/, '$1').replace(/\[,?\]$/, '');
+const isGroup = (type) => /[\]>]$/.test(type) && !isPair(type);
+const isPair = (type) => /^KeyValuePair</.test(type);
+const itemType = (type) => (type.endsWith('>') ? innerTypes(type)[0] : type.replace(/\[,?\]$/, ''));
 
 /** Значение, с которого начинает каждый элемент нового массива. */
 export const defaultOf = (type) => ({ int: 0, long: 0n, float: 0, double: 0, decimal: new Dec(0n), bool: false, char: '\0' }[type] ?? null);
 
-/** Элементы массива или списка для таблицы переменных. */
+/** Элементы массива, списка, стека, очереди или словаря для таблицы переменных. */
 export function itemTexts(value, type) {
-  return value && isGroup(type) && !value.cols ? value.items.map((x) => toDebug(x, itemType(type))) : null;
+  if (!value || !isGroup(type) || value.cols) return null;
+  if (value.pairs) return pairsOf(value).map((p) => toDebug(p.value, innerTypes(type)[1]));
+  return value.items.map((x) => toDebug(x, itemType(type)));
+}
+/** Подписи под элементами вместо номеров: у словаря ключи, у стека вершина, у очереди начало и конец. */
+export function itemLabels(value, type) {
+  if (!value || !isGroup(type) || value.cols) return null;
+  if (value.pairs) return pairsOf(value).map((p) => toDebug(p.key, innerTypes(type)[0]));
+  const last = value.items.length - 1;
+  if (/^Stack</.test(type)) return value.items.map((_, i) => (i === last ? 'верх' : ''));
+  if (/^Queue</.test(type)) return value.items.map((_, i) => (i === 0 ? 'первый' : i === last ? 'последний' : ''));
+  return null;
+}
+
+/** Записи словаря по порядку. Место удалённой записи занимает следующая новая, как в .NET. */
+export const pairsOf = (map) => map.pairs.filter(Boolean);
+/** Элементы набора в том порядке, в котором их перебирает foreach. */
+export function itemsOf(value, type) {
+  if (value.pairs) return pairsOf(value);
+  return /^Stack</.test(type) ? [...value.items].reverse() : value.items;
 }
 
 /** Текст значения, как его напечатает Console.WriteLine. */
 export function toText(value, type) {
   if (value === null || value === undefined) return '';
+  if (isPair(type)) return `[${toText(value.key, innerTypes(type)[0])}, ${toText(value.value, innerTypes(type)[1])}]`;
   if (isGroup(type) || type === 'Random') return netName(type);
   if (type === 'bool') return value ? 'True' : 'False';
   if (type === 'double' || type === 'float') return formatReal(value, type);
@@ -170,8 +207,9 @@ export function toDebug(value, type) {
   if (type === 'string') return `"${value}"`;
   if (type === 'char') return value === '\0' ? "'\\0'" : `'${value}'`;
   if (type === 'Random') return 'датчик случайных чисел';
+  if (isPair(type)) return `[${toDebug(value.key, innerTypes(type)[0])}, ${toDebug(value.value, innerTypes(type)[1])}]`;
   if (isGroup(type)) {
-    const texts = value.items.map((x) => toDebug(x, itemType(type)));
+    const texts = value.pairs ? pairsOf(value).map((p) => toDebug(p, `KeyValuePair<${innerTypes(type).join()}>`)) : value.items.map((x) => toDebug(x, itemType(type)));
     const row = (list) => (list.length ? `{ ${list.slice(0, 20).join(', ')}${list.length > 20 ? ', …' : ''} }` : '{ }');
     if (!value.cols) return row(texts);
     return row(Array.from({ length: value.rows }, (_, i) => row(texts.slice(i * value.cols, (i + 1) * value.cols))));

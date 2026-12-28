@@ -143,13 +143,19 @@ export class Visualizer {
 
   drawVars(vars) {
     fill(this.vars, vars.length ? h('table.vars', h('thead', h('tr', ['Имя', 'Тип', 'Значение'].map((t) => h('th', t)))),
-      h('tbody', vars.map((v) => h('tr', { class: v.changed ? 'changed' : '' }, h('td', v.name), h('td.type', v.type), h('td.value', this.value(v)))))) : h('p.muted', 'Пока ни одной.'));
+      h('tbody', vars.map((v) => h('tr', { class: v.changed ? 'changed' : '' }, h('td', v.name), h('td.type', v.type.replace(/,(?!\])/g, ', ')), h('td.value', this.value(v)))))) : h('p.muted', 'Пока ни одной.'));
   }
   // Массив показываем клетками с номерами, остальное текстом.
   value(v) {
     if (!v.items) return v.text;
     if (!v.items.length) return 'пусто';
-    return h('ol.cells', { 'aria-label': v.text }, v.items.slice(0, 30).map((x, i) => h('li', { class: v.changedItems?.includes(i) ? 'fresh' : '' }, h('span', x), h('small', i))), v.items.length > 30 ? h('li.more', '…') : null);
+    // Стек рисуем стопкой: последний положенный сверху.
+    const pile = /^Stack</.test(v.type);
+    const from = pile ? Math.max(0, v.items.length - 30) : 0;
+    return h('ol.cells', { class: pile ? 'pile' : '', 'aria-label': v.text }, v.items.slice(from, from + 30).map((x, k) => {
+      const i = from + k;
+      return h('li', { class: v.changedItems?.includes(i) ? 'fresh' : '' }, h('span', x), h('small', v.labels ? v.labels[i] || '\u00a0' : i));
+    }), v.items.length > 30 ? h('li.more', '…') : null);
   }
 
   // История проверок цикла: счётчик, условие и накопленные значения на каждом повторе.

@@ -108,6 +108,41 @@ test('C#: ошибки с массивами и методами', () => {
   assert.equal(code('int F(int n) { return F(n + 1); } F(1);'), 'System.StackOverflowException');
   assert.equal(code('string[] a = new string[2]; Console.WriteLine(a[0].Length);'), 'System.NullReferenceException');
 });
+test('C#: стек, очередь и словарь ведут себя как в .NET', () => {
+  assert.deepEqual(lines('var s = new Stack<int>(); s.Push(1); s.Push(2); s.Push(3); Console.WriteLine(s.Peek()); Console.WriteLine(s.Pop()); Console.WriteLine(string.Join(",", s)); Console.WriteLine(s.Count);'), ['3', '3', '2,1', '2']);
+  assert.deepEqual(lines('var q = new Queue<string>(); q.Enqueue("a"); q.Enqueue("b"); Console.WriteLine(q.Dequeue() + q.Peek() + q.Count); foreach (var x in q) Console.WriteLine(x); Console.WriteLine(q.TryPeek(out string y) + y);'), ['ab1', 'b', 'Trueb']);
+  assert.deepEqual(lines('var d = new Dictionary<string, int> { { "x", 1 } }; d["y"] = 2; d["x"] += 5; d["y"]++; foreach (var p in d) Console.WriteLine(p.Key + p.Value); Console.WriteLine(d.Count); Console.WriteLine(d.ContainsKey("z")); Console.WriteLine(string.Join(" ", d.Keys));'), ['x6', 'y3', '2', 'False', 'x y']);
+  // Место удалённой записи занимает следующая новая: так устроен настоящий Dictionary.
+  assert.deepEqual(lines('var d = new Dictionary<int, int>(); for (int i = 0; i < 5; i++) d[i] = i; d.Remove(1); d.Remove(3); d[7] = 7; Console.WriteLine(string.Join(" ", d.Keys));'), ['0 2 7 4']);
+  const cases = [
+    ['var s = new Stack<int>(); s.Pop();', 'System.InvalidOperationException'], ['var q = new Queue<int>(); q.Dequeue();', 'System.InvalidOperationException'],
+    ['var d = new Dictionary<string, int>(); Console.WriteLine(d["a"]);', 'System.Collections.Generic.KeyNotFoundException'], ['var d = new Dictionary<string, int>(); d.Add("a", 1); d.Add("a", 2);', 'System.ArgumentException'],
+    ['var l = new List<int> { 1, 2 }; foreach (int x in l) l.Add(x);', 'System.InvalidOperationException'],
+    ['var s = new Stack<int>(); Console.WriteLine(s[0]);', 'CS0021'], ['var s = new Stack<int>(); s.Add(1);', 'CS1061'], ['var d = new Dictionary<string, int>(); d[5] = 1;', 'CS1503'],
+    ['var d = new Dictionary<string, int>(); foreach (var p in d) p.Value = 5;', 'CS0200'], ['Dictionary<string> d = new();', 'CS0305'],
+  ];
+  for (const [src, want] of cases) assert.equal(code(src), want, src);
+});
+const MODULE = 'namespace Mekteb.Aletler;\npublic static class Riyaziyyat\n{\n    public static int Topla(int a, int b)\n        => a + b;\n    public static int Vur(int a, int b) { return Gizli(a) * b; }\n    private static int Gizli(int x) => x;\n}';
+const project = (main, ...files) => run([{ name: 'Program.cs', text: main }, ...files.map(([name, text]) => ({ name, text }))]);
+test('C#: несколько файлов, namespace, using, public и private', () => {
+  assert.equal(outputOf(project('using Mekteb.Aletler;\nConsole.WriteLine(Riyaziyyat.Topla(2, 3));\nConsole.WriteLine(Riyaziyyat.Vur(4, 5));', ['Riyaziyyat.cs', MODULE])), '5\n20\n');
+  assert.equal(outputOf(project('Console.WriteLine(Mekteb.Aletler.Riyaziyyat.Topla(2, 3));', ['Riyaziyyat.cs', MODULE])), '5\n');
+  assert.deepEqual(lines('Console.WriteLine(A.F(2));\nstatic class A { public static int F(int x) => B.G(x) + 1; }\nstatic class B { public static int G(int x) { return x * 10; } }'), ['21']);
+  const cases = [
+    ['Console.WriteLine(Riyaziyyat.Topla(2, 3));', 'CS0103', 1], ['using Mekteb.Aletler;\nConsole.WriteLine(Riyaziyyat.Gizli(2));', 'CS0122', 2], ['using Mekteb.Aletler;\nConsole.WriteLine(Topla(2, 3));', 'CS0103', 2],
+    ['using Mekteb.Aletler;\nConsole.WriteLine(Riyaziyyat.Bol(2, 3));', 'CS0117', 2], ['using Mekteb.Alet;\nConsole.WriteLine(1);', 'CS0234', 1],
+  ];
+  for (const [src, want, line] of cases) {
+    const { error } = project(src, ['Riyaziyyat.cs', MODULE]);
+    assert.deepEqual([error.code, error.file, error.line], [want, 'Program.cs', line], src);
+  }
+  assert.equal(code('static class A { }\nConsole.WriteLine(1);'), 'CS8803');
+  assert.equal(code('int k = 5;\nConsole.WriteLine(A.F());\nstatic class A { public static int F() => k; }'), 'CS8801');
+  // Ошибка показывает строку в том файле, где она случилась.
+  const crash = project('Console.WriteLine(1);\nConsole.WriteLine(A.F(0));', ['A.cs', 'static class A\n{\n    public static int F(int x)\n    {\n        return 5 / x;\n    }\n}']);
+  assert.deepEqual([crash.error.file, crash.error.line, crash.error.code], ['A.cs', 5, 'System.DivideByZeroException']);
+});
 test('Визуализатор: шаги внутри метода и массив в таблице переменных', () => {
   const src = 'int Sum(int[] a)\n{\n    int s = 0;\n    foreach (int x in a) s += x;\n    return s;\n}\nint[] n = { 4, 6 };\nint r = Sum(n);\nn[1] = 0;';
   const r = run(src, { trace: true });
@@ -268,6 +303,7 @@ for (const code of ['ru', 'az']) test(`Озвучка (${code}): браузер 
   const r = spawnSync(python, ['tools/generate_audio.py', '--print-texts', '--lang', code], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
   assert.equal(r.status, 0, r.stderr);
   const fromPython = JSON.parse(r.stdout);
+  setLanguage(code);
   setPronunciation(json(code === 'ru' ? 'content/pronunciation.json' : `content/${code}/pronunciation.json`));
   for (const file of json('content/index.json').lessons) {
     const lesson = localize(json(`content/lessons/${file}`), code === 'ru' ? {} : shared(code));
@@ -276,6 +312,7 @@ for (const code of ['ru', 'az']) test(`Озвучка (${code}): браузер 
       assert.equal([].concat(text).join('\n'), fromPython[`${lesson.id}/${step.id}`], `${lesson.id}/${step.id}`);
     }
   }
+  setLanguage('ru');
   setPronunciation(json('content/pronunciation.json'));
 });
 

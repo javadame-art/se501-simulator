@@ -15,12 +15,12 @@ export function examsView() {
         r ? h('p.verdict', { class: r.passed ? 'ok' : 'bad' }, icon(r.passed ? 'check' : 'reset', 20), `${gradeOf(r.best)}, лучший результат ${r.best}%`) : null,
         button(r ? 'Сдать ещё раз' : 'Начать экзамен', { kind: 'primary', onclick: () => run(e) }));
     })),
-    h('section.group', h('h2', 'Экзамен на практике'), h('p', 'Восемь задач по Git, как от преподавателя. Всё делаешь сам: мышкой, в терминале и на учебном GitHub.'), h('ul.rows', course.exams.flatMap((e) => e.practice ?? []).map(({ lesson, step }) => {
+    course.exams.filter((e) => e.practice).map((e) => h('section.group', h('h2', e.practiceTitle), h('p', e.practiceText), h('ul.rows', e.practice.map(({ lesson, step }) => {
       const l = lessonById(lesson);
       const s = l.steps.find((x) => x.id === step);
       const done = store.isDone(lesson, step);
-      return h('li', h('a.row-link', { href: href('lesson', lesson, step) }, h('span', h('strong', s.title)), h('span.lesson-state', { class: done ? 'done' : 'none' }, done ? icon('check', 18) : null, done ? 'сдано' : 'не сдано')));
-    }))));
+      return h('li', h('a.row-link', { href: href('lesson', lesson, step) }, h('span', h('strong', l.homework?.find((x) => x.step === step)?.title ?? s.title)), h('span.lesson-state', { class: done ? 'done' : 'none' }, done ? icon('check', 18) : null, done ? 'сдано' : 'не сдано')));
+    })))));
   const run = (exam) => {
     // Вопросы берём из каждого урока поровну, чтобы экзамен охватил всё.
     const banks = exam.lessons.map((id) => pick([...course.questions.filter((q) => q.lesson === id), ...(lessonById(id).test?.questions ?? [])].filter((q) => !['code', 'shell'].includes(q.type)), exam.size, false));

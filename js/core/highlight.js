@@ -7,7 +7,7 @@ const CS = new RegExp([
   '(?<num>\\b\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?[LlFfDdMm]?\\b)',
   '(?<type>\\b(?:int|long|float|double|decimal|bool|char|string|var|void|object|byte|short)\\b)',
   '(?<kw>\\b(?:using|namespace|class|static|public|private|if|else|switch|case|default|for|foreach|in|out|while|do|break|continue|return|new|true|false|null|const)\\b)',
-  '(?<cls>\\b(?:Console|Convert|Math|Program|System|Random|Array|List)\\b)',
+  '(?<cls>\\b(?:Console|Convert|Math|Program|System|Random|Array|List|Stack|Queue|Dictionary|KeyValuePair|DateTime)\\b)',
   '(?<fn>\\b[A-Za-z_]\\w*(?=\\s*\\())',
 ].join('|'), 'g');
 

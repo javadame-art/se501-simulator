@@ -515,12 +515,11 @@ export class Shell {
     if (cmd === 'run' || cmd === 'build') {
       const project = fs.list(cwd).find((i) => i.name.endsWith('.csproj'));
       if (!project) throw new ShellFail(cmd === 'run' ? "Couldn't find a project to run. Ensure a project exists in the current directory." : 'MSBUILD : error MSB1003: Specify a project or solution file.', 'В этой папке нет файла .csproj. Перейди в папку проекта: cd имя-проекта.');
-      const file = join(cwd, 'Program.cs');
-      if (!fs.isFile(file)) throw new ShellFail('error CS5001: Program does not contain a static \'Main\' method suitable for an entry point', 'В проекте нет файла Program.cs.');
-      const src = fs.read(file);
+      const src = this.sources(cwd);
+      if (!src.length) throw new ShellFail('error CS5001: Program does not contain a static \'Main\' method suitable for an entry point', 'В проекте нет файла Program.cs.');
       const { error, program } = compile(src);
       if (error) {
-        throw new ShellFail(`${this.world.show(file)}(${error.line},${error.col}): error ${error.code || 'CS1525'}: ${error.message}\n\nThe build failed. Fix the build errors and run again.`, `Ошибка в строке ${error.line}.${error.hint ? ` ${error.hint}` : ''}`);
+        throw new ShellFail(`${this.world.show(join(cwd, error.file ?? src[0].name))}(${error.line},${error.col}): error ${error.code || 'CS1525'}: ${error.message}\n\nThe build failed. Fix the build errors and run again.`, src.length > 1 ? `Ошибка в файле ${error.file ?? src[0].name}, строка ${error.line}.${error.hint ? ` ${error.hint}` : ''}` : `Ошибка в строке ${error.line}.${error.hint ? ` ${error.hint}` : ''}`);
       }
       const name = project.name.replace('.csproj', '');
       const bin = join(cwd, 'bin', 'Debug', 'net10.0');
@@ -532,6 +531,20 @@ export class Shell {
       return [];
     }
     throw new ShellFail(`Could not execute because the specified command '${cmd}' was not found.`, 'В симуляторе есть dotnet new console, dotnet run и dotnet build.');
+  }
+
+  /** Все файлы .cs проекта, как их собирает настоящий dotnet: и во вложенных папках, кроме bin и obj. */
+  sources(root) {
+    const { fs } = this.world;
+    const found = [];
+    const walk = (dir, prefix) => {
+      for (const i of fs.list(dir)) {
+        if (i.type === 'dir' && !(prefix === '' && /^(bin|obj)$/i.test(i.name))) walk(join(dir, i.name), `${prefix}${i.name}/`);
+        else if (i.name.endsWith('.cs')) found.push({ name: prefix + i.name, text: fs.read(join(dir, i.name)) });
+      }
+    };
+    walk(root, '');
+    return found.sort((a, b) => (b.name === 'Program.cs') - (a.name === 'Program.cs'));
   }
 
   // Программа ждёт ввод: строка терминала уходит в Console.ReadLine().
@@ -557,7 +570,7 @@ export class Shell {
     this.pending = null;
     if (r.error) {
       result.ok = false;
-      result.lines.push(R(`Unhandled exception. ${r.error.code}: ${r.error.message}`), R(`   at Program.Main() in Program.cs:line ${r.error.line}`), ...(r.error.hint ? [HINT(r.error.hint)] : []));
+      result.lines.push(R(`Unhandled exception. ${r.error.code}: ${r.error.message}`), R(`   at Program.Main() in ${r.error.file ?? 'Program.cs'}:line ${r.error.line}`), ...(r.error.hint ? [HINT(r.error.hint)] : []));
     }
   }
   interrupt() {

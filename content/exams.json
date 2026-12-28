@@ -4,9 +4,7 @@
       "id": "git",
       "title": "Экзамен по Git",
       "text": "Все темы урока про Git и GitHub: статусы, коммиты, ветки, конфликты, форки.",
-      "lessons": [
-        "git"
-      ],
+      "lessons": ["git"],
       "size": 25,
       "pass": 70,
       "practice": [
@@ -42,12 +40,38 @@
           "lesson": "git",
           "step": "exam-gist"
         }
-      ]
+      ],
+      "practiceTitle": "Git на практике",
+      "practiceText": "Восемь задач по Git, как от преподавателя. Всё делаешь сам: мышкой, в терминале и на учебном GitHub."
+    },
+    {
+      "id": "functions-arrays",
+      "title": "Экзамен: функции и массивы",
+      "text": "Функции, модули, массивы, стек, очередь, словарь и три задачи с кодом.",
+      "lessons": ["functions", "homework-functions", "arrays", "homework-arrays"],
+      "size": 25,
+      "pass": 70,
+      "practice": [
+        {
+          "lesson": "homework-functions",
+          "step": "h7-code"
+        },
+        {
+          "lesson": "homework-arrays",
+          "step": "h9-code"
+        },
+        {
+          "lesson": "homework-arrays",
+          "step": "h12-code"
+        }
+      ],
+      "practiceTitle": "Функции и массивы на практике",
+      "practiceText": "Три задачи преподавателя. Нажми «Вернуть исходный код» и реши их ещё раз, уже без подсказок."
     },
     {
       "id": "course",
       "title": "Экзамен по всему курсу",
-      "text": "Вопросы из каждого урока, от файлов и папок до циклов.",
+      "text": "Вопросы из каждого урока, от файлов и папок до массивов.",
       "lessons": [
         "computer",
         "platforms",
@@ -58,7 +82,11 @@
         "conditions",
         "algorithms",
         "loops",
-        "practice-loops"
+        "practice-loops",
+        "functions",
+        "homework-functions",
+        "arrays",
+        "homework-arrays"
       ],
       "size": 40,
       "pass": 70

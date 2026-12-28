@@ -1,7 +1,7 @@
 // Выполнение проверенной программы. По желанию записывает каждый шаг для визуализатора.
 import { CsError, NeedInput } from './errors.js';
-import { Dec, INT_MAX, INT_MIN, LONG_MAX, LONG_MIN, convert, defaultOf, formatWith, itemTexts, netName, toDebug, toText, wrapLong } from './values.js';
-import { elementOf, unwrap } from './checker.js';
+import { Dec, INT_MAX, INT_MIN, LONG_MAX, LONG_MIN, convert, defaultOf, formatWith, innerTypes, itemLabels, itemTexts, itemsOf, netName, pairsOf, toDebug, toText, wrapLong } from './values.js';
+import { elementOf, isMap, isStack, unwrap } from './checker.js';
 
 const MAX_STEPS = 400000;
 const MAX_TRACE = 3000;
@@ -80,7 +80,7 @@ class Machine {
   }
 
   snapshot() {
-    return this.live.map((info) => ({ name: info.name, type: info.type, slot: info.slot, text: toDebug(this.vals[info.slot], info.type), items: itemTexts(this.vals[info.slot], info.type) }));
+    return this.live.map((info) => ({ name: info.name, type: info.type, slot: info.slot, text: toDebug(this.vals[info.slot], info.type), items: itemTexts(this.vals[info.slot], info.type), labels: itemLabels(this.vals[info.slot], info.type) }));
   }
 
   step(data) {
@@ -94,7 +94,11 @@ class Machine {
     for (const v of vars) {
       const old = before.find((b) => b.slot === v.slot);
       v.changed = !old || old.text !== v.text;
-      if (v.items && old?.items) v.changedItems = v.items.flatMap((x, i) => (x === old.items[i] ? [] : [i]));
+      if (v.items && old?.items) {
+        // Из очереди ушёл первый: остальные сдвинулись, но сами не изменились.
+        const gone = /^Queue</.test(v.type) && v.items.length < old.items.length ? old.items.length - v.items.length : 0;
+        v.changedItems = v.items.flatMap((x, i) => (x === old.items[i + gone] && (!v.labels || !isMap(v.type) || v.labels[i] === old.labels[i]) ? [] : [i]));
+      }
     }
     this.last = vars;
     this.steps.push({ ...data, vars, out: this.pieces.length, method: this.method?.name });
@@ -123,6 +127,7 @@ class Machine {
 
   // Текущее значение имени, элемента a[i] или длины a.Length. Ничего не меняет в программе.
   peek(n) {
+    if (/[\]>]$/.test(n.t ?? '')) return null;
     if (n.type === 'Name') return /[\]>]$|^Random$/.test(n.info.type) ? null : toDebug(this.vals[n.info.slot], n.info.type);
     if (!isQuiet(n)) return null;
     try {
@@ -259,8 +264,9 @@ class Machine {
     this.mark(head, flowId);
     const source = this.eval(s.source);
     if (source === null) throw this.nothing(s.source);
-    const items = typeof source === 'string' ? [...source] : source.items;
-    const before = items.length;
+    const items = typeof source === 'string' ? [...source] : itemsOf(source, s.source.t);
+    const before = source.version;
+    const byKey = isMap(s.source.t);
     const depth = this.live.length;
     const { info } = s.decl;
     const text = `${s.decl.name} in ${this.text(s.source)}`;
@@ -268,7 +274,8 @@ class Machine {
     let signal;
     for (let i = 0; ; i++) {
       this.mark(head, flowId);
-      if (items.length !== before) throw this.runtime('Список изменился, пока foreach его перебирал.', head, 'System.InvalidOperationException', 'Внутри foreach нельзя добавлять и удалять элементы. Возьми цикл for.');
+      if (source.version !== before) throw this.runtime('Набор изменился, пока foreach его перебирал.', head, 'System.InvalidOperationException', 'Внутри foreach нельзя добавлять и удалять элементы. Возьми цикл for.');
+      while (byKey && i < items.length && !source.pairs.includes(items[i])) items.splice(i, 1); // запись удалили по ходу
       const more = i < items.length;
       if (more) {
         this.vals[info.slot] = convert(items[i], s.item, info.type);
@@ -276,8 +283,8 @@ class Machine {
       }
       this.step({
         kind: 'cond', node: flowId, line: s.line, range: [s.pos, s.headEnd], loop: s.id, iter: i + 1,
-        cond: { text, shown: more ? `элемент с номером ${i}` : 'элементов больше нет', value: more },
-        note: more ? `Берём следующий элемент: \`${s.decl.name}\` = ${toDebug(this.vals[info.slot], info.type)}, его номер ${i}.` : 'Элементы закончились, цикл закончен.',
+        cond: { text, shown: more ? (source.items && !isStack(s.source.t) ? `элемент с номером ${i}` : `элемент ${i + 1} по счёту`) : 'элементов больше нет', value: more },
+        note: more ? (/[\]]$|^List<|^string$/.test(s.source.t) ? `Берём следующий элемент: \`${s.decl.name}\` = ${toDebug(this.vals[info.slot], info.type)}, его номер ${i}.` : `Берём следующий элемент: \`${s.decl.name}\` = ${toDebug(this.vals[info.slot], info.type)}.`) : 'Элементы закончились, цикл закончен.',
       });
       if (!more) break;
       signal = this.block([s.body]);
@@ -474,8 +481,9 @@ class Machine {
       case 'NewObj': {
         const args = e.args.map((a) => this.eval(a));
         if (e.ctype === 'Random') return randomFrom(args.length ? args[0] : (this.seed = (this.seed * 16807 + 11) % 2147483647));
+        if (isMap(e.ctype)) return this.newMap(e);
         const item = elementOf(e.ctype);
-        const items = args[0]?.items ? [...args[0].items] : [];
+        const items = args[0]?.items ? [...itemsOf(args[0], e.args[0].t)] : [];
         for (const x of e.init?.items ?? []) items.push(convert(this.eval(x), x.t, item));
         return { items };
       }
@@ -483,6 +491,8 @@ class Machine {
         if (e.static) return this.staticMember(e.static);
         const value = this.eval(e.obj);
         if (value === null) throw this.nothing(e.obj);
+        if (e.part) return value.pairs ? { items: pairsOf(value).map((p) => p[e.part]) } : value[e.part];
+        if (value.pairs) return pairsOf(value).length;
         return typeof value === 'string' ? value.length : value.items.length;
       }
       case 'Call': return this.call(e);
@@ -493,6 +503,7 @@ class Machine {
   staticMember({ kind, type, name }) {
     if (kind === 'pi') return Math.PI;
     if (kind === 'empty') return '';
+    if (kind === 'clock') return ((now) => ({ Year: now.getFullYear(), Month: now.getMonth() + 1, Day: now.getDate(), Hour: now.getHours(), Minute: now.getMinutes(), Second: now.getSeconds() })[name])(new Date());
     const max = name === 'MaxValue';
     return {
       int: max ? INT_MAX : INT_MIN,
@@ -522,6 +533,7 @@ class Machine {
     }
     const group = this.eval(target.obj);
     if (group === null) throw this.nothing(target.obj);
+    if (group.pairs) return this.entry(target, group);
     const at = target.index.map((i) => Number(convert(this.eval(i), i.t, 'int')));
     const name = this.text(target.obj);
     const outside = (n, size, what) => this.runtime(`В ${name} нет элемента с номером ${n}. ${borders(size, what)}`, target, /^List/.test(target.obj.t) ? 'System.ArgumentOutOfRangeException' : 'System.IndexOutOfRangeException', n === size && size > 0 ? 'Проверь условие цикла: нужно строго меньше длины, i < Length.' : '');
@@ -531,7 +543,96 @@ class Machine {
       if (at[1] < 0 || at[1] >= group.cols) throw outside(at[1], group.cols, 'Столбцы');
       n = n * group.cols + at[1];
     } else if (n < 0 || n >= group.items.length) throw outside(n, group.items.length);
-    return { get: () => group.items[n], set: (v) => (group.items[n] = v) };
+    const list = /^List/.test(target.obj.t);
+    return { get: () => group.items[n], set: (v) => {
+      group.items[n] = v;
+      if (list) group.version = (group.version ?? 0) + 1;
+    } };
+  }
+
+  // ---------- Словарь: { pairs: [{ key, value } или null], free: [освободившиеся места] } ----------
+
+  newMap(e) {
+    const map = { pairs: [], free: [], version: 0 };
+    const [K, V] = innerTypes(e.ctype);
+    for (const pair of e.init?.items ?? []) {
+      const [key, value] = [convert(this.eval(pair.items[0]), pair.items[0].t, K), convert(this.eval(pair.items[1]), pair.items[1].t, V)];
+      this.putPair(map, K, key, value, pair.pair ? null : pair);
+    }
+    return map;
+  }
+  findPair(map, K, key, node) {
+    if (key === null) throw this.runtime('Ключ словаря не может быть null.', node, 'System.ArgumentNullException');
+    return map.pairs.findIndex((p) => p && equal(p.key, key, K));
+  }
+  // unique: узел команды Add, которой повтор ключа запрещён. Без него старое значение заменяется.
+  putPair(map, K, key, value, unique) {
+    const at = this.findPair(map, K, key, unique ?? this.current);
+    if (at >= 0) {
+      if (unique) throw this.runtime(`Ключ ${toDebug(key, K)} в словаре уже есть, второй раз добавить его нельзя.`, unique, 'System.ArgumentException', 'Чтобы заменить значение, пиши через скобки: d[key] = value; А проверить ключ можно командой ContainsKey.');
+      map.pairs[at].value = value;
+      return;
+    }
+    if (map.pairs.length >= MAX_ITEMS) throw this.runtime('Словарь стал слишком большим для симулятора.', this.current, 'System.OutOfMemoryException');
+    map.version++;
+    map.pairs[map.free.length ? map.free.pop() : map.pairs.length] = { key, value };
+  }
+  entry(target, map) {
+    const K = target.key;
+    const key = convert(this.eval(target.index[0]), target.index[0].t, K);
+    return {
+      get: () => {
+        const at = this.findPair(map, K, key, target);
+        if (at < 0) throw this.runtime(`В словаре ${this.text(target.obj)} нет ключа ${toDebug(key, K)}.`, target, 'System.Collections.Generic.KeyNotFoundException', 'Сначала проверь: if (d.ContainsKey(key))');
+        return map.pairs[at].value;
+      },
+      set: (v) => this.putPair(map, K, key, v, null),
+    };
+  }
+  mapCommand(name, map, type, v, args, e) {
+    const [K, V] = innerTypes(type);
+    const key = v.length && convert(v[0], args[0].t, name === 'ContainsValue' ? V : K);
+    switch (name) {
+      case 'Add': return void this.putPair(map, K, key, convert(v[1], args[1].t, V), e);
+      case 'ContainsKey': return this.findPair(map, K, key, e) >= 0;
+      case 'ContainsValue': return pairsOf(map).some((p) => equal(p.value, key, V));
+      case 'GetValueOrDefault': return map.pairs[this.findPair(map, K, key, e)]?.value ?? (v.length > 1 ? convert(v[1], args[1].t, V) : defaultOf(V));
+      case 'Count': return pairsOf(map).length;
+      case 'Clear': return void Object.assign(map, { pairs: [], free: [] });
+      case 'Remove': {
+        const at = this.findPair(map, K, key, e);
+        if (at < 0) return false;
+        map.pairs[at] = null;
+        map.free.push(at);
+        return true;
+      }
+      default: throw new Error(`Нет обработчика для ${name}`);
+    }
+  }
+  // TryGetValue, TryPop, TryPeek, TryDequeue: ответ true или false, значение уходит в переменную после out.
+  tryTake(e) {
+    const self = this.eval(e.callee.obj);
+    if (self === null) throw this.nothing(e.callee.obj);
+    const name = e.fn.slice(2);
+    let ok;
+    let value;
+    if (name === 'TryGetValue') {
+      const K = innerTypes(e.objType)[0];
+      const pair = self.pairs[this.findPair(self, K, convert(this.eval(e.args[0]), e.args[0].t, K), e)];
+      ok = Boolean(pair);
+      value = pair?.value;
+    } else {
+      ok = self.items.length > 0;
+      if (ok) value = this.group(name.slice(3), self, e.objType, [], [], e);
+    }
+    this.store(e.args.at(-1), ok ? value : defaultOf(e.to));
+    return ok;
+  }
+  // Записывает значение в переменную после слова out.
+  store({ info, vtype }, value) {
+    if (!info) return;
+    this.vals[info.slot] = value;
+    if (vtype && !this.live.includes(info)) this.live.push(info);
   }
 
   newArray(e) {
@@ -653,16 +754,13 @@ class Machine {
         if (!(err instanceof CsError)) throw err;
         ok = false;
       }
-      const { info, vtype } = args[1];
-      if (info) {
-        this.vals[info.slot] = value;
-        if (vtype && !this.live.includes(info)) this.live.push(info);
-      }
+      this.store(args[1], value);
       return ok;
     }
+    if (/^g\.Try/.test(fn)) return this.tryTake(e);
 
     const v = args.map((a) => this.eval(a));
-    if (fn === 'string.Join') return v[1].items.map((x) => toText(x, elementOf(args[1].t))).join(toText(v[0], args[0].t));
+    if (fn === 'string.Join') return itemsOf(v[1], args[1].t).map((x) => toText(x, elementOf(args[1].t))).join(toText(v[0], args[0].t));
     if (fn.startsWith('Array.')) return this.group(fn.slice(6), v[0], args[0].t, v.slice(1), args.slice(1), e);
     if (fn === 'Parse') return this.parse(v[0], e.to, e, `${e.to}.Parse`);
     if (fn === 'Convert') return this.convertTo(v[0], args[0].t, e.to, e);
@@ -706,7 +804,10 @@ class Machine {
   // Команды массивов и списков.
   group(name, self, type, v, args, e) {
     if (self === null) throw this.nothing(e);
+    if (self.pairs) return this.mapCommand(name, self, type, v, args, e);
     const { items } = self;
+    const stack = isStack(type);
+    if (/^(Sort|Reverse|Add|Insert|Clear|RemoveAt|Push|Pop|Enqueue|Dequeue)$/.test(name)) self.version = (self.version ?? 0) + 1;
     const item = elementOf(type);
     const x = v.length ? convert(v.at(-1), args.at(-1).t, name === 'RemoveAt' || name === 'GetLength' ? 'int' : item) : undefined;
     const same = (a) => equal(a, x, item);
@@ -735,10 +836,21 @@ class Machine {
         if (items.length >= MAX_ITEMS) throw this.runtime('Список стал слишком большим для симулятора.', e, 'System.OutOfMemoryException');
         return void items.push(x);
       case 'Clear': return void (items.length = 0);
-      case 'ToArray': return { items: [...items] };
+      case 'ToArray': case 'ToList': return { items: [...itemsOf(self, type)] };
+      case 'Push': case 'Enqueue':
+        if (items.length >= MAX_ITEMS) throw this.runtime('Набор стал слишком большим для симулятора.', e, 'System.OutOfMemoryException');
+        return void items.push(x);
+      case 'Pop': case 'Dequeue': case 'Peek': {
+        if (!items.length) throw this.runtime(stack ? 'Стек пустой: снимать или смотреть нечего.' : 'Очередь пустая: брать или смотреть нечего.', e, 'System.InvalidOperationException', 'Перед этим проверь: if (x.Count > 0)');
+        if (name === 'Peek') return stack ? items.at(-1) : items[0];
+        return stack ? items.pop() : items.shift();
+      }
       case 'Remove': {
         const i = items.findIndex(same);
-        if (i >= 0) items.splice(i, 1);
+        if (i >= 0) {
+          items.splice(i, 1);
+          self.version = (self.version ?? 0) + 1;
+        }
         return i >= 0;
       }
       case 'RemoveAt': case 'Insert': {
@@ -891,7 +1003,7 @@ function collectNames(e, out) {
     return;
   }
   if (e.type === 'Assign' || e.type === 'IncDec' || e.type === 'Out') return;
-  if ((e.type === 'Index' || (e.type === 'Member' && !e.static && e.t === 'int')) && isQuiet(e)) {
+  if ((e.type === 'Index' || (e.type === 'Member' && !e.static && e.t)) && isQuiet(e) && !/[\]>]$/.test(e.t)) {
     out.push(e);
     return;
   }

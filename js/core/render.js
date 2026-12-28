@@ -10,7 +10,7 @@ import { buildFlow, measure } from '../sim/csharp/flow.js';
 import { flowToSvg, nodeSvg } from '../panels/flow-shapes.js';
 import { Visualizer } from '../panels/visualizer.js';
 
-const NOTES = { life: 'Пример из жизни', tip: 'Полезно знать', warn: 'Осторожно', rule: 'Запомни' };
+const NOTES = { life: 'Пример из жизни', tip: 'Полезно знать', warn: 'Осторожно', rule: 'Запомни', task: 'Условие преподавателя' };
 
 export function renderMarkdown(source) {
   return parseMarkdown(source).map(renderBlock);

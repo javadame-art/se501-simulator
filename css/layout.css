@@ -109,7 +109,7 @@
 .term:hover{color:var(--accent)}
 .note{padding:15px 19px;border-radius:16px;background:var(--sunken);display:grid;gap:4px}
 .note b{font-size:16px;color:var(--soft)}
-.note.life{background:var(--accent-bg)}.note.life b{color:var(--accent)}
+.note.task{background:none;border:1.5px solid var(--accent)}.note.task b{color:var(--accent)}.note.life{background:var(--accent-bg)}.note.life b{color:var(--accent)}
 .note.warn{background:var(--bad-bg)}.note.warn b{color:var(--bad)}
 .note.rule{background:color-mix(in srgb,var(--mark) 55%,var(--surface))}.note.rule b{color:var(--ink)}
 .box{padding:14px 18px;border-radius:14px;background:var(--sunken);border:1px solid var(--line);overflow-x:auto;font-size:16px;line-height:1.6}

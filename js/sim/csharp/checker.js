@@ -1,7 +1,7 @@
 // Проверка программы до запуска: типы, имена, области видимости, «переменной не дали значения».
 // Повторяет поведение настоящего компилятора C# для конструкций курса.
 import { CsError, closest } from './errors.js';
-import { Dec, INT_MAX, INT_MIN, LONG_MAX, LONG_MIN } from './values.js';
+import { Dec, INT_MAX, INT_MIN, LONG_MAX, LONG_MIN, innerTypes } from './values.js';
 
 const NUMERIC = ['char', 'int', 'long', 'float', 'double', 'decimal'];
 const WIDER = {
@@ -14,9 +14,19 @@ const isNumeric = (t) => NUMERIC.includes(t);
 const isText = (t) => t === 'string';
 export const isArray = (t) => /\[,?\]$/.test(t);
 export const isList = (t) => /^List</.test(t);
-const isGroup = (t) => isArray(t) || isList(t);
-/** Тип одного элемента: int[] → int, List<string> → string, string → char. */
-export const elementOf = (t) => (isList(t) ? t.slice(5, -1) : isArray(t) ? t.replace(/\[,?\]$/, '') : t === 'string' ? 'char' : null);
+const isGroup = (t) => /[\]>]$/.test(t) && !/^KeyValuePair</.test(t);
+export const isMap = (t) => /^Dictionary</.test(t);
+export const isStack = (t) => /^Stack</.test(t);
+const isQueue = (t) => /^Queue</.test(t);
+/** Тип одного элемента: int[] → int, List<string> → string, string → char, Dictionary<string,int> → пара. */
+export const elementOf = (t) => {
+  if (isArray(t)) return t.replace(/\[,?\]$/, '');
+  if (t === 'string') return 'char';
+  if (!isGroup(t)) return null;
+  return isMap(t) ? `KeyValuePair<${innerTypes(t).join()}>` : innerTypes(t)[0];
+};
+// Как назвать набор в сообщении: [у кого, что это].
+const groupName = (t) => (isList(t) ? 'списка' : isStack(t) ? 'стека' : isQueue(t) ? 'очереди' : isMap(t) ? 'словаря' : isArray(t) ? 'массива' : 'этого набора');
 const isReference = (t) => isText(t) || isGroup(t) || t === 'Random';
 
 export const canImplicit = (from, to) => from === to || (from === 'null' && isReference(to)) || (WIDER[from]?.includes(to) ?? false);
@@ -29,7 +39,15 @@ const STRING_METHODS = { ToUpper: 'string', ToLower: 'string', Trim: 'string', C
 // Команды массивов и списков. T означает тип элемента, число: сколько значений в скобках.
 const ARRAY_METHODS = { GetLength: ['int', 1] };
 const LIST_METHODS = { Add: ['void', 1, 'T'], Insert: ['void', 2], Remove: ['bool', 1, 'T'], RemoveAt: ['void', 1, 'int'], Clear: ['void', 0], IndexOf: ['int', 1, 'T'], Sort: ['void', 0], Reverse: ['void', 0], ToArray: ['T[]', 0] };
-const GROUP_METHODS = { Contains: ['bool', 1, 'T'], Sum: ['T', 0], Max: ['T', 0], Min: ['T', 0], Average: ['double', 0], Count: ['int', 0] };
+const STACK_METHODS = { Push: ['void', 1, 'T'], Pop: ['T', 0], Peek: ['T', 0], Clear: ['void', 0], ToArray: ['T[]', 0] };
+const QUEUE_METHODS = { Enqueue: ['void', 1, 'T'], Dequeue: ['T', 0], Peek: ['T', 0], Clear: ['void', 0], ToArray: ['T[]', 0] };
+// У словаря K это тип ключа, V тип значения.
+const MAP_METHODS = { Add: ['void', 2, 'KV'], ContainsKey: ['bool', 1, 'K'], ContainsValue: ['bool', 1, 'V'], Remove: ['bool', 1, 'K'], GetValueOrDefault: ['V', 1, 'K'], Clear: ['void', 0], Count: ['int', 0] };
+// Команды с out: что лежит в переменной после вызова.
+const OUT_METHODS = { TryGetValue: 'V', TryPop: 'T', TryPeek: 'T', TryDequeue: 'T' };
+const GROUP_METHODS = { Contains: ['bool', 1, 'T'], Sum: ['T', 0], Max: ['T', 0], Min: ['T', 0], Average: ['double', 0], Count: ['int', 0], ToList: ['List<T>', 0], ToArray: ['T[]', 0] };
+const KNOWN_SPACES = /^(System|Microsoft)(\.|$)/;
+const CLOCK = ['Year', 'Month', 'Day', 'Hour', 'Minute', 'Second'];
 const ARRAY_STATIC = { Sort: 'void', Reverse: 'void', IndexOf: 'int' };
 const RANDOM_METHODS = { Next: 'int', NextDouble: 'double' };
 
@@ -47,7 +65,7 @@ class Checker {
     this.assigned = new Set(); // null значит «сюда выполнение не доходит»
     this.loops = [];
     this.base = 0; // с какой области видимости начинается текущий метод
-    this.fn = { name: 'Main', type: program.returns };
+    this.fn = { name: 'Main', type: program.returns, cls: program.cls, unit: program.unit };
     this.names = new Map(); // имя переменной → в каком методе объявлена
   }
 
@@ -56,6 +74,7 @@ class Checker {
   }
 
   run() {
+    this.classNames();
     this.signatures();
     this.scopes.push(new Map());
     this.statements(this.program.body);
@@ -63,12 +82,39 @@ class Checker {
     // Метод внутри Main видит переменные Main, метод класса видит только свои.
     const outer = this.program.wrapped ? [] : [...this.scopes];
     this.scopes.pop();
-    for (const m of this.program.methods) this.method(m, outer);
+    for (const m of this.program.methods) this.method(m, m.cls === null ? outer : []);
+  }
+
+  // Имена классов и строки using.
+  classNames() {
+    const { classes, methods } = this.program;
+    for (const c of classes) {
+      const same = classes.find((x) => x !== c && x.name === c.name && x.unit.ns === c.unit.ns);
+      if (same && same.line < c.line) this.fail(`Класс ${c.name} уже есть, второй с таким же именем не нужен.`, c, { code: 'CS0101', hint: 'Дай классу другое имя.' });
+    }
+    for (const unit of new Set([this.program.unit, ...classes.map((c) => c.unit), ...methods.map((m) => m.unit)])) {
+      for (const u of unit.usings) {
+        if (KNOWN_SPACES.test(u) || classes.some((c) => c.unit.ns === u || c.unit.ns.startsWith(`${u}.`))) continue;
+        const guess = closest(u, classes.map((c) => c.unit.ns).filter(Boolean), 3);
+        this.fail(`Пространство имён ${u} не найдено.`, { line: 1, col: 1 }, { code: classes.some((c) => c.unit.ns && u.startsWith(`${c.unit.ns.split('.')[0]}.`)) ? 'CS0234' : 'CS0246', hint: guess ? `Возможно, нужно ${guess}.` : 'После using пишут то же имя, что стоит в строке namespace другого файла.' });
+      }
+    }
+  }
+
+  // Класс с таким именем: { found } или { hidden }, если для него не хватает using.
+  findClass(node) {
+    const path = dotted(node);
+    if (!path) return {};
+    const { ns, usings } = this.fn.unit;
+    const short = this.program.classes.filter((c) => c.name === path);
+    const found = short.find((c) => c.unit.ns === ns) ?? short.find((c) => !c.unit.ns || usings.includes(c.unit.ns) || ns.startsWith(`${c.unit.ns}.`))
+      ?? this.program.classes.find((c) => c.unit.ns && `${c.unit.ns}.${c.name}` === path);
+    return found ? { found } : { hidden: short[0] };
   }
 
   signatures() {
     for (const m of this.program.methods) {
-      const same = this.program.methods.find((x) => x !== m && x.name === m.name && x.params.map((p) => p.type).join() === m.params.map((p) => p.type).join());
+      const same = this.program.methods.find((x) => x !== m && x.cls === m.cls && x.unit.ns === m.unit.ns && x.name === m.name && x.params.map((p) => p.type).join() === m.params.map((p) => p.type).join());
       if (same && same.line < m.line) this.fail(`Метод ${m.name} с такими же параметрами уже есть в строке ${same.line}.`, m, { code: 'CS0111', hint: 'Дай второму методу другое имя.' });
       let optional = false;
       for (const p of m.params) {
@@ -212,7 +258,7 @@ class Checker {
     const from = this.expr(s.source);
     const item = elementOf(from);
     if (!item) {
-      this.fail(`foreach перебирает массив, список или строку, а здесь ${from}.`, s.source, { code: 'CS1579', hint: isNumeric(from) ? 'Чтобы повторить команды нужное число раз, возьми цикл for.' : '' });
+      this.fail(`foreach перебирает набор значений: массив, список, словарь или строку, а здесь ${from}.`, s.source, { code: 'CS1579', hint: isNumeric(from) ? 'Чтобы повторить команды нужное число раз, возьми цикл for.' : '' });
     }
     const type = s.vtype === 'var' ? item : s.vtype;
     if (!canExplicit(item, type)) this.fail(`Элементы здесь типа ${item}, а переменная ${s.decl.name} объявлена как ${type}.`, s.decl, { code: 'CS0030' });
@@ -303,7 +349,8 @@ class Checker {
       let initType = null;
       if (d.init?.type === 'ArrayInit') {
         if (type === 'var') this.fail('С var список значений нужно писать после new: var a = new[] { 1, 2, 3 };', d, { code: 'CS0820' });
-        if (!isArray(type) && !(isList(type) && d.init.square)) this.fail(`Список значений можно записать только в массив. Нужен тип ${type}[].`, d, { code: 'CS0622' });
+        if (!isArray(type) && !(isList(type) && d.init.square) && isGroup(type)) this.fail(`Сначала создай набор: ${type} ${d.name} = new ${type}();`, d, { code: 'CS0622' });
+        if (!isGroup(type)) this.fail(`Список значений можно записать только в массив. Нужен тип ${type}[].`, d, { code: 'CS0622' });
         const { line, col, pos, end } = d.init;
         d.init = isList(type)
           ? { type: 'NewObj', ctype: type, args: [], init: d.init, line, col, pos, end }
@@ -424,10 +471,12 @@ class Checker {
       this.fail(`${name} это метод. Чтобы вызвать его, нужны круглые скобки: ${name}(…).`, node, { code: 'CS0119' });
     }
     if (this.names.has(name) && this.names.get(name) !== this.fn.name) {
-      this.fail(`Метод ${this.fn.name} не видит переменную ${name}: она живёт внутри ${this.names.get(name)}.`, node, { code: 'CS0103', hint: 'Передай её значение через параметр метода.' });
+      this.fail(`Метод ${this.fn.name} не видит переменную ${name}: она живёт внутри ${this.names.get(name)}.`, node, { code: this.program.cls === null && this.names.get(name) === 'Main' ? 'CS8801' : 'CS0103', hint: 'Передай её значение через параметр метода.' });
     }
     const same = names.find((n) => n.toLowerCase() === name.toLowerCase());
-    const guess = same ?? closest(name, [...names, 'Console', 'Convert', 'Math', 'Array', 'Random'], 2);
+    const { hidden } = this.findClass(node);
+    if (hidden) this.fail(`Класс ${name} лежит в другом пространстве имён, и этот файл его не видит.`, node, { code: 'CS0103', hint: `Добавь в начало файла: using ${hidden.unit.ns};` });
+    const guess = same ?? closest(name, [...names, ...this.program.classes.map((c) => c.name), 'Console', 'Convert', 'Math', 'Array', 'Random'], 2);
     this.fail(`Имя ${name} не найдено: такой переменной здесь нет.`, node, {
       code: 'CS0103',
       hint: guess
@@ -505,6 +554,16 @@ class Checker {
       }
       case 'Index': {
         const t = this.expr(e.obj);
+        if (isMap(t)) {
+          const [key, value] = innerTypes(t);
+          if (e.index.length !== 1) this.fail('Здесь нужен один ключ.', e, { code: 'CS1501' });
+          const got = this.expr(e.index[0]);
+          if (!canImplicit(got, key)) this.fail(`Ключи этого словаря имеют тип ${key}, а здесь ${got}.`, e.index[0], { code: 'CS1503' });
+          e.key = key;
+          return value;
+        }
+        if (isStack(t)) this.fail('У стека нет номеров: доступен только верхний элемент.', e, { code: 'CS0021', hint: 'Посмотреть верхний: Peek(). Снять его: Pop().' });
+        if (isQueue(t)) this.fail('У очереди нет номеров: доступен только первый элемент.', e, { code: 'CS0021', hint: 'Посмотреть первый: Peek(). Забрать его: Dequeue().' });
         const item = elementOf(t);
         if (!item) this.fail(`Квадратные скобки работают с массивом, списком или строкой, а здесь ${t}.`, e, { code: 'CS0021' });
         const need = t.endsWith('[,]') ? 2 : 1;
@@ -578,7 +637,21 @@ class Checker {
       if (types.length > 1 || (types[0] && !canImplicit(types[0], 'int'))) this.fail('В скобках new Random() либо пусто, либо одно целое число.', e, { code: 'CS1729' });
       return e.ctype;
     }
-    if (!isList(e.ctype)) this.fail(`Для типа ${e.ctype} запись new() не подходит.`, e, { code: 'CS1729', hint: isArray(e.ctype) ? `Укажи размер: new ${elementOf(e.ctype)}[5]` : '' });
+    if (isMap(e.ctype)) {
+      const [key, value] = innerTypes(e.ctype);
+      if (types.length) this.fail(`Скобки new ${e.ctype}() обычно пустые.`, e, { code: 'CS1729' });
+      for (const pair of e.init?.items ?? []) {
+        if (pair.type !== 'ArrayInit' || pair.items.length !== 2) this.fail('В словаре каждая запись это пара: { ключ, значение }.', pair, { code: 'CS7036', hint: 'Например: { "Анар", 90 }' });
+        if (pair.pair !== e.init.items[0].pair) this.fail('Выбери один способ записи пар: { ключ, значение } или [ключ] = значение.', pair, { code: 'CS0747' });
+        this.requireImplicit(pair.items[0], this.expr(pair.items[0]), key);
+        this.requireImplicit(pair.items[1], this.expr(pair.items[1]), value);
+      }
+      return e.ctype;
+    }
+    if ((isStack(e.ctype) || isQueue(e.ctype)) && e.init) {
+      this.fail(`У ${groupName(e.ctype)} нет команды Add, поэтому список значений в скобках { } не подходит.`, e, { code: 'CS1061', hint: isStack(e.ctype) ? 'Клади по одному: s.Push(5);' : 'Ставь по одному: q.Enqueue(5);' });
+    }
+    if (!/^(List|Stack|Queue)</.test(e.ctype)) this.fail(`Для типа ${e.ctype} запись new() не подходит.`, e, { code: 'CS1729', hint: isArray(e.ctype) ? `Укажи размер: new ${elementOf(e.ctype)}[5]` : '' });
     const item = elementOf(e.ctype);
     if (types.length > 1 || (types[0] && types[0] !== 'int' && !(isGroup(types[0]) && elementOf(types[0]) === item))) this.fail(`Скобки new ${e.ctype}() обычно пустые.`, e, { code: 'CS1729' });
     if (e.init) this.arrayItems(e.init, item, 1);
@@ -674,7 +747,7 @@ class Checker {
       e.optype = a;
       return 'bool';
     }
-    if (isGroup(a) || isGroup(b)) bad('Здесь массив целиком. Для вычислений бери один элемент: a[0].');
+    if (isGroup(a) || isGroup(b)) bad(isArray(a) || isArray(b) || isList(a) || isList(b) ? 'Здесь массив целиком. Для вычислений бери один элемент: a[0].' : 'Здесь набор целиком. Для вычислений бери один элемент.');
     if (!isNumeric(a) || !isNumeric(b)) {
       if (isText(a) || isText(b)) {
         if ((a === 'char' || b === 'char') && (op === '==' || op === '!=')) bad('Текст в "двойных" кавычках и символ в \'одинарных\' сравнивать нельзя.');
@@ -743,6 +816,11 @@ class Checker {
       e.name = name;
       return this.fail('После System.Console нужна команда, например .WriteLine(…).', e);
     }
+    if (CLOCK.includes(name) && dotted(obj) === 'DateTime.Now' && !this.lookup('DateTime')) {
+      e.static = { kind: 'clock', name };
+      return 'int';
+    }
+    if (dotted(e)?.startsWith('DateTime.') && !this.lookup('DateTime')) this.fail('Из DateTime симулятор умеет только части текущего времени.', e, { hint: 'Например: DateTime.Now.Year или DateTime.Now.Hour.' });
     if (obj.type === 'TypeName') {
       if (name === 'MaxValue' || name === 'MinValue') {
         if (!['int', 'long', 'float', 'double', 'decimal'].includes(obj.name)) this.fail(`У типа ${obj.name} нет ${name}.`, e, { code: 'CS0117' });
@@ -764,24 +842,51 @@ class Checker {
         const known = closest(name, CONSOLE, 2);
         this.fail(known ? `После Console.${name} нужны круглые скобки.` : `У Console нет «${name}».`, e, { code: known ? 'CS0201' : 'CS0117' });
       }
+      const { found } = this.findClass(obj);
+      if (found) {
+        if (this.program.methods.some((m) => m.cls === found.name && m.name === name)) this.fail(`${name} это метод. Чтобы вызвать его, нужны круглые скобки: ${found.name}.${name}(…).`, e, { code: 'CS0119' });
+        this.fail(`В классе ${found.name} нет «${name}».`, e, { code: 'CS0117' });
+      }
       this.unknownName(obj);
     }
     const t = this.expr(obj);
     if ((t === 'string' || isArray(t)) && name === 'Length') return 'int';
-    if (isList(t) && name === 'Count') return 'int';
+    if (isGroup(t) && !isArray(t) && name === 'Count') return 'int';
+    if (isMap(t) && (name === 'Keys' || name === 'Values')) {
+      e.part = name === 'Keys' ? 'key' : 'value';
+      return name === 'Keys' ? `KeyCollection<${innerTypes(t)[0]}>` : `ValueCollection<${innerTypes(t)[1]}>`;
+    }
+    if (/^KeyValuePair</.test(t)) {
+      if (name === 'Key' || name === 'Value') {
+        e.part = name.toLowerCase();
+        return innerTypes(t)[name === 'Key' ? 0 : 1];
+      }
+      this.fail(`У пары из словаря нет «${name}».`, e.nameTok ?? e, { code: 'CS1061', hint: 'У пары есть Key (ключ) и Value (значение).' });
+    }
     if (isGroup(t) && /^(length|count|size)$/i.test(name)) {
-      const right = isList(t) ? 'Count' : 'Length';
-      this.fail(`У ${isList(t) ? 'списка' : 'массива'} количество элементов показывает ${right}.`, e.nameTok ?? e, { code: 'CS1061', hint: `Пиши .${right} без скобок.` });
+      const right = isArray(t) ? 'Length' : 'Count';
+      this.fail(`У ${groupName(t)} количество элементов показывает ${right}.`, e.nameTok ?? e, { code: 'CS1061', hint: `Пиши .${right} без скобок.` });
     }
     return this.fail(`У значения типа ${t} нет «${name}».`, e, { code: 'CS1061', hint: t === 'string' ? suggest(name, ['Length', ...Object.keys(STRING_METHODS)]) : '' });
   }
 
   // Вызов своего метода: ищем метод с таким именем и подходящими параметрами.
-  userCall(e) {
-    const { callee: { name }, callee: node, args } = e;
-    const all = this.program.methods.filter((m) => m.name === name);
+  // Без имени класса видны только методы своего класса, с именем: любые public.
+  userCall(e, owner = null) {
+    const { callee: { name }, args } = e;
+    const node = owner ? e.callee.nameTok : e.callee;
+    const cls = owner ? owner.name : this.fn.cls;
+    const mine = this.program.methods.filter((m) => m.cls === cls);
+    const named = mine.filter((m) => m.name === name);
+    const all = cls === this.fn.cls ? named : named.filter((m) => m.access === 'public');
+    if (!all.length && named.length) {
+      this.fail(`Метод ${name} закрыт словом private: его может вызвать только сам класс ${cls}.`, node, { code: 'CS0122', hint: `Если метод нужен снаружи, напиши перед ним public.` });
+    }
     if (!all.length) {
-      const names = this.program.methods.map((m) => m.name);
+      const other = !owner && this.program.methods.find((m) => m.cls && m.cls !== cls && m.name === name);
+      if (other) this.fail(`Метод ${name} описан в классе ${other.cls}, отсюда его одним именем не вызвать.`, node, { code: 'CS0103', hint: `Напиши имя класса и точку: ${other.cls}.${name}(…)` });
+      const names = mine.map((m) => m.name);
+      if (owner) this.fail(`В классе ${cls} нет метода ${name}.`, node, { code: 'CS0117', hint: suggest(name, names) });
       const same = names.find((n) => n.toLowerCase() === name.toLowerCase()) ?? closest(name, names, 2);
       this.fail(`Метод ${name}(…) не найден.`, node, { code: 'CS0103', hint: same ? `Возможно, ты имел в виду ${same}. C# различает большие и маленькие буквы.` : 'Проверь написание. Свой метод нужно сначала описать рядом с Main.' });
     }
@@ -809,22 +914,39 @@ class Checker {
     if (obj.name === 'string') this.fail('У string нет TryParse: текст уже текст.', e, { code: 'CS0117' });
     if (e.args.length !== 2 || out.type !== 'Out') this.fail(`TryParse пишут так: ${sample}`, e, { code: 'CS1620' });
     if (this.expr(text) !== 'string') this.fail(`TryParse проверяет текст, а здесь ${text.t}.`, text, { code: 'CS1503' });
+    this.outVariable(out, obj.name, sample);
+    e.fn = 'TryParse';
+    e.to = obj.name;
+    return 'bool';
+  }
+
+  // scores.TryGetValue("Анар", out int grade), stack.TryPop(out int top)
+  tryTake(e, t) {
+    const { name } = e.callee;
+    const sample = name === 'TryGetValue' ? 'TryGetValue(key, out int value)' : `${name}(out int value)`;
+    const out = e.args.at(-1);
+    if (e.args.length !== (name === 'TryGetValue' ? 2 : 1) || out.type !== 'Out') this.fail(`${name} пишут так: ${sample}`, e, { code: 'CS1620' });
+    if (name === 'TryGetValue') this.requireImplicit(e.args[0], this.expr(e.args[0]), innerTypes(t)[0]);
+    e.to = innerTypes(t).at(-1);
+    this.outVariable(out, e.to, sample);
+    e.fn = `g.${name}`;
+    return 'bool';
+  }
+
+  outVariable(out, type, sample) {
     if (out.vtype) {
-      if (out.vtype !== 'var' && out.vtype !== obj.name) this.fail(`Здесь нужен тип ${obj.name}: ${sample}`, out, { code: 'CS1503' });
-      out.info = this.introduce(out.target, obj.name);
+      if (out.vtype !== 'var' && out.vtype !== type) this.fail(`Здесь нужен тип ${type}: ${sample}`, out, { code: 'CS1503' });
+      out.info = this.introduce(out.target, type);
     } else if (out.name !== '_') {
       const info = this.lookup(out.name);
       if (!info) this.unknownName(out.target);
       out.target.info = info;
       this.writable(out.target, out);
-      if (info.type !== obj.name) this.fail(`Переменная ${info.name} должна быть типа ${obj.name}.`, out, { code: 'CS1503' });
+      if (info.type !== type) this.fail(`Переменная ${info.name} должна быть типа ${type}.`, out, { code: 'CS1503' });
       out.info = info;
       this.assigned?.add(info.slot);
     }
-    out.t = obj.name;
-    e.fn = 'TryParse';
-    e.to = obj.name;
-    return 'bool';
+    out.t = type;
   }
 
   call(e) {
@@ -841,6 +963,15 @@ class Checker {
     const { name } = callee;
     if (obj.type === 'Member' && obj.obj.type === 'Name' && obj.obj.name === 'System') obj = { ...obj, type: 'Name', name: obj.name };
     if (obj.type === 'TypeName' && name === 'TryParse') return this.tryParse(e, obj);
+    const isVariable = obj.type === 'Name' && this.lookup(obj.name);
+    const { found } = isVariable ? {} : this.findClass(obj);
+    if (found) return this.userCall(e, found);
+    if (OUT_METHODS[name] && args.some((a) => a.type === 'Out')) {
+      const t = this.expr(obj);
+      e.objType = t;
+      if (name === 'TryGetValue' ? isMap(t) : (isStack(t) && name !== 'TryDequeue') || (isQueue(t) && name !== 'TryPop')) return this.tryTake(e, t);
+      this.fail(`У ${isGroup(t) ? groupName(t) : `типа ${t}`} нет команды «${name}».`, callee.nameTok, { code: 'CS1061' });
+    }
     const argTypes = args.map((a) => this.expr(a));
     args.forEach((a, i) => {
       if (argTypes[i] === 'void') this.fail('Эта команда ничего не возвращает, её нельзя использовать как значение.', a, { code: 'CS1503' });
@@ -951,11 +1082,19 @@ class Checker {
     }
     if (isGroup(t)) {
       const item = elementOf(t);
-      const own = { ...(isList(t) ? LIST_METHODS : ARRAY_METHODS), ...GROUP_METHODS };
-      const found = own[name];
-      if (found) {
-        const [result, n, want] = found;
-        count(n);
+      const special = isList(t) ? LIST_METHODS : isArray(t) ? ARRAY_METHODS : isStack(t) ? STACK_METHODS : isQueue(t) ? QUEUE_METHODS : isMap(t) ? MAP_METHODS : {};
+      const own = isMap(t) ? special : { ...GROUP_METHODS, ...special };
+      const about = own[name];
+      if (about) {
+        const [result, n, want] = about;
+        count(n, name === 'GetValueOrDefault' ? 2 : n);
+        if (isMap(t)) {
+          const [K, V] = innerTypes(t);
+          const wants = name === 'GetValueOrDefault' ? 'KV' : want ?? '';
+          argTypes.forEach((x, i) => this.requireImplicit(args[i], x, wants[i] === 'K' ? K : V));
+          e.fn = `g.${name}`;
+          return result === 'V' ? V : result;
+        }
         if (want) argTypes.forEach((x, i) => this.requireImplicit(args[i], x, want === 'T' ? item : want));
         if (name === 'GetLength') this.requireImplicit(args[0], argTypes[0], 'int');
         if (name === 'Insert') {
@@ -969,7 +1108,8 @@ class Checker {
       }
       if (name === 'Length') this.fail('После Length скобки не нужны.', callee.nameTok, { code: 'CS1955' });
       if (!['ToString', 'GetType'].includes(name)) {
-        this.fail(`У ${isList(t) ? 'списка' : 'массива'} нет команды «${name}».`, callee.nameTok, { code: 'CS1061', hint: isArray(t) && LIST_METHODS[name] ? (ARRAY_STATIC[name] ? `Для массива пиши Array.${name}(…).` : 'У массива размер постоянный. Если нужно добавлять элементы, возьми List<…>.') : suggest(name, Object.keys(own)) });
+        const other = { Push: 'Push есть у стека, Stack<…>.', Pop: 'Pop есть у стека, Stack<…>.', Enqueue: 'Enqueue есть у очереди, Queue<…>.', Dequeue: 'Dequeue есть у очереди, Queue<…>.', Add: isStack(t) ? 'В стек кладут командой Push(…).' : isQueue(t) ? 'В очередь ставят командой Enqueue(…).' : '' }[name];
+        this.fail(`У ${groupName(t)} нет команды «${name}».`, callee.nameTok, { code: 'CS1061', hint: !isArray(t) && other ? other : isArray(t) && LIST_METHODS[name] ? (ARRAY_STATIC[name] ? `Для массива пиши Array.${name}(…).` : 'У массива размер постоянный. Если нужно добавлять элементы, возьми List<…>.') : suggest(name, Object.keys(own)) });
       }
     }
     if (name === 'ToString') {
@@ -1003,6 +1143,12 @@ const suggest = (name, list) => {
   return best ? `Возможно, нужно ${best}.` : '';
 };
 export const unwrap = (e) => (e.type === 'Paren' ? unwrap(e.inner) : e);
+// Имя через точки: Mekteb.Aletler.Statistika. Для других выражений null.
+const dotted = (e) => {
+  if (e.type === 'Name') return e.name;
+  const left = e.type === 'Member' && dotted(e.obj);
+  return left ? `${left}.${e.name}` : null;
+};
 
 // Пересечение двух наборов «точно присвоенных» переменных.
 function join(a, b) {

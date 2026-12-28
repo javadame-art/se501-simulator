@@ -144,6 +144,76 @@
       "lesson": "practice-loops",
       "q": "Как посчитать сумму чисел между `m` и `n`, если `m` больше `n`?",
       "a": "Сначала поменять их местами через временную переменную, потом пройти циклом от меньшего к большему и накопить сумму."
+    },
+    {
+      "lesson": "functions",
+      "q": "Что такое функция и зачем она нужна?",
+      "a": "Это блок кода с именем, который делает одну работу. Пишу один раз, вызываю сколько нужно. Меньше повторов, код легче читать и чинить."
+    },
+    {
+      "lesson": "functions",
+      "q": "Чем параметр отличается от аргумента?",
+      "a": "Параметр стоит в описании функции, это переменная. Аргумент это значение, которое я передаю при вызове."
+    },
+    {
+      "lesson": "functions",
+      "q": "Что делает `return`? Чем он отличается от `Console.WriteLine`?",
+      "a": "`return` отдаёт ответ туда, где функцию вызвали, и сразу её заканчивает. `Console.WriteLine` только показывает текст человеку, программе ничего не остаётся."
+    },
+    {
+      "lesson": "functions",
+      "q": "Что такое модульное программирование? Приведи пример.",
+      "a": "Программу делят на самостоятельные части. В C# это отдельный файл с классом, например `Statistika.cs` с функцией `Orta`, а `Program.cs` её вызывает."
+    },
+    {
+      "lesson": "functions",
+      "q": "Чем отличаются `public` и `private`?",
+      "a": "`public` видят все классы и файлы, `private` доступен только внутри своего класса. Если слово не написать, функция будет `private`."
+    },
+    {
+      "lesson": "homework-functions",
+      "q": "Почему при подсчёте произведения переменная начинается с 1, а при подсчёте суммы с 0?",
+      "a": "Умножение на 1 и прибавление 0 ничего не меняют. Если начать произведение с 0, ответ всегда будет 0."
+    },
+    {
+      "lesson": "homework-functions",
+      "q": "Как проверить, простое ли число?",
+      "a": "Числа меньше 2 сразу отбрасываю. Делю на 2, 3 и дальше до самого числа. Нашёлся делитель, сразу возвращаю «составное». Цикл закончился без находок, значит простое."
+    },
+    {
+      "lesson": "arrays",
+      "q": "Что такое массив и с какого номера начинаются элементы?",
+      "a": "Это несколько значений одного типа подряд под одним именем. Номера, то есть индексы, начинаются с 0, последний равен `Length - 1`."
+    },
+    {
+      "lesson": "arrays",
+      "q": "Чем `List` отличается от обычного массива?",
+      "a": "У массива размер постоянный, а в `List` можно добавлять и удалять элементы. Количество у массива `Length`, у списка `Count`."
+    },
+    {
+      "lesson": "arrays",
+      "q": "Чем стек отличается от очереди? Приведи примеры из жизни.",
+      "a": "В стеке последний вошёл, первый вышел (LIFO), как стопка тарелок. В очереди первый вошёл, первый вышел (FIFO), как касса в магазине."
+    },
+    {
+      "lesson": "arrays",
+      "q": "Что такое словарь и когда он удобен?",
+      "a": "Он хранит пары «ключ и значение». Удобен, когда нужно быстро найти что-то по имени, а не по номеру: телефон по фамилии, оценку по студенту."
+    },
+    {
+      "lesson": "arrays",
+      "q": "Что такое динамическое программирование? Какие у него два условия?",
+      "a": "Большую задачу делят на маленькие, их ответы запоминают и не считают дважды. Условия: подзадачи повторяются, и большой ответ собирается из маленьких."
+    },
+    {
+      "lesson": "homework-arrays",
+      "q": "Почему поиск самого большого элемента начинают с `a[0]`, а не с нуля?",
+      "a": "Если все числа отрицательные, ноль больше любого из них, и функция вернёт число, которого в массиве нет."
+    },
+    {
+      "lesson": "homework-arrays",
+      "q": "Почему в функции среднего сумма имеет тип `double`?",
+      "a": "Если делить целое на целое, дробная часть отбросится. С `double` деление получается дробным."
     }
   ],
   "templates": [
@@ -154,48 +224,29 @@
       "q": "Перейди в папку `{{d}}`, которая лежит рядом с текущей (на том же уровне).",
       "answer": "cd ../{{d}}",
       "vars": {
-        "d": [
-          "photos",
-          "lab",
-          "music"
-        ]
+        "d": ["photos", "lab", "music"]
       },
       "explain": "Сначала вверх, потом в соседнюю папку.",
-      "terms": [
-        "relative-path"
-      ]
+      "terms": ["relative-path"]
     },
     {
       "id": "tpl-branch",
       "lesson": "git",
       "type": "input",
       "q": "Создай ветку `{{b}}` и сразу перейди в неё.",
-      "answer": [
-        "git switch -c {{b}}",
-        "git checkout -b {{b}}"
-      ],
+      "answer": ["git switch -c {{b}}", "git checkout -b {{b}}"],
       "vars": {
-        "b": [
-          "fix-menu",
-          "week4",
-          "new-logo"
-        ]
+        "b": ["fix-menu", "week4", "new-logo"]
       },
       "explain": "Ключ `-c` от create.",
-      "terms": [
-        "branch"
-      ]
+      "terms": ["branch"]
     },
     {
       "id": "tpl-status",
       "lesson": "git",
       "type": "status",
       "q": "Что покажет `git status` после этих команд?",
-      "setup": [
-        "mkdir p",
-        "cd p",
-        "git init"
-      ],
+      "setup": ["mkdir p", "cd p", "git init"],
       "commands": [
         "echo \"1\" > {{a}}",
         "git add {{a}}",
@@ -204,101 +255,52 @@
         "git add {{b}}",
         "echo \"3\" >> {{a}}"
       ],
-      "files": [
-        "{{a}}",
-        "{{b}}"
-      ],
+      "files": ["{{a}}", "{{b}}"],
       "vars": {
-        "a": [
-          "x.txt",
-          "main.cs"
-        ],
-        "b": [
-          "y.txt",
-          "util.cs"
-        ]
+        "a": ["x.txt", "main.cs"],
+        "b": ["y.txt", "util.cs"]
       },
       "explain": "Первый файл изменён после коммита, второй новый и лежит в индексе.",
-      "terms": [
-        "git-status",
-        "modified",
-        "staged"
-      ]
+      "terms": ["git-status", "modified", "staged"]
     },
     {
       "id": "tpl-div",
       "lesson": "operators",
       "type": "output",
       "q": "Что выведет программа?",
-      "code": [
-        "int a = {{a}};",
-        "int b = {{b}};",
-        "Console.WriteLine(a / b);"
-      ],
+      "code": ["int a = {{a}};", "int b = {{b}};", "Console.WriteLine(a / b);"],
       "vars": {
-        "a": [
-          10,
-          60
-        ],
-        "b": [
-          3,
-          8
-        ]
+        "a": [10, 60],
+        "b": [3, 8]
       },
       "explain": "Целое деление отбрасывает дробную часть.",
-      "terms": [
-        "integer-division"
-      ]
+      "terms": ["integer-division"]
     },
     {
       "id": "tpl-mod",
       "lesson": "operators",
       "type": "output",
       "q": "Что выведет программа?",
-      "code": [
-        "Console.WriteLine({{a}} % {{b}});"
-      ],
+      "code": ["Console.WriteLine({{a}} % {{b}});"],
       "vars": {
-        "a": [
-          11,
-          80
-        ],
-        "b": [
-          2,
-          9
-        ]
+        "a": [11, 80],
+        "b": [2, 9]
       },
       "explain": "Остаток от деления нацело.",
-      "terms": [
-        "remainder"
-      ]
+      "terms": ["remainder"]
     },
     {
       "id": "tpl-assign",
       "lesson": "variables",
       "type": "output",
       "q": "Что выведет программа?",
-      "code": [
-        "int x = {{a}};",
-        "int y = x;",
-        "x = x + {{b}};",
-        "Console.WriteLine(x + \" \" + y);"
-      ],
+      "code": ["int x = {{a}};", "int y = x;", "x = x + {{b}};", "Console.WriteLine(x + \" \" + y);"],
       "vars": {
-        "a": [
-          1,
-          20
-        ],
-        "b": [
-          1,
-          9
-        ]
+        "a": [1, 20],
+        "b": [1, 9]
       },
       "explain": "`y` получил копию старого значения.",
-      "terms": [
-        "assignment",
-        "variable"
-      ]
+      "terms": ["assignment", "variable"]
     },
     {
       "id": "tpl-if",
@@ -313,16 +315,10 @@
         "    Console.WriteLine(\"нечётное\");"
       ],
       "vars": {
-        "n": [
-          1,
-          50
-        ]
+        "n": [1, 50]
       },
       "explain": "Смотрим на остаток от деления на 2.",
-      "terms": [
-        "if",
-        "even"
-      ]
+      "terms": ["if", "even"]
     },
     {
       "id": "tpl-sum",
@@ -338,74 +334,37 @@
         "Console.WriteLine(sum);"
       ],
       "vars": {
-        "m": [
-          1,
-          5
-        ],
-        "n": [
-          5,
-          9
-        ]
+        "m": [1, 5],
+        "n": [5, 9]
       },
       "explain": "Сложи все числа, границы входят.",
-      "terms": [
-        "accumulator",
-        "bounds"
-      ]
+      "terms": ["accumulator", "bounds"]
     },
     {
       "id": "tpl-count",
       "lesson": "loops",
       "type": "count",
       "q": "Сколько раз выполнится тело цикла?",
-      "code": [
-        "for (int i = {{m}}; i < {{n}}; i++)",
-        "{",
-        "    Console.WriteLine(i);",
-        "}"
-      ],
+      "code": ["for (int i = {{m}}; i < {{n}}; i++)", "{", "    Console.WriteLine(i);", "}"],
       "vars": {
-        "m": [
-          0,
-          5
-        ],
-        "n": [
-          6,
-          14
-        ]
+        "m": [0, 5],
+        "n": [6, 14]
       },
       "explain": "Последнее число не входит.",
-      "terms": [
-        "iteration",
-        "bounds"
-      ]
+      "terms": ["iteration", "bounds"]
     },
     {
       "id": "tpl-while",
       "lesson": "loops",
       "type": "count",
       "q": "Сколько раз выполнится тело цикла?",
-      "code": [
-        "int k = {{k}};",
-        "while (k > 0)",
-        "{",
-        "    k -= {{s}};",
-        "}"
-      ],
+      "code": ["int k = {{k}};", "while (k > 0)", "{", "    k -= {{s}};", "}"],
       "vars": {
-        "k": [
-          5,
-          25
-        ],
-        "s": [
-          2,
-          6
-        ]
+        "k": [5, 25],
+        "s": [2, 6]
       },
       "explain": "Выпиши значения `k` по шагам.",
-      "terms": [
-        "while"
-      ]
+      "terms": ["while"]
     },
     {
       "id": "tpl-odd",
@@ -421,20 +380,78 @@
         "Console.WriteLine(s);"
       ],
       "vars": {
-        "a": [
-          1,
-          6
-        ],
-        "b": [
-          7,
-          12
-        ]
+        "a": [1, 6],
+        "b": [7, 12]
       },
       "explain": "Только нечётные числа.",
-      "terms": [
-        "even",
-        "accumulator"
-      ]
+      "terms": ["even", "accumulator"]
+    },
+    {
+      "id": "tpl-call",
+      "lesson": "functions",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": ["Console.WriteLine(F({{a}}) + F({{b}}));", "", "static int F(int x)", "{", "    return x * x;", "}"],
+      "vars": {
+        "a": [2, 5],
+        "b": [1, 6]
+      },
+      "explain": "Каждый вызов это квадрат числа.",
+      "terms": ["function-call", "return"]
+    },
+    {
+      "id": "tpl-product",
+      "lesson": "homework-functions",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "Console.WriteLine(F({{m}}));",
+        "",
+        "static long F(int m)",
+        "{",
+        "    long h = 1;",
+        "    for (int i = 1; i <= m; i++) h *= i;",
+        "    return h;",
+        "}"
+      ],
+      "vars": {
+        "m": [3, 7]
+      },
+      "explain": "Перемножь все числа от 1 до границы.",
+      "terms": ["factorial", "product-accumulator"]
+    },
+    {
+      "id": "tpl-index",
+      "lesson": "arrays",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": ["int[] a = { 8, 3, 6, 1, 9 };", "Console.WriteLine(a[{{i}}] + a.Length);"],
+      "vars": {
+        "i": [0, 4]
+      },
+      "explain": "Отсчёт с нуля, а Length это количество.",
+      "terms": ["index", "array-length"]
+    },
+    {
+      "id": "tpl-max",
+      "lesson": "homework-arrays",
+      "type": "output",
+      "q": "Что выведет программа?",
+      "code": [
+        "int[] a = { {{x}}, {{y}}, 7 };",
+        "int r = a[0];",
+        "foreach (int k in a)",
+        "{",
+        "    if (k > r) r = k;",
+        "}",
+        "Console.WriteLine(r);"
+      ],
+      "vars": {
+        "x": [1, 12],
+        "y": [2, 14]
+      },
+      "explain": "В `r` остаётся самое большое.",
+      "terms": ["current-best"]
     }
   ],
   "tasks": [
@@ -459,15 +476,11 @@
       ],
       "tests": [
         {
-          "input": [
-            "ура"
-          ],
+          "input": ["ура"],
           "output": "ура ура"
         },
         {
-          "input": [
-            "да"
-          ],
+          "input": ["да"],
           "output": "да да"
         }
       ],
@@ -487,9 +500,7 @@
         "}"
       ],
       "explain": "Склеиваем текст знаком `+`, пробел в кавычках.",
-      "terms": [
-        "console-class"
-      ]
+      "terms": ["console-class"]
     },
     {
       "id": "task-area",
@@ -512,22 +523,12 @@
       ],
       "tests": [
         {
-          "input": [
-            "4",
-            "5"
-          ],
-          "numbers": [
-            20
-          ]
+          "input": ["4", "5"],
+          "numbers": [20]
         },
         {
-          "input": [
-            "7",
-            "1"
-          ],
-          "numbers": [
-            7
-          ]
+          "input": ["7", "1"],
+          "numbers": [7]
         }
       ],
       "solution": [
@@ -547,10 +548,7 @@
         "}"
       ],
       "explain": "Два ввода, умножение, вывод.",
-      "terms": [
-        "int",
-        "parse"
-      ]
+      "terms": ["int", "parse"]
     },
     {
       "id": "task-last",
@@ -573,28 +571,16 @@
       ],
       "tests": [
         {
-          "input": [
-            "2026"
-          ],
-          "numbers": [
-            6
-          ]
+          "input": ["2026"],
+          "numbers": [6]
         },
         {
-          "input": [
-            "9"
-          ],
-          "numbers": [
-            9
-          ]
+          "input": ["9"],
+          "numbers": [9]
         },
         {
-          "input": [
-            "50"
-          ],
-          "numbers": [
-            0
-          ]
+          "input": ["50"],
+          "numbers": [0]
         }
       ],
       "solution": [
@@ -613,9 +599,7 @@
         "}"
       ],
       "explain": "Остаток от деления на 10.",
-      "terms": [
-        "remainder"
-      ]
+      "terms": ["remainder"]
     },
     {
       "id": "task-sign",
@@ -638,21 +622,15 @@
       ],
       "tests": [
         {
-          "input": [
-            "5"
-          ],
+          "input": ["5"],
           "output": "плюс"
         },
         {
-          "input": [
-            "-2"
-          ],
+          "input": ["-2"],
           "output": "минус"
         },
         {
-          "input": [
-            "0"
-          ],
+          "input": ["0"],
           "output": "ноль"
         }
       ],
@@ -674,9 +652,7 @@
         "}"
       ],
       "explain": "Три варианта: if, else if, else.",
-      "terms": [
-        "else-if"
-      ]
+      "terms": ["else-if"]
     },
     {
       "id": "task-max3",
@@ -699,34 +675,16 @@
       ],
       "tests": [
         {
-          "input": [
-            "1",
-            "7",
-            "3"
-          ],
-          "numbers": [
-            7
-          ]
+          "input": ["1", "7", "3"],
+          "numbers": [7]
         },
         {
-          "input": [
-            "9",
-            "2",
-            "4"
-          ],
-          "numbers": [
-            9
-          ]
+          "input": ["9", "2", "4"],
+          "numbers": [9]
         },
         {
-          "input": [
-            "-5",
-            "-1",
-            "-1"
-          ],
-          "numbers": [
-            -1
-          ]
+          "input": ["-5", "-1", "-1"],
+          "numbers": [-1]
         }
       ],
       "solution": [
@@ -750,9 +708,7 @@
         "}"
       ],
       "explain": "Считаем первое самым большим и сравниваем с остальными.",
-      "terms": [
-        "if"
-      ]
+      "terms": ["if"]
     },
     {
       "id": "task-factorial",
@@ -775,28 +731,16 @@
       ],
       "tests": [
         {
-          "input": [
-            "5"
-          ],
-          "numbers": [
-            120
-          ]
+          "input": ["5"],
+          "numbers": [120]
         },
         {
-          "input": [
-            "1"
-          ],
-          "numbers": [
-            1
-          ]
+          "input": ["1"],
+          "numbers": [1]
         },
         {
-          "input": [
-            "10"
-          ],
-          "numbers": [
-            3628800
-          ]
+          "input": ["10"],
+          "numbers": [3628800]
         }
       ],
       "rules": {
@@ -825,9 +769,7 @@
         "}"
       ],
       "explain": "Копилка для произведения начинается с 1, а не с 0.",
-      "terms": [
-        "accumulator"
-      ]
+      "terms": ["accumulator"]
     },
     {
       "id": "task-table",
@@ -850,9 +792,7 @@
       ],
       "tests": [
         {
-          "input": [
-            "7"
-          ],
+          "input": ["7"],
           "numbers": [
             7,
             14,
@@ -867,9 +807,7 @@
           ]
         },
         {
-          "input": [
-            "3"
-          ],
+          "input": ["3"],
           "numbers": [
             3,
             6,
@@ -908,9 +846,7 @@
         "}"
       ],
       "explain": "Количество повторов известно, значит `for`.",
-      "terms": [
-        "for"
-      ]
+      "terms": ["for"]
     },
     {
       "id": "task-digits",
@@ -933,28 +869,16 @@
       ],
       "tests": [
         {
-          "input": [
-            "253"
-          ],
-          "numbers": [
-            10
-          ]
+          "input": ["253"],
+          "numbers": [10]
         },
         {
-          "input": [
-            "8"
-          ],
-          "numbers": [
-            8
-          ]
+          "input": ["8"],
+          "numbers": [8]
         },
         {
-          "input": [
-            "1001"
-          ],
-          "numbers": [
-            2
-          ]
+          "input": ["1001"],
+          "numbers": [2]
         }
       ],
       "rules": {
@@ -987,10 +911,7 @@
         "}"
       ],
       "explain": "`% 10` берёт последнюю цифру, `/ 10` отбрасывает её.",
-      "terms": [
-        "while",
-        "remainder"
-      ]
+      "terms": ["while", "remainder"]
     },
     {
       "id": "task-three",
@@ -1013,31 +934,16 @@
       ],
       "tests": [
         {
-          "input": [
-            "1",
-            "10"
-          ],
-          "numbers": [
-            3
-          ]
+          "input": ["1", "10"],
+          "numbers": [3]
         },
         {
-          "input": [
-            "10",
-            "1"
-          ],
-          "numbers": [
-            3
-          ]
+          "input": ["10", "1"],
+          "numbers": [3]
         },
         {
-          "input": [
-            "4",
-            "5"
-          ],
-          "numbers": [
-            0
-          ]
+          "input": ["4", "5"],
+          "numbers": [0]
         }
       ],
       "rules": {
@@ -1074,10 +980,161 @@
         "}"
       ],
       "explain": "Обмен, цикл, проверка остатка.",
-      "terms": [
-        "counter",
-        "temp-variable"
-      ]
+      "terms": ["counter", "temp-variable"]
+    },
+    {
+      "id": "task-func-abs",
+      "lesson": "functions",
+      "q": "Напиши функцию `Ferq`: она возвращает разницу двух чисел, всегда неотрицательную. Для 3 и 8 это 5.",
+      "starter": [
+        "int a = int.Parse(Console.ReadLine());",
+        "int b = int.Parse(Console.ReadLine());",
+        "Console.WriteLine(Ferq(a, b));",
+        "",
+        "// Пиши функцию здесь"
+      ],
+      "tests": [
+        {
+          "input": ["3", "8"],
+          "output": "5"
+        },
+        {
+          "input": ["8", "3"],
+          "output": "5"
+        },
+        {
+          "input": ["4", "4"],
+          "output": "0"
+        }
+      ],
+      "rules": {
+        "must": [
+          {
+            "re": "Ferq\\s*\\(\\s*int",
+            "say": "Нужна функция Ferq."
+          }
+        ]
+      },
+      "solution": [
+        "int a = int.Parse(Console.ReadLine());",
+        "int b = int.Parse(Console.ReadLine());",
+        "Console.WriteLine(Ferq(a, b));",
+        "",
+        "static int Ferq(int x, int y)",
+        "{",
+        "    return Math.Max(x, y) - Math.Min(x, y);",
+        "}"
+      ],
+      "terms": ["function", "return"]
+    },
+    {
+      "id": "task-arr-odd-sum",
+      "lesson": "arrays",
+      "q": "Прочитай `n` и `n` чисел. Выведи сумму тех, что стоят на местах с чётным индексом: 0, 2, 4 и дальше.",
+      "starter": [
+        "int n = int.Parse(Console.ReadLine());",
+        "int[] a = new int[n];",
+        "for (int i = 0; i < n; i++)",
+        "{",
+        "    a[i] = int.Parse(Console.ReadLine());",
+        "}",
+        "// Пиши код здесь"
+      ],
+      "tests": [
+        {
+          "input": ["5", "10", "1", "20", "1", "30"],
+          "output": "60"
+        },
+        {
+          "input": ["2", "7", "9"],
+          "output": "7"
+        },
+        {
+          "input": ["1", "-4"],
+          "output": "-4"
+        }
+      ],
+      "solution": [
+        "int n = int.Parse(Console.ReadLine());",
+        "int[] a = new int[n];",
+        "for (int i = 0; i < n; i++)",
+        "{",
+        "    a[i] = int.Parse(Console.ReadLine());",
+        "}",
+        "int cem = 0;",
+        "for (int i = 0; i < a.Length; i += 2)",
+        "{",
+        "    cem += a[i];",
+        "}",
+        "Console.WriteLine(cem);"
+      ],
+      "terms": ["index", "array"]
+    },
+    {
+      "id": "task-arr-range",
+      "lesson": "homework-arrays",
+      "q": "Напиши функцию `Ferq`: получает массив, возвращает разницу между самым большим и самым маленьким элементом. Без `Max()` и `Min()`.",
+      "starter": [
+        "int n = int.Parse(Console.ReadLine());",
+        "int[] a = new int[n];",
+        "for (int i = 0; i < n; i++)",
+        "{",
+        "    a[i] = int.Parse(Console.ReadLine());",
+        "}",
+        "Console.WriteLine(Ferq(a));",
+        "",
+        "// Пиши функцию здесь"
+      ],
+      "tests": [
+        {
+          "input": ["4", "3", "9", "1", "5"],
+          "output": "8"
+        },
+        {
+          "input": ["3", "-5", "-2", "-9"],
+          "output": "7"
+        },
+        {
+          "input": ["1", "6"],
+          "output": "0"
+        }
+      ],
+      "rules": {
+        "must": [
+          {
+            "re": "Ferq\\s*\\(\\s*int\\s*\\[",
+            "say": "Нужна функция Ferq с параметром int[]."
+          }
+        ],
+        "mustNot": [
+          {
+            "re": "\\.(Max|Min)\\s*\\(\\s*\\)",
+            "say": "Реши циклом, без готовых команд."
+          }
+        ]
+      },
+      "solution": [
+        "int n = int.Parse(Console.ReadLine());",
+        "int[] a = new int[n];",
+        "for (int i = 0; i < n; i++)",
+        "{",
+        "    a[i] = int.Parse(Console.ReadLine());",
+        "}",
+        "Console.WriteLine(Ferq(a));",
+        "",
+        "static int Ferq(int[] a)",
+        "{",
+        "    int boyuk = a[0];",
+        "    int kicik = a[0];",
+        "    foreach (int x in a)",
+        "    {",
+        "        if (x > boyuk) boyuk = x;",
+        "        if (x < kicik) kicik = x;",
+        "    }",
+        "    return boyuk - kicik;",
+        "}"
+      ],
+      "terms": ["current-best"]
     }
   ]
 }

@@ -18,7 +18,7 @@ export function buildFlow(program, src) {
     { start: b.node('start', 'terminal', 'Начало'), body: b.sequence(program.body), end: b.node('end', 'terminal', 'Конец') },
     ...(program.methods ?? []).map((m) => {
       b.inMethod = true;
-      return { method: true, start: b.node(`${m.id}:start`, 'terminal', `${m.name}(${m.params.map((p) => p.name).join(', ')})`), body: b.sequence(m.body.body), end: b.node(`${m.id}:end`, 'terminal', 'Возврат') };
+      return { method: true, start: b.node(`${m.id}:start`, 'terminal', `${m.cls && m.cls !== program.cls ? `${m.cls}.` : ''}${m.name}(${m.params.map((p) => p.name).join(', ')})`), body: b.sequence(m.body.body), end: b.node(`${m.id}:end`, 'terminal', 'Возврат') };
     }),
   ];
   const L = Math.max(...charts.flatMap((c) => [c.start.L, c.body.L, c.end.L])) + 14;

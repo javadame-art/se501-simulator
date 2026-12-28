@@ -966,6 +966,7 @@
  "`git stash` в `main`, потом `git push` в своей ветке": "`main`-də `git stash`, sonra öz branch-ında `git push`",
  "`git pull` в своей ветке, потом `git push --force` в `main`": "Öz branch-ında `git pull`, sonra `main`-də `git push --force`",
  "«Спуллить» это `git pull`, «сребейзиться» это `git rebase`.": "«Pull elə» `git pull`, «rebase elə» `git rebase` deməkdir.",
+ "Экзамен на практике": "Praktiki imtahan",
  "Домашнее задание: сдай работу на GitHub": "Ev tapşırığı: işi GitHub-da təhvil ver",
  "Это то, что ты будешь делать каждую неделю на курсе: создать программу и сдать её ссылкой на GitHub.": "Bu, kursda hər həftə edəcəyin şeydir: proqram yaratmaq və onu GitHub linki ilə təhvil vermək.",
  "**Задание от преподавателя:** «Создайте консольный проект `Homework1`. Добавьте `.gitignore`, чтобы папки `bin` и `obj` не попали в репозиторий, и `README.md` с вашим именем. Загрузите проект в публичный репозиторий `homework1` и пришлите ссылку».": "**Müəllimin tapşırığı:** «`Homework1` konsol layihəsini yaradın. `bin` və `obj` qovluqları repoya düşməsin deyə `.gitignore`, adınız yazılmış `README.md` əlavə edin. Layihəni açıq `homework1` reposuna yükləyin və linkini göndərin».",
