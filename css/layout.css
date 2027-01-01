@@ -26,7 +26,7 @@
 .unit-head small{font-size:15px;line-height:1.3}
 .unit-head h2{font-size:20px;line-height:1.25;text-wrap:pretty}
 .unit-percent{display:grid;place-items:center;font:640 17px/1 var(--head);color:var(--soft)}
-.unit-head.started .unit-percent{color:var(--accent)}.unit-head.done .unit-percent{color:var(--ok)}
+.unit-head.started .unit-percent{color:color-mix(in oklab,var(--p-high) var(--to-high),color-mix(in oklab,var(--p-mid) var(--to-mid),var(--p-low)))}.unit-head.done .unit-percent{color:var(--ok)}
 .unit-path{position:relative;margin-top:14px}
 .unit-line{position:absolute;inset:0 auto auto 50%;transform:translateX(-130px)}
 .unit-line svg{display:block;fill:none;stroke:var(--line-strong);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 9}

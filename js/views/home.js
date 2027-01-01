@@ -85,11 +85,13 @@ export function homeView() {
   const parts = nodes.filter((n) => n.kind === 'part');
   const { count, today } = store.streak;
 
+  // Цвет процентов: мало красный, середина жёлтый, 100% зелёный, между ними плавно.
+  const tint = (n) => `--to-mid:${Math.min(n, 50) * 2}%;--to-high:${Math.max(n - 50, 0) * 2}%`;
   const units = course.lessons.map((lesson) => {
     const p = lessonProgress(lesson);
     const head = h('header.unit-head', { class: p.status },
       h('div', h('small', `Урок ${lesson.number}`), h('h2', lesson.title)),
-      h('b.unit-percent', p.done ? icon('check', 22) : `${p.percent}%`),
+      h('b.unit-percent', { style: tint(p.percent) }, p.done ? icon('check', 22) : `${p.percent}%`),
       button('', { icon: 'list', kind: 'glass round', title: 'Все шаги урока', onclick: () => lessonMenu(lesson, -1) }));
     return unit(lesson.title, head, nodes.filter((n) => n.lesson === lesson), now, ahead);
   });
