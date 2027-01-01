@@ -47,14 +47,12 @@ const read = (file) => {
 // ---------- Перевод ----------
 // С ключом --lang az те же проверки проходит переведённый курс: решения, ответы и примеры тоже переведены.
 const code = process.argv.includes('--lang') ? process.argv[process.argv.indexOf('--lang') + 1] : null;
-const words = {};
+let words = {};
 const russian = /[А-Яа-яЁё]/;
 const missing = new Set();
 const seen = new Set();
 const source = read;
-if (code) {
-  for (const f of ['ui.json', 'common.json', ...fs.readdirSync(path.join(root, code, 'lessons')).map((n) => `lessons/${n}`)]) Object.assign(words, source(`${code}/${f}`));
-}
+const common = code ? { ...source(`${code}/ui.json`), ...source(`${code}/common.json`) } : {};
 const collect = (value) => {
   if (typeof value === 'string' && russian.test(value)) (value in words ? seen : missing).add(value);
   else if (value && typeof value === 'object') Object.values(value).forEach(collect);
@@ -62,6 +60,9 @@ const collect = (value) => {
 const translated = (file) => {
   const data = source(file);
   if (!code || !data) return data;
+  // Сайт загружает урок вместе с его словарём, поэтому всё нужное должно лежать в нём или в общих словарях.
+  const own = `${code}/${file}`;
+  words = { ...common, ...(file.startsWith('lessons/') && fs.existsSync(path.join(root, own)) ? source(own) : {}) };
   collect(data);
   return localize(data, words);
 };

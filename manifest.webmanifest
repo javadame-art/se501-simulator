@@ -1,6 +1,6 @@
 {
   "id": "/se501-simulator/",
-  "name": "Симулятор курса SE501",
+  "name": "Software Engineering",
   "short_name": "SE501",
   "description": "Интерактивный курс для новичка: компьютер с нуля, Git и GitHub, C#, алгоритмы и циклы.",
   "lang": "ru",

@@ -2,7 +2,7 @@
 import { locale } from '../core/i18n.js';
 import { button, dialog, fill, h, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
-import { nextLesson } from '../core/progress.js';
+import { isOpen, nextLesson } from '../core/progress.js';
 import { go } from '../core/router.js';
 import { store } from '../core/store.js';
 import { page } from './shell.js';
@@ -35,7 +35,7 @@ export function testView(lesson) {
         store.saveScore('tests', lesson.id, percent, pass, right, total);
       },
       actions: ({ passed }) => [
-        passed && next ? button(`Урок ${next.number}: ${next.title}`, { icon: 'next', kind: 'primary', onclick: () => go('lesson', next.id, store.position(next.id) ?? next.steps[0].id) }) : null,
+        passed && next && isOpen(next) ? button(`Урок ${next.number}: ${next.title}`, { icon: 'next', kind: 'primary', onclick: () => go('lesson', next.id, store.position(next.id) ?? next.steps[0].id) }) : null,
         button('Пересдать', { icon: 'reset', kind: passed ? '' : 'primary', onclick: run }),
         button('К списку уроков', { icon: 'home', kind: 'quiet', onclick: () => go('home') }),
       ].filter(Boolean),

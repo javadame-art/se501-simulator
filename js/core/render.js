@@ -3,7 +3,7 @@ import { button, dialog, h } from './dom.js';
 import { icon } from './icons.js';
 import { inline, parseMarkdown } from './markdown.js';
 import { highlight } from './highlight.js';
-import { course } from './content.js';
+import { course, lessonById, loadLessons } from './content.js';
 import { href } from './router.js';
 import { compile } from '../sim/csharp/index.js';
 import { buildFlow, measure } from '../sim/csharp/flow.js';
@@ -87,7 +87,7 @@ export function setupTermPopovers() {
     pop?.remove();
     pop = null;
   };
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const link = e.target.closest('.term');
     if (!link) {
       if (pop && !pop.contains(e.target)) close();
@@ -97,8 +97,14 @@ export function setupTermPopovers() {
     const same = pop?.dataset.for === link.dataset.term;
     close();
     if (same) return;
-    const t = course.terms.get(link.dataset.term);
-    if (!t) return;
+    let t = course.terms.get(link.dataset.term);
+    if (t && t.text === undefined) {
+      // Термин из урока, который ещё не открывали: в оглавлении есть только слово.
+      await loadLessons([lessonById(t.lesson)]).catch(() => {});
+      t = course.terms.get(t.id);
+    }
+    if (!t?.text || !link.isConnected) return;
+    close();
     pop = h('div.popover', { role: 'dialog', dataset: { for: t.id } }, h('b', t.term), t.en ? h('small', t.en) : null, h('p', { html: inline(t.text) }), t.example ? h('p.muted', { html: inline(t.example) }) : null, h('a', { href: href('glossary', t.id), onclick: close }, 'Открыть в глоссарии'));
     (link.closest('dialog') ?? document.body).append(pop);
     const r = link.getBoundingClientRect();

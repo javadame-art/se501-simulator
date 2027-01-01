@@ -365,5 +365,7 @@
  "Прочитать в переменную через `Console.ReadLine()` и склеить знаком `+`.": "`Console.ReadLine()` ilə dəyişənə oxu və `+` işarəsi ilə birləşdir.",
  "любимое слово": "sevimli söz",
  "Ты ввёл": "Sən yazdın",
- "Записано": "Yazıldı"
+ "Записано": "Yazıldı",
+ "Программа запущена": "Proqram işə salınıb",
+ "Мурад": "Murad"
 }

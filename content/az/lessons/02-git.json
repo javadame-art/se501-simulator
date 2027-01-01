@@ -1758,5 +1758,12 @@
  "git commit -am \"Старая цена\"": "git commit -am \"Köhnə qiymət\"",
  "Цена верная, маркеров нет": "Qiymət düzdür, işarə yoxdur",
  "git commit -m \"Исправил цену\"": "git commit -m \"Qiyməti düzəltdim\"",
- "Убрать маркеры, `git add`, `git commit`.": "İşarələri sil, `git add`, `git commit`."
+ "Убрать маркеры, `git add`, `git commit`.": "İşarələri sil, `git add`, `git commit`.",
+ "| Команда | Что делает |": "| Əmr | Nə edir |",
+ "Что делать:": "Nə etməli:",
+ "Соедини слово и смысл": "Sözü mənası ilə birləşdir",
+ "Система контроля версий": "Versiya idarəetmə sistemi",
+ "Соедини слово и объяснение": "Sözü və izahını birləşdir",
+ "Соедини команду и действие": "Əmri və əməliyyatı birləşdir",
+ "Файла `Program.cs`": "`Program.cs` faylı"
 }

@@ -1,0 +1,93 @@
+/* ---------- Цвет урока ---------- */
+/* Кнопки урока того же цвета, что и его фон. Внутри урока цвет получают только кнопки и полоска: варианты ответа зелёными или красными быть не должны. */
+:is(.tone,.tone-in .btn.primary,.tone-in .lesson-top .track,.tone-in .part-mark){--accent:oklch(.5 .145 var(--hue));--accent-ink:#fff;--accent-bg:color-mix(in oklab,var(--accent) 12%,var(--surface))}
+[data-theme=dark] :is(.tone,.tone-in .btn.primary,.tone-in .lesson-top .track,.tone-in .part-mark){--accent:oklch(.8 .125 var(--hue));--accent-ink:#0b1013;--accent-bg:color-mix(in oklab,var(--accent) 17%,var(--surface))}
+
+/* ---------- Фон дорожки: чертежи по темам ---------- */
+/* Фон темнее страницы и почти без цвета, чтобы взгляд шёл на кнопки уроков. */
+.page-home{--back:#e9ebe7}[data-theme=dark] .page-home{--back:#0a0e11}
+.scenery{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;background:var(--back)}
+/* У каждого урока свой готовый слой со своим цветом. При смене темы меняется только прозрачность: так телефон ничего не перерисовывает. */
+.scene{--tint:oklch(.52 .13 var(--hue));--paper:color-mix(in oklab,var(--tint) 4%,var(--back));position:absolute;inset:0;color:var(--tint);opacity:0;visibility:hidden;transition:opacity 1.3s ease-in-out,visibility 0s 1.3s;
+  background:
+    linear-gradient(color-mix(in oklab,var(--tint) 4%,transparent) 1px,transparent 1px) 50% 0/32px 32px,
+    linear-gradient(90deg,color-mix(in oklab,var(--tint) 4%,transparent) 1px,transparent 1px) 50% 0/32px 32px,
+    var(--paper)}
+[data-theme=dark] .scene{--tint:oklch(.78 .11 var(--hue))}
+.scene.on{opacity:1;visibility:visible;transition-delay:0s}
+.art svg{display:block;width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.art .f{fill:color-mix(in oklab,currentColor 22%,transparent)}
+.art .u{fill:var(--paper,var(--surface));stroke:none}
+.art .solid{fill:currentColor}
+.art .thick{stroke-width:7}
+.art .road{stroke-width:46;stroke-opacity:.28}
+.art .dash{stroke-dasharray:3 10}
+.art text{fill:currentColor;stroke:none;font-family:var(--mono);font-weight:600;text-anchor:middle}
+.art .dim{opacity:.6}
+.scene .art{position:absolute;opacity:.15}
+[data-theme=dark] .scene .art{opacity:.13}
+/* Подписи поверх рисунка: ореол цвета фона, чтобы линии не мешали читать. */
+.page-home .node-label,.page-home .streak{--halo:var(--back);text-shadow:0 0 3px var(--halo),0 0 5px var(--halo),0 0 8px var(--halo),0 0 12px var(--halo)}
+.page-home .node-label .btn{text-shadow:none}
+.scene .a{width:min(88vw,560px);right:max(-34vw,-90px);top:21%}
+.scene .b{width:min(84vw,540px);left:max(-30vw,-70px);bottom:5%}
+@media (min-width:1100px){.scene .a{width:min(34vw,560px);right:2vw}.scene .b{width:min(33vw,540px);left:1vw}}
+@media (prefers-reduced-motion:reduce){.scene{transition:none}}
+
+/* ---------- Название в верхней панели ---------- */
+.logo{display:grid;gap:4px;font-size:20px}
+.logo small{font:500 14px/1 var(--text);letter-spacing:0;color:var(--soft)}
+
+/* ---------- Окно со всеми шагами урока ---------- */
+.dialog.sheet{width:min(620px,calc(100vw - 24px))}
+.sheet>header{flex:none;position:relative;overflow:hidden;align-items:flex-start;min-height:132px;padding:20px 16px 18px 24px;--tint:oklch(.52 .13 var(--hue));color:var(--tint);background:color-mix(in oklab,var(--tint) 11%,var(--surface));border-bottom:1px solid color-mix(in oklab,var(--tint) 24%,var(--line))}
+[data-theme=dark] .sheet>header{--tint:oklch(.78 .11 var(--hue))}
+.sheet>header .art{position:absolute;width:176px;right:58px;top:-14px;opacity:.5;-webkit-mask:linear-gradient(90deg,transparent,#000 75%);mask:linear-gradient(90deg,transparent,#000 75%)}
+.sheet>header>div:not(.art){position:relative;display:grid;gap:5px;max-width:74%}
+.sheet>header small{font-size:16px;color:var(--tint);font-weight:600}
+.sheet>header h2{color:var(--ink);font-size:25px;line-height:1.18;outline:0;text-wrap:balance}
+.sheet>header .btn{position:relative;color:var(--ink);background:color-mix(in srgb,var(--surface) 82%,transparent)}
+.sheet .dialog-body{padding:18px 24px 20px;gap:18px}
+.sheet>footer{padding:12px 24px max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet>footer .btn{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;text-align:left;padding:11px 18px 12px 20px;border-radius:18px}
+.sheet>footer .btn small{grid-column:1;color:inherit;opacity:.86;font-size:15px;font-weight:450;line-height:1.3}
+.sheet>footer .btn .icon{grid-area:1/2/3/3}
+.score{display:grid;gap:9px}
+.score-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.score-row b{font:660 26px/1 var(--head)}
+.score-row b.pct{color:var(--soft)}
+.score-row b.pct.on{color:color-mix(in oklab,var(--p-high) var(--to-high),color-mix(in oklab,var(--p-mid) var(--to-mid),var(--p-low)))}
+.bars{display:flex;gap:4px;height:10px}
+.bars i{display:flex;background:color-mix(in srgb,var(--ink) 11%,var(--surface));overflow:hidden;border-radius:3px}
+.bars i:first-child{border-radius:6px 3px 3px 6px}.bars i:last-child{border-radius:3px 6px 6px 3px}
+.bars u{display:block;height:100%;background:var(--ok)}
+.bars u.miss{background:var(--miss)}
+.sheet{--miss:#e3a008}[data-theme=dark] .sheet{--miss:#ffd43b}
+.chapters{display:grid;border-top:1px solid var(--line)}
+.chapters details{border-bottom:1px solid var(--line)}
+.chapters summary{display:flex;align-items:center;gap:12px;padding:15px 2px;cursor:pointer;list-style:none;font-weight:600;line-height:1.3}
+.chapters summary::-webkit-details-marker{display:none}
+.chapters summary span{flex:1}
+.chapters summary small{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chapters summary .icon{color:var(--soft);transition:transform .2s var(--ease)}
+.chapters summary .icon-check{color:var(--ok)}
+.chapters details[open] summary .icon-down{transform:rotate(180deg)}
+.steps{list-style:none;padding:0 0 12px}
+.steps li{position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:14px;top:34px;bottom:-8px;width:2px;background:var(--line-strong)}
+.steps li.done:not(:last-child)::before{background:var(--ok)}
+.steps button{display:flex;align-items:flex-start;gap:14px;width:100%;padding:9px 2px;border:0;background:none;text-align:left;line-height:1.35;border-radius:10px}
+.steps button>span:first-child{margin-top:-1px;position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface);color:var(--surface)}
+.steps .done button>span:first-child{border-color:var(--ok);background:var(--ok)}
+.steps .miss button>span:first-child{border:2px dashed var(--miss)}
+.steps .now button>span:first-child{border-color:var(--accent);box-shadow:inset 0 0 0 5px var(--surface);background:var(--accent)}
+.steps button>b{flex:1;font-weight:450}
+.steps .now b{font-weight:640}
+.steps small{color:var(--p-mid);font-weight:550}
+.steps button:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+@media (max-width:640px){
+  .dialog.sheet{width:100vw;max-width:none;max-height:calc(100dvh - max(56px,env(safe-area-inset-top)));margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0}
+  .dialog.sheet[open]{animation:sheet .32s var(--ease)}
+  .sheet .dialog-body{padding-inline:20px}.sheet>header{padding-left:20px}.sheet>footer{padding-inline:16px}
+}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}}

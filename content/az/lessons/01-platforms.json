@@ -683,5 +683,8 @@
  "Одна команда и компилирует, и запускает.": "Bir əmr həm kompilyasiya edir, həm işə salır.",
  "Создай консольный проект `{{p}}` и запусти его.": "`{{p}}` konsol layihəsini yarat və işə sal.",
  "Проект создан": "Layihə yaradılıb",
- "Запускать нужно из папки, где лежит файл `.csproj`.": "`.csproj` faylı olan qovluqdan işə salmaq lazımdır."
+ "Запускать нужно из папки, где лежит файл `.csproj`.": "`.csproj` faylı olan qovluqdan işə salmaq lazımdır.",
+ "Браузер": "Brauzer",
+ "Соедини слово и объяснение": "Sözü və izahını birləşdir",
+ "Редактор кода": "Kod redaktoru"
 }

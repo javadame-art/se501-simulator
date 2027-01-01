@@ -20,12 +20,20 @@ export const locale = () => (current === 'az' ? 'az-AZ' : 'ru-RU');
 
 export function setLanguage(code, dictionary = null) {
   current = code;
-  exact = dictionary && new Map(Object.entries(dictionary));
-  // Те же строки без обратных кавычек: в сообщениях об ошибках код пишут просто текстом.
-  for (const [from, to] of Object.entries(dictionary ?? {})) if (from.includes('`') && !exact.has(from.replaceAll('`', ''))) exact.set(from.replaceAll('`', ''), to.replaceAll('`', ''));
-  cache.clear();
+  exact = dictionary && new Map();
   patterns = [];
-  for (const [from, to] of exact ?? []) {
+  cache.clear();
+  if (dictionary) addWords(dictionary);
+}
+
+/** Добавляет словарь урока. Что уже переведено, не меняется. */
+export function addWords(dictionary) {
+  const fresh = Object.entries(dictionary).filter(([from]) => !exact.has(from));
+  // Те же строки без обратных кавычек: в сообщениях об ошибках код пишут просто текстом.
+  const plain = fresh.filter(([from]) => from.includes('`')).map((pair) => pair.map((s) => s.replaceAll('`', '')));
+  for (const [from, to] of [...fresh, ...plain]) {
+    if (exact.has(from)) continue;
+    exact.set(from, to);
     if (!/\{\d\}/.test(from)) continue;
     const order = [];
     const re = from.split(/\{(\d)\}/).map((part, i) => {
@@ -36,6 +44,7 @@ export function setLanguage(code, dictionary = null) {
     patterns.push({ re: new RegExp(`^${re}$`), order, to, weight: from.replace(/\{\d\}/g, '').length });
   }
   patterns.sort((a, b) => b.weight - a.weight); // сначала самые точные
+  cache.clear();
 }
 
 /** Перевод одной строки интерфейса. */

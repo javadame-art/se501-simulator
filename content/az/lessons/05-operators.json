@@ -219,5 +219,9 @@
  "Прочитай целое число. Выведи `True`, если оно делится на {{d}} без остатка, иначе `False`.": "Tam ədəd oxu. {{d}} ədədinə qalıqsız bölünürsə `True`, yoxsa `False` çıxar.",
  "Проверка делимости: остаток равен нулю.": "Bölünmənin yoxlanması: qalıq sıfıra bərabərdir.",
  "Прочитай количество минут и выведи, сколько это полных часов и сколько минут осталось: два числа через пробел.": "Dəqiqələrin sayını oxu, neçə tam saat və neçə dəqiqə qaldığını çıxar: iki ədəd, aralarında boşluq.",
- "Часы это `/ 60`, минуты это `% 60`.": "Saat `/ 60`, dəqiqə `% 60`."
+ "Часы это `/ 60`, минуты это `% 60`.": "Saat `/ 60`, dəqiqə `% 60`.",
+ "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+ "Присваивание": "Mənimsətmə",
+ "            // Пиши код здесь": "            // Kodu burada yaz",
+ "В какой строке ошибка?": "Səhv hansı sətirdədir?"
 }

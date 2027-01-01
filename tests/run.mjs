@@ -375,6 +375,43 @@ test('Части урока: не больше пяти шагов, ни оди�
 
 // ---------- Перевод ----------
 
+test('Уроки открываются по порядку, пройденный не закрывается, режим админа открывает все', async () => {
+  globalThis.addEventListener ??= () => {};
+  globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+  const { assemble, course } = await import('../js/core/content.js');
+  const { gate, openLessons, trail } = await import('../js/core/progress.js');
+  const { store } = await import('../js/core/store.js');
+  const before = { ...course };
+  const lesson = (id) => ({ id, title: id, sections: [{ title: 'a', steps: [{ id: 's1' }, { id: 's2' }] }], quiz: {} });
+  Object.assign(course, assemble(['a', 'b', 'c'].map(lesson)));
+  const open = () => [...openLessons()].map((l) => l.id).join('');
+  const finish = (id) => {
+    store.markDone(id, 's1');
+    store.markDone(id, 's2');
+    store.saveScore('quiz', id, 100, 70);
+  };
+  try {
+    assert.equal(open(), 'a');
+    store.markDone('a', 's1');
+    store.markSkipped('a', 's2');
+    store.saveScore('quiz', 'a', 100, 70);
+    assert.equal(open(), 'a', 'пропущенное задание не открывает следующий урок');
+    assert.equal(trail().now.lesson.id, 'a', 'дорожка ведёт к пропущенному, а не в закрытый урок');
+    finish('a');
+    assert.equal(open(), 'ab');
+    finish('c');
+    assert.equal(open(), 'abc', 'пройденный урок остаётся открытым');
+    assert.equal(gate().id, 'b');
+    store.reset();
+    store.set('admin', true);
+    assert.equal(open(), 'abc');
+  } finally {
+    store.set('admin', false);
+    store.reset();
+    Object.assign(course, before);
+  }
+});
+
 test('Перевод: строки интерфейса с подстановкой, цвет терминала и склеенные предложения', () => {
   setLanguage('az', { 'Шаг {0} из {1}': 'Addım {0} / {1}', 'Готово': 'Hazırdır', 'Осталось вопросов: {0}': 'Qalan sual: {0}', 'Нет ветки {0}.{1}': '{0} branch-ı yoxdur.{1}', 'Возможно, нужна {0}.': 'Yəqin ki, {0} lazımdır.' });
   assert.equal(t('Шаг 2 из 20'), 'Addım 2 / 20');

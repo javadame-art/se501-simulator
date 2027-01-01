@@ -221,5 +221,11 @@
  "красный": "qırmızı",
  "север": "şimal",
  "зелёный": "yaşıl",
- "юг": "cənub"
+ "юг": "cənub",
+ "Console.WriteLine(\"Конец\");": "Console.WriteLine(\"Son\");",
+ "            // Пиши код здесь": "            // Kodu burada yaz",
+ "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+ "В какой строке ошибка?": "Səhv hansı sətirdədir?",
+ "Для сравнения нужно `==`.": "Müqayisə üçün `==` lazımdır.",
+ "Соедини слово и смысл": "Sözü mənası ilə birləşdir"
 }

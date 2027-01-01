@@ -30,6 +30,21 @@ export function courseProgress() {
 
 export const nextLesson = (lesson) => course.lessons[course.lessons.indexOf(lesson) + 1] ?? null;
 
+// ---------- Какие уроки открыты ----------
+/** Следующий урок открывается, когда все уроки выше пройдены на 100%. Пройденный урок не закрывается, а в режиме админа открыты все. */
+export function openLessons() {
+  let free = true;
+  return new Set(course.lessons.filter((lesson) => {
+    const { done } = lessonProgress(lesson);
+    const open = free || done || store.settings.admin;
+    free &&= done;
+    return open;
+  }));
+}
+export const isOpen = (lesson) => openLessons().has(lesson);
+/** Урок, который держит остальные: первый непройденный. */
+export const gate = () => course.lessons.find((l) => !lessonProgress(l).done) ?? null;
+
 // ---------- Части урока ----------
 export function partProgress(lesson, part) {
   const done = part.steps.filter((s) => store.isDone(lesson.id, s.id)).length;
@@ -54,9 +69,11 @@ export function trail() {
     ].filter(Boolean);
   });
   // Текущая часть: первая несделанная в уроке, где занимались в последний раз. Просто открытый урок не считается.
-  const last = nodes.findIndex((n) => n.lesson.id === store.last?.lesson && n.status !== 'none');
-  const place = nodes.findIndex((n) => n.kind === 'part' && n.status !== 'none' && n.lesson.id === store.last?.lesson && n.part.steps.some((s) => s.id === store.last.step));
+  const open = openLessons();
+  const can = nodes.filter((n) => open.has(n.lesson));
+  const last = can.findIndex((n) => n.lesson.id === store.last?.lesson && n.status !== 'none');
+  const place = can.findIndex((n) => n.kind === 'part' && n.status !== 'none' && n.lesson.id === store.last?.lesson && n.part.steps.some((s) => s.id === store.last.step));
   const from = Math.max(0, place >= 0 ? place : last);
-  const now = nodes.slice(from).find((n) => !n.passed) ?? nodes.find((n) => !n.passed) ?? nodes.find((n) => n.status !== 'done') ?? null;
-  return { nodes, now };
+  const now = can.slice(from).find((n) => !n.passed) ?? can.find((n) => !n.passed) ?? can.find((n) => n.status !== 'done') ?? null;
+  return { nodes, now, open };
 }

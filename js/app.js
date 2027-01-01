@@ -1,15 +1,18 @@
 // Запуск приложения: загрузка уроков, адреса страниц.
 import { button, fill, h } from './core/dom.js';
 import { t } from './core/i18n.js';
-import { course, lessonById, loadCourse, stepById } from './core/content.js';
+import { course, lessonById, loadCourse, loadLessons, stepById } from './core/content.js';
 import { setupTermPopovers } from './core/render.js';
-import { route, startRouter } from './core/router.js';
+import { isOpen, trail } from './core/progress.js';
+import { go, route, startRouter } from './core/router.js';
+import { startOffline } from './core/offline.js';
 import { loadAudioManifest } from './core/speech.js';
 import { keepStill } from './core/still.js';
 import { loadStore, store } from './core/store.js';
 import { applyTheme } from './core/theme.js';
 import { homeView, leaveHome } from './views/home.js';
 import { leaveLesson, lessonQuizView, lessonView, partDoneView } from './views/lesson.js';
+import { lockedView } from './views/locked.js';
 import { testView } from './views/test.js';
 import { homeworkView } from './views/homework.js';
 import { trainerView } from './views/trainer.js';
@@ -22,23 +25,60 @@ const app = document.getElementById('app');
 const PAGES = { home: homeView, homework: homeworkView, trainer: trainerView, exams: examsView, cheatsheet: cheatsheetView, glossary: glossaryView, sandbox: sandboxView };
 const TITLES = { homework: 'Домашние задания', trainer: 'Тренажёр', exams: 'Экзамены', cheatsheet: 'Шпаргалка', glossary: 'Глоссарий', sandbox: 'Песочница' };
 
-function show({ name, parts }) {
+/** Какие уроки нужны странице целиком. Остальным страницам хватает оглавления. */
+function needed({ name, parts }) {
+  if (['trainer', 'exams', 'glossary'].includes(name)) return course.lessons;
+  const lesson = ['lesson', 'test'].includes(name) && lessonById(parts[0]);
+  return lesson && isOpen(lesson) ? [lesson] : [];
+}
+
+/** Первая страница готова: заставка из index.html может уходить. */
+const shown = () => {
+  window.bootDone?.();
+  delete window.bootDone;
+};
+
+let visit = 0;
+async function show(where) {
   leaveLesson();
   leaveSandbox();
   leaveHome();
+  const mine = ++visit;
+  const waiting = needed(where).filter((l) => !l.ready);
+  if (waiting.length) {
+    const slow = setTimeout(() => mine === visit && fill(app, h('div.crash', h('p.lead', { role: 'status' }, 'Загружаю урок…'))), 250);
+    try {
+      await loadLessons(waiting);
+    } catch {
+      if (mine === visit) {
+        fill(app, h('div.crash', h('h1', 'Урок не загрузился'), h('p', 'Похоже, нет интернета, а этот урок ещё не сохранён на устройстве. Подключись и попробуй снова.'),
+          h('div.row.start', button('Попробовать снова', { kind: 'primary', onclick: () => route(true) }), button('К списку уроков', { icon: 'home', kind: 'quiet', onclick: () => go('home') }))));
+        shown();
+      }
+      return;
+    } finally {
+      clearTimeout(slow);
+    }
+    if (mine !== visit) return; // пока урок загружался, открыли другую страницу
+  }
+  draw(where);
+  shown();
+}
+
+function draw({ name, parts }) {
   let view;
   let title = TITLES[name];
   if (name === 'lesson') {
     const lesson = lessonById(parts[0]);
     if (lesson) {
       title = lesson.title;
-      view = parts[1] === 'quiz' ? lessonQuizView(lesson) : /^part-\d+$/.test(parts[1] ?? '') ? partDoneView(lesson, Number(parts[1].slice(5))) : lessonView(lesson, stepById(lesson, parts[1]) ?? lesson.steps[0]);
+      view = !isOpen(lesson) ? lockedView(lesson) : parts[1] === 'quiz' ? lessonQuizView(lesson) : /^part-\d+$/.test(parts[1] ?? '') ? partDoneView(lesson, Number(parts[1].slice(5))) : lessonView(lesson, stepById(lesson, parts[1]) ?? lesson.steps[0]);
     }
   }
   if (name === 'test' && lessonById(parts[0])?.test) {
     const lesson = lessonById(parts[0]);
     title = `Тест урока ${lesson.number}`;
-    view = testView(lesson);
+    view = isOpen(lesson) ? testView(lesson) : lockedView(lesson);
   }
   view ??= (PAGES[name] ?? homeView)(parts);
   document.title = title ? `${t(title)} | ${course.title}` : course.title;
@@ -58,6 +98,7 @@ async function start() {
     fill(app, h('div.crash', h('h1', 'Уроки не загрузились'),
       h('p', local ? 'Страница открыта двойным щелчком как файл, а браузер в таком режиме не разрешает читать уроки. Запусти сайт через локальный сервер: в папке проекта выполни python -m http.server и открой http://localhost:8000' : e.message),
       button('Попробовать снова', { kind: 'primary', onclick: () => location.reload() })));
+    shown();
     return;
   }
   const skip = document.querySelector('.skip');
@@ -65,5 +106,9 @@ async function start() {
   setupTermPopovers();
   startRouter(show);
   addEventListener('app:refresh', () => route(true));
+  startOffline();
+  // Урок, который откроют следующим, готовим заранее.
+  const next = trail().now?.lesson;
+  if (next) setTimeout(() => loadLessons([next]).catch(() => {}), 600);
 }
 start();

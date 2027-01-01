@@ -8,6 +8,8 @@ import { go } from '../core/router.js';
 import { store } from '../core/store.js';
 import { shapePath } from '../panels/flow-shapes.js';
 import { lessonMenu } from './lesson.js';
+import { lockedDialog } from './locked.js';
+import { sceneHue, scenery } from './scenery.js';
 import { page } from './shell.js';
 
 // Дорожка читается как блок-схема: части урока это действия, вопросы это ромб, тест это конец.
@@ -41,7 +43,7 @@ const noteOf = ({ kind, status, p, part, result }) => {
 function preview(node, ahead) {
   const { lesson, kind, part, status } = node;
   const label = status === 'done' ? 'Повторить' : status === 'started' ? 'Продолжить' : ahead ? 'Перейти сюда' : 'Начать';
-  const close = dialog({ title: nameOf(node), body: h('div.node-info',
+  const close = dialog({ title: nameOf(node), kind: 'tone', hue: sceneHue(lesson.id), body: h('div.node-info',
     h('p.muted', `Урок ${lesson.number}. ${lesson.title}`),
     kind === 'part' ? h('ul', part.steps.map((s) => h('li', { class: store.isDone(lesson.id, s.id) ? 'done' : '' }, icon(store.isDone(lesson.id, s.id) ? 'check' : 'next', 16), h('span', s.title), store.isSkipped(lesson.id, s.id) ? h('small.skipped', 'пропущено') : null)))
       : h('p', kind === 'quiz' ? 'Вопросы по всему уроку. После каждого ответа сразу будет объяснение, а ошибки вернутся ещё раз.' : 'Отдельный тест без подсказок. Правильные ответы откроются в конце.'),
@@ -75,11 +77,11 @@ function unit(title, head, nodes, now, passedNow) {
       h('div.node-label', { onclick: (e) => !e.target.closest('button') && go2() }, h('strong', nameOf(node)), h('small', noteOf(node)),
         node === now ? button(node.status === 'started' ? 'Продолжить' : 'Начать', { kind: 'primary small', onclick: () => open(node) }) : null));
   }));
-  return h('section.unit', { 'aria-label': title }, head, h('div.unit-path', track, list));
+  return h('section.unit.tone', { 'aria-label': title, style: `--hue:${sceneHue(nodes[0].lesson?.id)}` }, head, h('div.unit-path', track, list));
 }
 
 export function homeView() {
-  const { nodes, now } = trail();
+  const { nodes, now, open: free } = trail();
   const at = now ? nodes.indexOf(now) : nodes.length;
   const ahead = (n) => nodes.indexOf(n) > at;
   const parts = nodes.filter((n) => n.kind === 'part');
@@ -88,6 +90,7 @@ export function homeView() {
   // Цвет процентов: мало красный, середина жёлтый, 100% зелёный, между ними плавно.
   const tint = (n) => `--to-mid:${Math.min(n, 50) * 2}%;--to-high:${Math.max(n - 50, 0) * 2}%`;
   const units = course.lessons.map((lesson) => {
+    if (!free.has(lesson)) return h('section.unit.shut', h('button.unit-head', { type: 'button', onclick: () => lockedDialog(lesson) }, h('span', h('small', `Урок ${lesson.number}`), h('b', lesson.title)), icon('lock', 22), h('span.only-read', 'Урок пока закрыт')));
     const p = lessonProgress(lesson);
     const head = h('header.unit-head', { class: p.status },
       h('div', h('small', `Урок ${lesson.number}`), h('h2', lesson.title)),
@@ -99,8 +102,13 @@ export function homeView() {
   units.push(unit('Итоговые экзамены', h('header.unit-head', h('div', h('small', 'Конец курса'), h('h2', 'Экзамены'))), [exam], now ?? exam, ahead));
 
   const root = h('div.trail', units);
+  const ids = [...course.lessons.map((l) => l.id), 'exams'];
+  const view = scenery((now ?? exam).lesson?.id ?? 'exams');
+  let stop = () => {};
   const jump = button('', { icon: 'down', kind: 'glass round jump', title: 'К текущей части', hidden: true, onclick: () => root.querySelector('.node.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) });
   requestAnimationFrame(() => {
+    if (root.isConnected) stop = view.watch(new Map(units.map((u, i) => [u, ids[i]]).filter(([u]) => !u.classList.contains('shut'))));
+    cleanup = () => stop();
     const target = root.querySelector('.node.now');
     if (!root.isConnected || !target) return;
     if (target.getBoundingClientRect().bottom > innerHeight - 40) target.scrollIntoView({ block: 'center' });
@@ -109,14 +117,16 @@ export function homeView() {
       jump.classList.toggle('to-top', e.boundingClientRect.top < 0);
     });
     watch.observe(target);
-    cleanup = () => watch.disconnect();
+    cleanup = () => {
+      stop();
+      watch.disconnect();
+    };
   });
 
   return page('home', [
     h('h1.only-read', course.title),
-    course.author ? h('p.author', 'Сделано: ', h('b', course.author)) : null,
     h('p.streak', { class: today ? 'on' : '' }, icon('flame', 24), h('span', count ? h('b', plural(count, 'день подряд', 'дня подряд', 'дней подряд')) : 'Начни серию дней сегодня'),
       h('span.muted', `Частей пройдено: ${parts.filter((n) => n.status === 'done').length} из ${parts.length}`)),
-    root, jump,
+    root, jump, view.el,
   ]);
 }

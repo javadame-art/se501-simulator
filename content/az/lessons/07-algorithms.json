@@ -497,5 +497,14 @@
  "Ввод, вопрос, вывод по стрелке «да».": "Giriş, sual, «bəli» oxu ilə çıxış.",
  "Пройди схему: если `a` меньше, оно заменяется на `b`.": "Sxemi keç: `a` kiçikdirsə, `b` ilə əvəz olunur.",
  "Запиши кодом схему: Ввод a, Ввод b, `p = (a + b) * 2`, Вывод p.": "Sxemi kodla yaz: OXU a, OXU b, `p = (a + b) * 2`, YAZ p.",
- "Каждому блоку соответствует одна строка кода.": "Hər bloka bir kod sətri uyğundur."
+ "Каждому блоку соответствует одна строка кода.": "Hər bloka bir kod sətri uyğundur.",
+ "если": "əgər",
+ "иначе": "yoxsa",
+ "Написать код": "Kodu yazmaq",
+ "Овал": "Oval",
+ "Параллелограмм": "Paraleloqram",
+ "Прямоугольник": "Düzbucaqlı",
+ "Ромб": "Romb",
+ "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+ "            // Пиши код здесь": "            // Kodu burada yaz"
 }

@@ -352,5 +352,20 @@
  "// Пиши код здесь": "// Kodu burada yaz",
  "Напиши функцию `Ferq`: получает массив, возвращает разницу между самым большим и самым маленьким элементом. Без `Max()` и `Min()`.": "`Ferq` funksiyasını yaz: massivi alır, ən böyük və ən kiçik element arasındakı fərqi qaytarır. `Max()` və `Min()` olmadan.",
  "Нужна функция Ferq с параметром int[].": "int[] parametri olan Ferq funksiyası lazımdır.",
- "Реши циклом, без готовых команд.": "Hazır əmrlərsiz, dövrlə həll et."
+ "Реши циклом, без готовых команд.": "Hazır əmrlərsiz, dövrlə həll et.",
+ "Git и GitHub": "Git və GitHub",
+ "Console.WriteLine(\"Привет\");": "Console.WriteLine(\"Salam\");",
+ "string city = \"Баку\";": "string city = \"Bakı\";",
+ "Чем Git отличается от GitHub?": "Git GitHub-dan nə ilə fərqlənir?",
+ "Чем `git add` отличается от `git commit`?": "`git add` `git commit`-dən nə ilə fərqlənir?",
+ "Чем локальный репозиторий отличается от удалённого?": "Lokal repo uzaq repodan nə ilə fərqlənir?",
+ "Что такое алгоритм?": "Alqoritm nədir?",
+ "Дискретность, определённость, конечность (результативность), массовость, понятность.": "Diskretlik, müəyyənlik, sonluluq (nəticəlilik), kütləvilik, anlaşıqlılıq.",
+ "Что покажет `git status` после этих команд?": "Bu əmrlərdən sonra `git status` nə göstərəcək?",
+ "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+ "    Console.WriteLine(\"чётное\");": "    Console.WriteLine(\"cüt\");",
+ "    Console.WriteLine(\"нечётное\");": "    Console.WriteLine(\"tək\");",
+ "Сколько раз выполнится тело цикла?": "Dövrün gövdəsi neçə dəfə icra olunacaq?",
+ "            // Пиши код здесь": "            // Kodu burada yaz",
+ "Нужен цикл.": "Dövr lazımdır."
 }

@@ -294,5 +294,17 @@
  "Ошибка в условии чётности": "Cütlük şərtində səhv",
  "Не хватает обмена": "Mübadilə çatmır",
  "Отрицательные числа во вводе": "Girişdə mənfi ədədlər",
- "Произведение не поместилось в `int`.": "Hasil `int`-ə sığmadı."
+ "Произведение не поместилось в `int`.": "Hasil `int`-ə sığmadı.",
+ "Сколько раз выполнится тело цикла?": "Dövrün gövdəsi neçə dəfə icra olunacaq?",
+ "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+ "            // Пиши код здесь": "            // Kodu burada yaz",
+ "Реши задачу циклом.": "Məsələni dövrlə həll et.",
+ "Сдай домашку на GitHub": "Ev işini GitHub-da təhvil ver",
+ "Понять условие": "Şərti başa düşmək",
+ "Нарисовать блок-схему": "Blok-sxemi çəkmək",
+ "Написать код": "Kodu yazmaq",
+ "В какой строке ошибка?": "Səhv hansı sətirdədir?",
+ "Для сравнения нужно `==`.": "Müqayisə üçün `==` lazımdır.",
+ "Вывод sum": "YAZ sum",
+ "Копилка до цикла, вывод после.": "Pul qutusu dövrdən əvvəl, çıxış sonra."
 }

@@ -1,4 +1,5 @@
 // Экран урока: панель сверху, объяснение слева, симулятор справа, «Назад» и «Далее» снизу.
+import { sceneArt, sceneHue } from './scenery.js';
 import { button, dialog, fill, h, plural, toast } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { inline, parseMarkdown } from '../core/markdown.js';
@@ -7,7 +8,7 @@ import { go } from '../core/router.js';
 import { audioFor, bestVoice, speaker, speechOf, speechSupported } from '../core/speech.js';
 import { store } from '../core/store.js';
 import { partOf, partsOf } from '../core/content.js';
-import { lessonProgress, nextLesson, partProgress, partStart, progressText } from '../core/progress.js';
+import { gate, isOpen, lessonProgress, nextLesson, partProgress, partStart, progressText } from '../core/progress.js';
 import { mountPractice } from '../panels/practice.js';
 import { openSettings, rateSelect, voiceSelect } from './shell.js';
 import { pick, quizSession } from './quiz.js';
@@ -36,25 +37,45 @@ function frame(lesson, position, content, nav) {
     h('div.lesson-name', h('strong', lesson.title), h('span', part ? `Шаг ${now} из ${total}` : 'Проверь себя')),
     h('div.top-actions', button('', { icon: 'list', kind: 'glass round', title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings })),
     h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс части', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': now }, h('i', { style: `width:${(now / total) * 100}%` })));
-  return h('div.lesson', bar, content, nav);
+  return h('div.lesson.tone-in', { style: `--hue:${sceneHue(lesson.id)}` }, bar, content, nav);
 }
 
-/** Все шаги урока списком. Из него можно открыть любой. */
+/** Все шаги урока: сколько сделано, что дальше, разделы раскрываются по одному. */
 export function lessonMenu(lesson, position) {
-  const item = (id, title, done, now, skipped = false) => h('li', h('button', { type: 'button', class: `${done ? 'done' : ''} ${now ? 'now' : ''}`, 'aria-current': now ? 'step' : null, onclick: () => {
+  const p = lessonProgress(lesson);
+  const state = (st) => (store.isDone(lesson.id, st.id) ? 'done' : store.isSkipped(lesson.id, st.id) ? 'miss' : '');
+  const next = lesson.steps.find((st) => !state(st)) ?? p.skipped[0] ?? null;
+  const here = position === -1 ? next : lesson.steps[position];
+  const open = (id) => {
     close();
     go('lesson', lesson.id, id);
-  } }, icon(done ? 'check' : 'next', 16), h('span', title), skipped ? h('small.skipped', 'пропущено') : null));
-  const close = dialog({ title: `Урок ${lesson.number}. ${lesson.title}`, body: h('div.toc',
-    position === -1 ? null : button('Выйти к списку уроков', { icon: 'home', kind: 'wide-btn', onclick: () => {
-      close();
-      exit(lesson);
-    } }),
-    position === -1 ? h('p', lesson.summary) : null,
-    h('p.muted', progressText(lessonProgress(lesson))),
-    lesson.sections.map((s) => h('section', h('h3', s.title), h('ol', s.steps.map((st) => item(st.id, st.title, store.isDone(lesson.id, st.id), st.index === position, store.isSkipped(lesson.id, st.id)))))),
-    h('section', h('h3', 'Проверка'), h('ol', item('quiz', 'Проверь себя: вопросы с объяснениями', store.quiz(lesson.id)?.passed, position === 'quiz')))) });
-  document.querySelector('.toc .now')?.scrollIntoView({ block: 'center' });
+  };
+  const row = (id, title, c, note) => h('li', { class: c }, h('button', { type: 'button', 'aria-current': c.includes('now') ? 'step' : null, onclick: () => open(id) },
+    h('span', c.includes('done') ? icon('check', 16) : null), h('b', title), note ? h('small', note) : null));
+  const chapter = (title, count, opened, rows) => h('details', { name: 'chapters', open: opened }, h('summary', h('span', title), count, icon('down', 20)), h('ol.steps', rows));
+  const bars = h('div.bars', { role: 'img', 'aria-label': progressText(p) }, lesson.sections.map((sec) => {
+    const share = (kind) => `width:${(sec.steps.filter((st) => state(st) === kind).length / sec.steps.length) * 100}%`;
+    return h('i', { style: `flex:${sec.steps.length}` }, h('u', { style: share('done') }), h('u.miss', { style: share('miss') }));
+  }));
+  const close = dialog({
+    title: `Урок ${lesson.number}. ${lesson.title}`, kind: 'sheet tone', hue: sceneHue(lesson.id),
+    head: [sceneArt(lesson.id), h('div', h('small', `Урок ${lesson.number}`), h('h2', { tabindex: '-1', autofocus: true }, lesson.title))],
+    body: [
+      h('p', lesson.summary),
+      h('div.score', h('div.score-row', h('span', `Пройдено ${p.doneSteps} из ${p.steps}`, p.skipped.length ? `, пропущено ${p.skipped.length}` : ''), h('b.pct', { class: p.percent ? 'on' : '', style: `--to-mid:${Math.min(p.percent, 50) * 2}%;--to-high:${Math.max(p.percent - 50, 0) * 2}%` }, `${p.percent}%`)), bars),
+      h('div.chapters', lesson.sections.map((sec) => {
+        const done = sec.steps.filter((st) => state(st) === 'done').length;
+        const all = done === sec.steps.length;
+        return chapter(sec.title, all ? icon('check', 20) : h('small', `${done} из ${sec.steps.length}`), sec.steps.includes(here),
+          sec.steps.map((st) => row(st.id, st.title, `${state(st)} ${st === here ? 'now' : ''}`, state(st) === 'miss' ? 'пропущено' : '')));
+      }), chapter('Проверка', h('small', p.quiz?.passed ? 'пройдена' : 'вопросы'), !here, [row('quiz', 'Проверь себя: вопросы с объяснениями', p.quiz?.passed ? 'done' : !here ? 'now' : '')])),
+      position === -1 ? null : button('Выйти к списку уроков', { icon: 'home', kind: 'wide-btn', onclick: () => {
+        close();
+        exit(lesson);
+      } }),
+    ],
+    foot: h('button.btn.primary', { type: 'button', onclick: () => open(next?.id ?? 'quiz') }, h('span', p.status === 'none' ? 'Начать урок' : next ? 'Продолжить' : 'Проверить себя'), h('small', next?.title ?? 'Вопросы по всему уроку'), icon('next', 22)),
+  });
 }
 
 // На телефоне панель стоит не справа, а под текстом.
@@ -209,7 +230,7 @@ export function partDoneView(lesson, n) {
   const rest = p.total - p.done;
   const title = p.status === 'done' ? 'Часть пройдена!' : 'Почти готово';
   const forward = next ? { label: `Дальше: ${next.title}`, to: partStart(lesson, next).id } : { label: 'Дальше: проверь себя', to: 'quiz' };
-  return h('main.part-end', { id: 'main', class: p.status },
+  return h('main.part-end.tone-in', { id: 'main', class: p.status, style: `--hue:${sceneHue(lesson.id)}` },
     h('div.part-mark', icon(p.status === 'done' ? 'check' : 'steps', 54)),
     h('h1', title),
     h('p.lead', p.status === 'done' ? [part.title, part.pieces > 1 ? ['. ', `Часть ${part.piece} из ${part.pieces}`] : null] : p.skipped.length ? `Пропущено заданий: ${p.skipped.length}. Когда выполнишь их, часть станет зелёной.` : `Осталось шагов: ${rest}. Когда пройдёшь их, часть станет зелёной.`),
@@ -251,7 +272,11 @@ function finishActions(lesson, passed, retry) {
       button(`Пройти пропущенное: ${missing[0].title}`, { icon: 'steps', onclick: () => go('lesson', lesson.id, missing[0].id) }));
   }
   if (passed && lesson.test) out.push(button(`Тест урока ${lesson.number} без подсказок`, { icon: 'check', onclick: () => go('test', lesson.id) }));
-  if (passed && next) out.push(button(`Урок ${next.number}: ${next.title}`, { icon: 'next', kind: 'primary', onclick: () => go('lesson', next.id, store.position(next.id) ?? next.steps[0].id) }));
+  if (passed && next && isOpen(next)) out.push(button(`Урок ${next.number}: ${next.title}`, { icon: 'next', kind: 'primary', onclick: () => go('lesson', next.id, store.position(next.id) ?? next.steps[0].id) }));
+  else if (passed && next && !missing.length) {
+    const first = gate();
+    out.push(button(`Сначала урок ${first.number}: ${first.title}`, { icon: 'back', kind: 'primary', onclick: () => go('lesson', first.id, store.position(first.id) ?? first.steps[0].id) }));
+  }
   if (passed && !next && lessonProgress(lesson).done) out.push(button('К итоговым экзаменам', { icon: 'next', kind: 'primary', onclick: () => go('exams') }));
   if (retry) out.push(button('Пройти ещё раз', { icon: 'reset', kind: passed ? 'quiet' : 'primary', onclick: retry }));
   return out;

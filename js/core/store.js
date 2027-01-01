@@ -17,13 +17,12 @@ const blank = () => ({
   places: {}, // урок: шаг, на котором остановились
   days: [], // дни, когда было что-то сделано: '2026-12-27'
 });
-const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true, lang: 'ru' };
+const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true, lang: 'ru', admin: false };
 
 let data = blank();
 let settings = { ...defaults };
 // Учебный компьютер и код у каждого языка свои: в файлах и коммитах разный текст.
 const own = (key) => (settings.lang === 'ru' ? key : `${settings.lang}:${key}`);
-const listeners = new Set();
 
 export function loadStore() {
   try {
@@ -50,7 +49,6 @@ let timer = 0;
 function save() {
   clearTimeout(timer);
   timer = setTimeout(flush, 150);
-  for (const fn of listeners) fn();
 }
 export function flush() {
   try {
@@ -66,11 +64,6 @@ export function flush() {
   }
 }
 addEventListener('pagehide', flush);
-
-export const onStore = (fn) => {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-};
 
 export const store = {
   get settings() {

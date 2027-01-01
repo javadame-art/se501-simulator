@@ -1,6 +1,8 @@
 // Общая рамка страниц: верхняя стеклянная панель, меню, тема, настройки.
+import { course } from '../core/content.js';
 import { button, dialog, fill, h, toast } from '../core/dom.js';
 import { LANGUAGES } from '../core/i18n.js';
+import { checkUpdate, offline, onOffline } from '../core/offline.js';
 import { href } from '../core/router.js';
 import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
 import { flush, store } from '../core/store.js';
@@ -15,7 +17,7 @@ export function page(name, content) {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   } });
-  return h('div.page', h('header.top.glass-bar', h('a.logo', { href: href('home') }, 'SE501'), links, h('div.top-actions', button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings }), menu)), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', h('header.top.glass-bar', h('a.logo', { href: href('home') }, course.title, h('small', `by ${course.author}`)), links, h('div.top-actions', button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings }), menu)), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {
@@ -33,8 +35,24 @@ export function rateSelect(onchange) {
   } }, [0.75, 1, 1.25, 1.5, 1.75].map((r) => h('option', { value: r, selected: store.settings.rate === r }, `${String(r).replace('.', ',')}×`)));
 }
 
+const mb = (n) => (n / 1e6).toFixed(1).replace('.', ',');
+/** Что сохранено на устройстве. Вторым возвращает функцию, которая перестаёт следить за загрузкой. */
+function storageBox() {
+  const box = h('div.storage');
+  const draw = () => {
+    const { state, done, size } = offline;
+    fill(box,
+      state === 'loading' ? [h('p', size ? `Скачиваем уроки: ${mb(done)} из ${mb(size)} МБ` : 'Проверяем, есть ли новое…'), h('div.track', h('i', { style: `width:${size ? (done / size) * 100 : 0}%` }))]
+        : h('p', state === 'error' ? 'Пока не скачалось: нет связи. Попробуй ещё раз, загрузка продолжится с того же места.' : `Сохранено уроков: ${course.lessons.length}, ${mb(size)} МБ. Сайт открывается без интернета.`),
+      state === 'loading' ? null : button('Проверить обновление', { icon: 'reset', kind: 'glass small', onclick: checkUpdate }));
+  };
+  draw();
+  return [box, onOffline(draw)];
+}
+
 export function openSettings() {
   const { settings } = store;
+  const { admin } = settings;
   const toggle = (key, label, note) => h('label.setting', h('input.switch', { type: 'checkbox', role: 'switch', checked: settings[key], onchange: (e) => store.set(key, e.target.checked) }), h('span', h('b', label), note ? h('small', note) : null));
   const theme = h('div.seg', { role: 'group', 'aria-label': 'Тема' }, [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(settings.theme === id), onclick: (e) => {
     store.set('theme', id);
@@ -55,12 +73,20 @@ export function openSettings() {
   };
   describeVoice();
   const off = onVoices(describeVoice);
-  dialog({ title: 'Настройки', onclose: off, body: h('div.settings',
+  const [storage, offStorage] = storageBox();
+  dialog({ title: 'Настройки', onclose: () => {
+    off();
+    offStorage();
+    // Список уроков меняется сразу, как закрыли настройки.
+    if (settings.admin !== admin && document.querySelector('.page-home,.page-homework,.page-locked')) dispatchEvent(new Event('app:refresh'));
+  }, body: h('div.settings',
     h('section', h('h3', 'Язык'), language),
     h('section', h('h3', 'Тема'), theme),
+    h('section', h('h3', 'Уроки'), toggle('admin', 'Режим админа', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')),
     h('section', h('h3', 'Озвучка'), h('div.row.start', h('label.stack', 'Голос', voiceSelect()), h('label.stack', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),
     h('section', h('h3', 'Терминал'), toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.')),
+    offline.state === 'off' ? null : h('section', h('h3', 'Память устройства'), storage),
     h('section', h('h3', 'Прогресс'), progressTools())) });
 }
 export { toast };

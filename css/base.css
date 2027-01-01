@@ -145,6 +145,7 @@ input[type=range]{accent-color:var(--accent);min-height:28px}
 .toasts{position:fixed;inset:auto auto max(22px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);z-index:90;pointer-events:none;width:min(520px,calc(100vw - 32px));margin:0;padding:0;border:0;background:none;overflow:visible}
 .toasts:popover-open,.toasts:not([popover]){display:grid;gap:8px;justify-items:center}
 .toast{background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:17px;line-height:1.4;animation:rise .2s var(--ease);transition:opacity .2s}
+.toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center}.toast.act .link{color:inherit;font-weight:640;white-space:nowrap}
 .toast.ok{background:var(--ok)}.toast.bad{background:var(--bad)}.toast.leaving{opacity:0}
 .menu{position:fixed;z-index:80;min-width:230px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 50px rgba(10,15,30,.22);animation:rise .14s var(--ease)}
 .menu button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 13px;border:0;border-radius:9px;background:none;text-align:left;font-size:17px}

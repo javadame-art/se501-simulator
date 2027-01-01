@@ -48,7 +48,7 @@ export function button(label, { icon: name, kind = '', onclick, title, disabled,
 }
 
 /** Короткое сообщение внизу экрана. */
-export function toast(text, kind = '') {
+export function toast(text, kind = '', action = null) {
   let box = document.querySelector('.toasts');
   if (!box) {
     box = h('div.toasts', { role: 'status', 'aria-live': 'polite', popover: 'manual' });
@@ -60,17 +60,17 @@ export function toast(text, kind = '') {
     box.showPopover();
   }
   while (box.children.length > 1) box.firstChild.remove();
-  const el = h('div.toast', { class: kind }, text);
+  const el = h('div.toast', { class: `${kind} ${action ? 'act' : ''}` }, h('span', text), action);
   box.append(el);
   setTimeout(() => {
     el.classList.add('leaving');
     setTimeout(() => el.remove(), 220);
-  }, 2600);
+  }, action ? 12000 : 2600);
 }
 
 /** Окно поверх страницы. Возвращает функцию закрытия. */
-export function dialog({ title, body, actions = [], wide = false, full = false, onclose }) {
-  const el = h('dialog.dialog', { class: `${wide ? 'wide' : ''} ${full ? 'full' : ''}`, 'aria-label': title });
+export function dialog({ title, head, foot, kind = '', hue, body, actions = [], wide = false, full = false, onclose }) {
+  const el = h('dialog.dialog', { class: `${kind} ${wide ? 'wide' : ''} ${full ? 'full' : ''}`, 'aria-label': title, style: hue === undefined ? null : `--hue:${hue}` });
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -81,9 +81,9 @@ export function dialog({ title, body, actions = [], wide = false, full = false, 
   };
   el.addEventListener('close', close); // окно закрыли переходом на другую страницу
   add(el, [
-    h('header', h('h2', title), button('', { icon: 'close', kind: 'quiet round', title: 'Закрыть', onclick: close })),
+    h('header', head ?? h('h2', title), button('', { icon: 'close', kind: 'quiet round', title: 'Закрыть', onclick: close })),
     h('div.dialog-body', body),
-    actions.length ? h('footer', actions.map((a) => button(a.label, { kind: a.kind, onclick: () => (a.onclick?.() === false ? null : close()) }))) : null,
+    foot ? h('footer', foot) : actions.length ? h('footer', actions.map((a) => button(a.label, { kind: a.kind, onclick: () => (a.onclick?.() === false ? null : close()) }))) : null,
   ]);
   el.addEventListener('cancel', (e) => {
     e.preventDefault();

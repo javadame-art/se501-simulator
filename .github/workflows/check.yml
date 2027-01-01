@@ -15,4 +15,5 @@ jobs:
           node-version: 22
       - run: node tools/check-content.mjs
       - run: node tools/check-content.mjs --lang az
+      - run: node tools/make-files.mjs --check
       - run: node --test tests/run.mjs

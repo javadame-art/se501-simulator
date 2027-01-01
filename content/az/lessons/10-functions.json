@@ -410,5 +410,8 @@
   "Каким словом функция отдаёт ответ? Напиши его.": "Funksiya cavabı hansı sözlə verir? Onu yaz.",
   "После `return` функция заканчивается.": "`return`-dən sonra funksiya bitir.",
   "Какое слово пишут вместо типа, если функция ничего не возвращает?": "Funksiya heç nə qaytarmırsa, tipin yerinə hansı sözü yazırlar?",
-  "Сначала внутренний вызов, потом внешний.": "Əvvəlcə içəridəki çağırış, sonra çöldəki."
+  "Сначала внутренний вызов, потом внешний.": "Əvvəlcə içəridəki çağırış, sonra çöldəki.",
+  "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+  "В какой строке ошибка?": "Səhv hansı sətirdədir?",
+  "Программа запущена": "Proqram işə salınıb"
 }

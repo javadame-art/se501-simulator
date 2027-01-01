@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Симулятор курса SE501</title>
+<title>Software Engineering</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Интерактивный курс для новичка: компьютер с нуля, Git и GitHub, C#, алгоритмы, блок-схемы и циклы. Терминал, проводник, GitHub и редактор C# прямо в браузере.">
 <meta name="author" content="Mehdiyev Cavad">
@@ -12,25 +12,232 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/se501-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/panels.css">
 <script>
 // iPhone сам приближает страницу, когда нажимаешь на поле ввода. Эта настройка отключает только это: двумя пальцами увеличить можно.
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
 // Тема ставится до первой отрисовки, чтобы экран не мигал.
-try {
-  const s = JSON.parse(localStorage.getItem('se501.progress.v1') || '{}').settings || {};
-  const t = s.theme || 'auto';
-  document.documentElement.lang = s.lang || 'ru';
-  document.documentElement.dataset.theme = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-} catch (e) { document.documentElement.dataset.theme = 'light'; }
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('se501.progress.v1') || '{}').settings || {}; } catch (e) { /* хранилище закрыто: берём обычные настройки */ }
+document.documentElement.lang = saved.lang || 'ru';
+document.documentElement.dataset.theme = saved.theme === 'dark' || ((saved.theme || 'auto') === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+// Оглавление и словари начинаем загружать сразу, не дожидаясь программы.
+for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation', 'ui', 'common'].map((n) => `${saved.lang}/${n}`).concat('glossary', 'cheatsheet', 'exams', 'trainer') : ['outline', 'pronunciation', 'glossary', 'cheatsheet', 'exams', 'trainer']) {
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: `content/${f}.json` }));
+}
 </script>
+<!-- Список программ делает npm run files: браузер загружает их все сразу, а не по цепочке. -->
+<!-- modules -->
+<link rel="modulepreload" href="js/core/code-check.js">
+<link rel="modulepreload" href="js/core/content.js">
+<link rel="modulepreload" href="js/core/dom.js">
+<link rel="modulepreload" href="js/core/highlight.js">
+<link rel="modulepreload" href="js/core/i18n.js">
+<link rel="modulepreload" href="js/core/icons.js">
+<link rel="modulepreload" href="js/core/markdown.js">
+<link rel="modulepreload" href="js/core/offline.js">
+<link rel="modulepreload" href="js/core/progress.js">
+<link rel="modulepreload" href="js/core/questions.js">
+<link rel="modulepreload" href="js/core/render.js">
+<link rel="modulepreload" href="js/core/report.js">
+<link rel="modulepreload" href="js/core/router.js">
+<link rel="modulepreload" href="js/core/speech.js">
+<link rel="modulepreload" href="js/core/still.js">
+<link rel="modulepreload" href="js/core/store.js">
+<link rel="modulepreload" href="js/core/theme.js">
+<link rel="modulepreload" href="js/panels/csharp-panel.js">
+<link rel="modulepreload" href="js/panels/drawio.js">
+<link rel="modulepreload" href="js/panels/editor.js">
+<link rel="modulepreload" href="js/panels/explorer.js">
+<link rel="modulepreload" href="js/panels/flow-editor.js">
+<link rel="modulepreload" href="js/panels/flow-shapes.js">
+<link rel="modulepreload" href="js/panels/flow-view.js">
+<link rel="modulepreload" href="js/panels/hub.js">
+<link rel="modulepreload" href="js/panels/practice.js">
+<link rel="modulepreload" href="js/panels/question.js">
+<link rel="modulepreload" href="js/panels/scope.js">
+<link rel="modulepreload" href="js/panels/terminal.js">
+<link rel="modulepreload" href="js/panels/trace-table.js">
+<link rel="modulepreload" href="js/panels/visualizer.js">
+<link rel="modulepreload" href="js/panels/workspace.js">
+<link rel="modulepreload" href="js/sim/csharp/checker.js">
+<link rel="modulepreload" href="js/sim/csharp/errors.js">
+<link rel="modulepreload" href="js/sim/csharp/flow.js">
+<link rel="modulepreload" href="js/sim/csharp/index.js">
+<link rel="modulepreload" href="js/sim/csharp/interpreter.js">
+<link rel="modulepreload" href="js/sim/csharp/lexer.js">
+<link rel="modulepreload" href="js/sim/csharp/parser.js">
+<link rel="modulepreload" href="js/sim/csharp/values.js">
+<link rel="modulepreload" href="js/sim/drawio.js">
+<link rel="modulepreload" href="js/sim/flow-run.js">
+<link rel="modulepreload" href="js/sim/fs.js">
+<link rel="modulepreload" href="js/sim/git-cli.js">
+<link rel="modulepreload" href="js/sim/git.js">
+<link rel="modulepreload" href="js/sim/github.js">
+<link rel="modulepreload" href="js/sim/practice-world.js">
+<link rel="modulepreload" href="js/sim/shell.js">
+<link rel="modulepreload" href="js/sim/world.js">
+<link rel="modulepreload" href="js/views/cheatsheet.js">
+<link rel="modulepreload" href="js/views/exams.js">
+<link rel="modulepreload" href="js/views/glossary.js">
+<link rel="modulepreload" href="js/views/home.js">
+<link rel="modulepreload" href="js/views/homework.js">
+<link rel="modulepreload" href="js/views/lesson.js">
+<link rel="modulepreload" href="js/views/locked.js">
+<link rel="modulepreload" href="js/views/progress-tools.js">
+<link rel="modulepreload" href="js/views/quiz.js">
+<link rel="modulepreload" href="js/views/sandbox.js">
+<link rel="modulepreload" href="js/views/scenery.js">
+<link rel="modulepreload" href="js/views/shell.js">
+<link rel="modulepreload" href="js/views/test.js">
+<link rel="modulepreload" href="js/views/trainer.js">
+<!-- /modules -->
+<style>
+/* Заставка. Стоит прямо в странице, поэтому появляется раньше всех остальных файлов. */
+#boot{--back:#e9ebe7;--metal:#d3d6d8;--metal-2:#a9aeb2;--edge:#8d9397;position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--back);perspective:1400px;overflow:hidden;transition:opacity .34s ease-in .06s}
+[data-theme=dark] #boot{--back:#0a0e11;--metal:#4b5258;--metal-2:#2c3136;--edge:#656d74}
+.lap{width:min(92vw,640px,118vh);transition:transform .4s cubic-bezier(.6,0,.9,.4)}
+.lid{position:relative;padding:2.2%;border-radius:18px 18px 4px 4px;background:#0b0d10;box-shadow:0 0 0 2px var(--edge),0 0 90px -10px rgba(38,214,96,.5);transform-origin:50% 100%;animation:lid .5s cubic-bezier(.2,.8,.3,1) backwards}
+.screen{position:relative;display:flex;flex-direction:column;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:radial-gradient(110% 90% at 50% 42%,#0b2b16,#05150b 60%,#020a05);color:#62e88a;font:500 13px/1 ui-monospace,Menlo,Consolas,monospace}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.34) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 60px rgba(0,0,0,.55);pointer-events:none}
+.dots{display:flex;align-items:center;gap:7px;padding:9px 12px;background:rgba(80,230,130,.1)}
+.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i+i{background:#febc2e}.dots i+i+i{background:#28c840}
+.dots span{flex:1;text-align:center;padding-right:54px;opacity:.85}
+.screen canvas{display:block;width:94%;margin:auto}
+.file{display:flex;justify-content:space-between;gap:12px;padding:0 4% 3.4%;white-space:nowrap}
+.file span{overflow:hidden;text-overflow:ellipsis}
+.deck{height:16px;margin:0 -4%;border-radius:3px 3px 14px 14px;background:linear-gradient(var(--metal),var(--metal-2));box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 22px 34px -14px rgba(0,0,0,.45)}
+.deck::before{content:"";display:block;width:17%;height:6px;margin:auto;border-radius:0 0 7px 7px;background:var(--metal-2)}
+#boot.out{opacity:0;pointer-events:none}#boot.out .lap{transform:scale(2.5)}
+@keyframes lid{from{transform:rotateX(-82deg);opacity:.3}}
+@media (prefers-reduced-motion:reduce){.lid{animation:none}#boot.out .lap{transform:none}}
+</style>
 </head>
 <body>
+<div id="boot" role="progressbar" aria-label="Software Engineering" aria-valuemin="0" aria-valuemax="100">
+  <div class="lap"><div class="lid"><div class="screen"><div class="dots"><i></i><i></i><i></i><span>~/software-engineering</span></div><canvas></canvas><div class="file"><span></span><b>0%</b></div></div></div><div class="deck"></div></div>
+</div>
+<script>
+// Заставка показывает настоящую загрузку: считает файлы сайта, которые уже пришли. Буквы собираются из точек вместе с ней.
+// Когда первая страница готова, приложение вызывает bootDone(), и заставка уходит.
+(() => {
+  const FONT = { S: 'fgge11u', O: 'ehhhhhe', F: 'vgguggg', T: 'v444444', W: 'hhhllrh', A: 'ehhvhhh', R: 'uhhukih', E: 'vgguggv', N: 'hpljhhh', G: 'ehgnhhe', I: 'v44444v', B: 'uhhuhhu', Y: 'hha4444', M: 'hrllhhh', H: 'hhhvhhh', D: 'uhhhhhu', V: 'hhhhha4', C: 'ehggghe' };
+  const COLS = 71;
+  const ROWS = 35;
+  const BLOCKS = 24;
+  const root = document.getElementById('boot');
+  const canvas = root.querySelector('canvas');
+  const [label, percent] = root.querySelectorAll('.file > *');
+  const pen = canvas.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let first = true;
+  try {
+    first = !sessionStorage.getItem('boot');
+    sessionStorage.setItem('boot', '1');
+  } catch (e) { /* без памяти вкладки заставка просто каждый раз полная */ }
+
+  // Точки букв: [столбец, строка, размер, с какой доли загрузки видна]. Размер 2: крупные буквы, 1: вдвое мельче.
+  const dots = [];
+  const write = (text, row, size) => {
+    const left = (COLS * 2 - (text.length * 6 - 1) * size) / 2;
+    [...text].forEach((ch, i) => [...(FONT[ch] || '')].forEach((line, y) => {
+      for (let x = 0; x < 5; x++) if (parseInt(line, 32) >> (4 - x) & 1) dots.push([left + (i * 6 + x) * size, row + y * size, size, 0.04 + (i / text.length) * 0.5 + Math.random() * 0.36]);
+    }));
+  };
+  write('SOFTWARE', 2, 2);
+  write('ENGINEERING', 20, 2);
+  write('BY MEHDIYEV CAVAD', 41, 1);
+
+  // Что должно прийти: стили, программы и уроки. Остальное (шрифты, значки) на открытие не влияет.
+  const wait = new Set([...document.querySelectorAll('link[rel=modulepreload],link[as=fetch]')].map((l) => l.href).concat(['css/base.css', 'css/layout.css', 'css/panels.css', 'css/scenery.css', 'js/app.js'].map((f) => new URL(f, location.href).href)));
+  const total = wait.size;
+  const arrived = (list) => list.forEach(({ name }) => wait.delete(name) && (label.textContent = name.replace(/^.*?\/(?=(js|css|content)\/)/, '')));
+  let observer = null;
+  try {
+    observer = new PerformanceObserver((list) => arrived(list.getEntries()));
+    observer.observe({ type: 'resource', buffered: true });
+  } catch (e) { /* старый браузер: полоска дойдёт до конца, когда страница будет готова */ }
+
+  let ready = false;
+  let shown = 0;
+  let at = performance.now();
+  let end = 0;
+  let drawn = 0;
+  const pace = first ? 750 : 260; // быстрее полоску не разглядеть
+  const size = () => {
+    const unit = Math.max(1, Math.floor(canvas.clientWidth * devicePixelRatio / COLS / 2));
+    canvas.width = unit * 2 * COLS;
+    canvas.height = unit * 2 * ROWS;
+    canvas.style.width = `${canvas.width / devicePixelRatio}px`;
+    return unit;
+  };
+  let unit = size();
+
+  function draw(now) {
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    const shine = now / 900;
+    // Зелёный люминофор старых мониторов: от изумрудного к салатовому, по экрану идёт светлая волна.
+    const color = (x, y, light) => {
+      const wave = Math.sin(x / 26 - shine * 1.6 + y / 30);
+      return `hsl(${134 - 16 * wave} 92% ${light + 11 * wave}%)`;
+    };
+    for (const [x, y, s, when] of dots) {
+      const age = calm ? 1 : Math.min(1, (shown - when) * 9);
+      const w = s * unit;
+      if (age <= 0) {
+        pen.fillStyle = 'rgba(90,235,140,.1)';
+        pen.fillRect(x * unit, y * unit, w - 1, w - 1);
+        continue;
+      }
+      // Точка прилетает снизу рывками, как в старых играх.
+      const step = Math.ceil(age * 4) / 4;
+      const top = (y + (1 - step) * 14) * unit;
+      pen.globalAlpha = 0.2 * step;
+      pen.fillStyle = color(x, y, 46);
+      pen.fillRect(x * unit - w / 2, top - w / 2, w * 2, w * 2);
+      pen.globalAlpha = step;
+      pen.fillStyle = step < 1 ? '#d9ffe3' : color(x, y, 60);
+      pen.fillRect(x * unit, top, w - 1, w - 1);
+      pen.globalAlpha = 1;
+    }
+    const lit = Math.round(shown * BLOCKS);
+    const from = COLS - BLOCKS * 2.5;
+    for (let i = 0; i < BLOCKS; i++) {
+      pen.fillStyle = i < lit ? color(from + i * 5, 60, 56) : 'rgba(90,235,140,.13)';
+      pen.fillRect((from + i * 5) * unit, 60 * unit, 4 * unit, 6 * unit);
+    }
+  }
+
+  function frame(now) {
+    const real = ready ? 1 : Math.min(0.97, 1 - wait.size / total);
+    shown = Math.min(real, shown + Math.min(now - at, 50) / pace);
+    at = now;
+    // 25 кадров в секунду: рывки как у старого компьютера, а телефону остаются силы на загрузку.
+    if (now - drawn > 38 || shown === 1) {
+      draw(now);
+      drawn = now;
+    }
+    const n = Math.round(shown * 100);
+    percent.textContent = `${n}%`;
+    root.setAttribute('aria-valuenow', n);
+    if (shown < 1) return requestAnimationFrame(frame);
+    end ||= now + (first && !calm ? 420 : 60);
+    if (now < end) return requestAnimationFrame(frame);
+    observer?.disconnect();
+    root.classList.add('out');
+    setTimeout(() => root.remove(), 460);
+  }
+  requestAnimationFrame(frame);
+  addEventListener('resize', () => root.isConnected && (unit = size()));
+  window.bootDone = () => { ready = true; };
+})();
+</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/scenery.css">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main')?.scrollIntoView()">К содержанию</a>
-<div id="app"><p class="loading"><b>Симулятор курса SE501</b><br>Сделано: Mehdiyev Cavad<br>Загружаем уроки…</p></div>
-<noscript>Для работы курса нужен включённый JavaScript.</noscript>
+<div id="app"></div>
+<noscript><style>#boot{display:none}</style>Для работы курса нужен включённый JavaScript.</noscript>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

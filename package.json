@@ -6,7 +6,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "npx --yes serve .",
+    "start": "npm run files && npx --yes serve .",
+    "files": "node tools/make-files.mjs",
     "check": "node tools/check-content.mjs && node tools/check-content.mjs --lang az",
     "test": "node --test tests/run.mjs",
     "audio": "python tools/generate_audio.py"

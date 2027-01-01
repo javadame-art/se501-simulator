@@ -1,0 +1,3222 @@
+{
+ "title": "Software Engineering",
+ "subtitle": "Программирование на C# с нуля",
+ "author": "Mehdiyev Cavad",
+ "lessons": [
+  {
+   "file": "00-computer.json",
+   "id": "computer",
+   "number": 0,
+   "title": "Компьютер с нуля",
+   "summary": "Файлы, папки, пути и первые команды терминала. Начинаем с самого начала.",
+   "sections": [
+    {
+     "title": "Файлы и папки",
+     "steps": [
+      {
+       "id": "file",
+       "title": "Что такое файл"
+      },
+      {
+       "id": "folder",
+       "title": "Что такое папка"
+      },
+      {
+       "id": "first-file",
+       "title": "Создай папку и файл мышкой"
+      },
+      {
+       "id": "extension",
+       "title": "Расширение файла"
+      },
+      {
+       "id": "hidden",
+       "title": "Скрытые файлы"
+      }
+     ]
+    },
+    {
+     "title": "Путь к файлу",
+     "steps": [
+      {
+       "id": "path",
+       "title": "Путь: адрес файла"
+      },
+      {
+       "id": "relative",
+       "title": "Относительный путь, точка и две точки"
+      },
+      {
+       "id": "path-check",
+       "title": "Проверим пути"
+      }
+     ]
+    },
+    {
+     "title": "Терминал",
+     "steps": [
+      {
+       "id": "terminal",
+       "title": "Что такое терминал"
+      },
+      {
+       "id": "open-terminal",
+       "title": "Открыть терминал в нужной папке"
+      },
+      {
+       "id": "ls",
+       "title": "Посмотреть, что лежит в папке: ls"
+      },
+      {
+       "id": "cd",
+       "title": "Ходить по папкам: cd"
+      },
+      {
+       "id": "mkdir",
+       "title": "Создать папку и файл: mkdir, touch, ni"
+      },
+      {
+       "id": "echo",
+       "title": "Записать и прочитать текст: echo, cat"
+      },
+      {
+       "id": "cp-mv",
+       "title": "Скопировать и переместить: cp, mv"
+      },
+      {
+       "id": "rm",
+       "title": "Удалить: rm"
+      },
+      {
+       "id": "errors",
+       "title": "Если терминал ругается"
+      },
+      {
+       "id": "tidy",
+       "title": "Большая практика: порядок в папках"
+      }
+     ]
+    },
+    {
+     "title": "Программы",
+     "steps": [
+      {
+       "id": "program",
+       "title": "Программа и её установка"
+      },
+      {
+       "id": "editor",
+       "title": "Редактор кода"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "file",
+     "term": "Файл",
+     "step": "file"
+    },
+    {
+     "id": "folder",
+     "term": "Папка",
+     "step": "folder"
+    },
+    {
+     "id": "explorer",
+     "term": "Проводник",
+     "step": "folder"
+    },
+    {
+     "id": "extension",
+     "term": "Расширение файла",
+     "step": "extension"
+    },
+    {
+     "id": "hidden-file",
+     "term": "Скрытый файл",
+     "step": "hidden"
+    },
+    {
+     "id": "path",
+     "term": "Путь к файлу",
+     "step": "path"
+    },
+    {
+     "id": "absolute-path",
+     "term": "Абсолютный путь",
+     "step": "path"
+    },
+    {
+     "id": "relative-path",
+     "term": "Относительный путь",
+     "step": "relative"
+    },
+    {
+     "id": "root",
+     "term": "Корень диска",
+     "step": "path"
+    },
+    {
+     "id": "home-dir",
+     "term": "Домашняя папка",
+     "step": "path"
+    },
+    {
+     "id": "cwd",
+     "term": "Текущая папка",
+     "step": "open-terminal"
+    },
+    {
+     "id": "terminal",
+     "term": "Терминал",
+     "step": "terminal"
+    },
+    {
+     "id": "shell",
+     "term": "Оболочка",
+     "step": "terminal"
+    },
+    {
+     "id": "command",
+     "term": "Команда",
+     "step": "terminal"
+    },
+    {
+     "id": "argument",
+     "term": "Аргумент и ключ",
+     "step": "params"
+    },
+    {
+     "id": "program",
+     "term": "Программа",
+     "step": "program"
+    },
+    {
+     "id": "install",
+     "term": "Установка программы",
+     "step": "program"
+    },
+    {
+     "id": "code-editor",
+     "term": "Редактор кода",
+     "step": "editor"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "01-platforms.json",
+   "id": "platforms",
+   "number": 1,
+   "title": "Платформы и языки программирования",
+   "summary": "Как код превращается в программу, какие бывают платформы и языки, где живёт C#.",
+   "sections": [
+    {
+     "title": "Программа и язык",
+     "steps": [
+      {
+       "id": "language",
+       "title": "Зачем нужен язык программирования"
+      },
+      {
+       "id": "language-check",
+       "title": "Проверь себя"
+      }
+     ]
+    },
+    {
+     "title": "Как код становится программой",
+     "steps": [
+      {
+       "id": "compiled",
+       "title": "Компилируемые языки"
+      },
+      {
+       "id": "interpreted",
+       "title": "Интерпретируемые языки"
+      },
+      {
+       "id": "compiled-check",
+       "title": "Компилятор или интерпретатор"
+      }
+     ]
+    },
+    {
+     "title": "C# и платформа .NET",
+     "steps": [
+      {
+       "id": "platform",
+       "title": "Что такое платформа"
+      },
+      {
+       "id": "platform-kinds",
+       "title": "Пять платформ вокруг тебя"
+      },
+      {
+       "id": "dotnet",
+       "title": "Платформа .NET"
+      },
+      {
+       "id": "jit",
+       "title": "Что происходит внутри: IL, JIT и движок браузера"
+      },
+      {
+       "id": "speed-myth",
+       "title": "Миф: компилируемое всегда быстрее"
+      },
+      {
+       "id": "cross-platform",
+       "title": "Один код, три системы"
+      },
+      {
+       "id": "csharp-use",
+       "title": "Где работает C#"
+      },
+      {
+       "id": "why-csharp",
+       "title": "Почему мы учим C# и .NET"
+      }
+     ]
+    },
+    {
+     "title": "Из чего состоит приложение",
+     "steps": [
+      {
+       "id": "one-service",
+       "title": "Instagram: одна программа или разные?"
+      },
+      {
+       "id": "client-server",
+       "title": "Клиент и сервер, frontend и backend"
+      },
+      {
+       "id": "api",
+       "title": "Как они разговаривают: API, HTTP и JSON"
+      }
+     ]
+    },
+    {
+     "title": "Как выбрать язык и платформу",
+     "steps": [
+      {
+       "id": "languages",
+       "title": "Популярные языки"
+      },
+      {
+       "id": "relatives",
+       "title": "Языки-родственники"
+      },
+      {
+       "id": "typing",
+       "title": "Статическая и динамическая типизация"
+      },
+      {
+       "id": "choose",
+       "title": "Сначала цель, потом технология"
+      },
+      {
+       "id": "cases",
+       "title": "Разбор: что выбрать"
+      },
+      {
+       "id": "product-task",
+       "title": "Групповое задание: разберите свой продукт"
+      }
+     ]
+    },
+    {
+     "title": "Инструменты",
+     "steps": [
+      {
+       "id": "tools",
+       "title": "Инструменты программиста"
+      },
+      {
+       "id": "tooling",
+       "title": "Библиотеки, фреймворки и поиск ошибок"
+      },
+      {
+       "id": "dotnet-terminal",
+       "title": "Спроси у терминала"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Групповое задание: платформы и языки продукта",
+     "step": "product-task",
+     "text": "Wolt, Kapital Bank или YouTube: где работает и на чём мог быть написан."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "os",
+     "term": "Операционная система",
+     "step": "platform"
+    },
+    {
+     "id": "embedded",
+     "term": "Встроенная программа",
+     "step": "platform-kinds"
+    },
+    {
+     "id": "client",
+     "term": "Клиент",
+     "step": "client-server"
+    },
+    {
+     "id": "server",
+     "term": "Сервер",
+     "step": "client-server"
+    },
+    {
+     "id": "frontend",
+     "term": "Frontend",
+     "step": "client-server"
+    },
+    {
+     "id": "backend",
+     "term": "Backend",
+     "step": "client-server"
+    },
+    {
+     "id": "enterprise",
+     "term": "Enterprise",
+     "step": "client-server"
+    },
+    {
+     "id": "api",
+     "term": "API",
+     "step": "api"
+    },
+    {
+     "id": "http",
+     "term": "HTTP",
+     "step": "api"
+    },
+    {
+     "id": "json",
+     "term": "JSON",
+     "step": "api"
+    },
+    {
+     "id": "il",
+     "term": "IL",
+     "step": "jit"
+    },
+    {
+     "id": "runtime",
+     "term": "Среда выполнения",
+     "step": "jit"
+    },
+    {
+     "id": "jit",
+     "term": "JIT",
+     "step": "jit"
+    },
+    {
+     "id": "bytecode",
+     "term": "Байт-код",
+     "step": "jit"
+    },
+    {
+     "id": "js-engine",
+     "term": "Движок JavaScript",
+     "step": "jit"
+    },
+    {
+     "id": "cross-platform",
+     "term": "Кроссплатформенность",
+     "step": "cross-platform"
+    },
+    {
+     "id": "native-app",
+     "term": "Нативное приложение",
+     "step": "choose"
+    },
+    {
+     "id": "jvm",
+     "term": "JVM",
+     "step": "relatives"
+    },
+    {
+     "id": "garbage-collector",
+     "term": "Сборщик мусора",
+     "step": "relatives"
+    },
+    {
+     "id": "static-typing",
+     "term": "Статическая типизация",
+     "step": "typing"
+    },
+    {
+     "id": "dynamic-typing",
+     "term": "Динамическая типизация",
+     "step": "typing"
+    },
+    {
+     "id": "tooling",
+     "term": "Инструментарий",
+     "step": "tooling"
+    },
+    {
+     "id": "library",
+     "term": "Библиотека",
+     "step": "tooling"
+    },
+    {
+     "id": "framework",
+     "term": "Фреймворк",
+     "step": "tooling"
+    },
+    {
+     "id": "game-engine",
+     "term": "Игровой движок",
+     "step": "tooling"
+    },
+    {
+     "id": "debugger",
+     "term": "Отладчик",
+     "step": "tooling"
+    },
+    {
+     "id": "cli",
+     "term": "CLI",
+     "step": "tooling"
+    },
+    {
+     "id": "programming-language",
+     "term": "Язык программирования",
+     "step": "language"
+    },
+    {
+     "id": "machine-code",
+     "term": "Машинный код",
+     "step": "language"
+    },
+    {
+     "id": "source-code",
+     "term": "Исходный код",
+     "step": "language"
+    },
+    {
+     "id": "compiler",
+     "term": "Компилятор",
+     "step": "compiled"
+    },
+    {
+     "id": "compilation",
+     "term": "Компиляция",
+     "step": "compiled"
+    },
+    {
+     "id": "interpreter",
+     "term": "Интерпретатор",
+     "step": "interpreted"
+    },
+    {
+     "id": "platform",
+     "term": "Платформа",
+     "step": "platform"
+    },
+    {
+     "id": "dotnet",
+     "term": ".NET",
+     "step": "dotnet"
+    },
+    {
+     "id": "clr",
+     "term": "CLR",
+     "step": "dotnet"
+    },
+    {
+     "id": "console-app",
+     "term": "Консольная программа",
+     "step": "csharp-use"
+    },
+    {
+     "id": "ide",
+     "term": "IDE",
+     "step": "tools"
+    },
+    {
+     "id": "sdk",
+     "term": "SDK",
+     "step": "tools"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "02-git.json",
+   "id": "git",
+   "number": 2,
+   "title": "Git и GitHub",
+   "summary": "Сохраняем историю проекта, работаем в ветках и сдаём домашку на GitHub.",
+   "sections": [
+    {
+     "title": "Зачем нужен Git",
+     "steps": [
+      {
+       "id": "why",
+       "title": "Зачем нужен контроль версий"
+      },
+      {
+       "id": "git-github",
+       "title": "Git и GitHub: это разные вещи"
+      },
+      {
+       "id": "why-github",
+       "title": "Зачем нужен GitHub: шесть причин"
+      },
+      {
+       "id": "config",
+       "title": "Представься: git config"
+      }
+     ]
+    },
+    {
+     "title": "Локальный репозиторий",
+     "steps": [
+      {
+       "id": "project-folder",
+       "title": "Начнём с обычной папки"
+      },
+      {
+       "id": "init",
+       "title": "Создать репозиторий: git init"
+      },
+      {
+       "id": "zones",
+       "title": "Три места, где живёт файл"
+      },
+      {
+       "id": "status",
+       "title": "Что происходит: git status"
+      },
+      {
+       "id": "add",
+       "title": "Положить в индекс: git add"
+      },
+      {
+       "id": "commit",
+       "title": "Сделать снимок: git commit"
+      },
+      {
+       "id": "messages",
+       "title": "Хорошие сообщения коммитов"
+      },
+      {
+       "id": "log",
+       "title": "История: git log"
+      },
+      {
+       "id": "diff",
+       "title": "Что изменилось: git diff"
+      },
+      {
+       "id": "add-all",
+       "title": "Добавить всё сразу: git add ."
+      },
+      {
+       "id": "show",
+       "title": "Заглянуть в коммит: git show"
+      }
+     ]
+    },
+    {
+     "title": "Исправить ошибку",
+     "steps": [
+      {
+       "id": "restore",
+       "title": "Отменить правки в файле: git restore"
+      },
+      {
+       "id": "unstage",
+       "title": "Убрать из индекса: git restore --staged"
+      },
+      {
+       "id": "reset",
+       "title": "Отменить коммит: git reset"
+      },
+      {
+       "id": "amend",
+       "title": "Поправить последний коммит: git commit --amend"
+      },
+      {
+       "id": "gitignore",
+       "title": "Что не сохранять: .gitignore"
+      },
+      {
+       "id": "undo-check",
+       "title": "Какая команда нужна"
+      }
+     ]
+    },
+    {
+     "title": "GitHub и удалённый репозиторий",
+     "steps": [
+      {
+       "id": "github-site",
+       "title": "Что есть на GitHub"
+      },
+      {
+       "id": "hub-create",
+       "title": "Создать репозиторий на GitHub"
+      },
+      {
+       "id": "remote",
+       "title": "Связать компьютер и GitHub: git remote"
+      },
+      {
+       "id": "push",
+       "title": "Отправить на GitHub: git push"
+      },
+      {
+       "id": "push-again",
+       "title": "Обычный день: изменил, закоммитил, отправил"
+      },
+      {
+       "id": "revert",
+       "title": "Отменить отправленный коммит: git revert"
+      },
+      {
+       "id": "auth",
+       "title": "Как GitHub узнаёт тебя: токен и gh"
+      },
+      {
+       "id": "ssh-key",
+       "title": "SSH-ключ: войти без пароля"
+      },
+      {
+       "id": "markdown",
+       "title": "Markdown: как оформить README"
+      },
+      {
+       "id": "clone",
+       "title": "Скачать репозиторий: git clone"
+      },
+      {
+       "id": "fetch-pull",
+       "title": "Получить новое: git fetch и git pull"
+      },
+      {
+       "id": "git-map",
+       "title": "Вся карта Git на одной картинке"
+      }
+     ]
+    },
+    {
+     "title": "Ветки",
+     "steps": [
+      {
+       "id": "branches",
+       "title": "Что такое ветка"
+      },
+      {
+       "id": "branch-create",
+       "title": "Создать ветку и перейти в неё"
+      },
+      {
+       "id": "branch-work",
+       "title": "Работа в ветке"
+      },
+      {
+       "id": "merge",
+       "title": "Слить ветку: git merge"
+      },
+      {
+       "id": "branch-delete",
+       "title": "Удалить ветку"
+      },
+      {
+       "id": "conflict",
+       "title": "Конфликт слияния"
+      },
+      {
+       "id": "conflict-solve",
+       "title": "Реши конфликт сам"
+      },
+      {
+       "id": "stash",
+       "title": "Отложить изменения: git stash"
+      },
+      {
+       "id": "cherry-pick",
+       "title": "Взять один коммит: git cherry-pick"
+      },
+      {
+       "id": "rebase",
+       "title": "git rebase: переставить свои коммиты"
+      }
+     ]
+    },
+    {
+     "title": "Работа вместе на GitHub",
+     "steps": [
+      {
+       "id": "pull-request",
+       "title": "Pull Request: предложить изменения"
+      },
+      {
+       "id": "merge-methods",
+       "title": "Три способа слить Pull Request"
+      },
+      {
+       "id": "issues",
+       "title": "Issues: список дел и ошибок"
+      },
+      {
+       "id": "fork",
+       "title": "Fork: своя копия чужого проекта"
+      },
+      {
+       "id": "upstream",
+       "title": "Upstream: следить за оригиналом"
+      },
+      {
+       "id": "fork-pr",
+       "title": "Pull Request из форка"
+      },
+      {
+       "id": "github-flow",
+       "title": "Как работает команда: GitHub Flow"
+      },
+      {
+       "id": "github-people",
+       "title": "Люди и правила: участники, лицензия, Watch"
+      },
+      {
+       "id": "github-tools",
+       "title": "Что ещё умеет GitHub"
+      },
+      {
+       "id": "gist",
+       "title": "Gist: поделиться кусочком кода"
+      },
+      {
+       "id": "tags",
+       "title": "Тег и релиз"
+      },
+      {
+       "id": "troubles",
+       "title": "Частые ошибки и что делать"
+      },
+      {
+       "id": "slang",
+       "title": "Как говорят программисты"
+      }
+     ]
+    },
+    {
+     "title": "Экзамен на практике",
+     "steps": [
+      {
+       "id": "submit-homework",
+       "title": "Домашнее задание: сдай работу на GitHub"
+      },
+      {
+       "id": "hello-task",
+       "title": "Практика преподавателя: проект Hello"
+      },
+      {
+       "id": "exam-new",
+       "title": "Задача 1. Новый репозиторий с нуля"
+      },
+      {
+       "id": "exam-change",
+       "title": "Задача 2. Измени существующий репозиторий"
+      },
+      {
+       "id": "exam-branch",
+       "title": "Задача 3. Новая функция в отдельной ветке"
+      },
+      {
+       "id": "exam-conflict",
+       "title": "Задача 4. Реши конфликт слияния"
+      },
+      {
+       "id": "exam-fork-pr",
+       "title": "Задача 5. Fork и Pull Request"
+      },
+      {
+       "id": "exam-upstream",
+       "title": "Задача 6. Подтяни изменения из upstream"
+      },
+      {
+       "id": "exam-wrong-file",
+       "title": "Задача 7. Ты закоммитил лишний файл"
+      },
+      {
+       "id": "exam-gist",
+       "title": "Задача 8. Gist с кусочком кода"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Сдай домашку на GitHub",
+     "step": "submit-homework",
+     "text": "Проект C#, .gitignore, README и публичный репозиторий."
+    },
+    {
+     "title": "Проект Hello: чистая история",
+     "step": "hello-task",
+     "text": "Задание преподавателя: .gitignore до первого коммита, три понятных коммита, отправка на GitHub."
+    },
+    {
+     "step": "exam-new",
+     "title": "Задача 1. Новый репозиторий с нуля",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-change",
+     "title": "Задача 2. Измени существующий репозиторий",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-branch",
+     "title": "Задача 3. Новая функция в отдельной ветке",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-conflict",
+     "title": "Задача 4. Реши конфликт слияния",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-fork-pr",
+     "title": "Задача 5. Fork и Pull Request",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-upstream",
+     "title": "Задача 6. Подтяни изменения из upstream",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-wrong-file",
+     "title": "Задача 7. Ты закоммитил лишний файл",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    },
+    {
+     "step": "exam-gist",
+     "title": "Задача 8. Gist с кусочком кода",
+     "text": "Практический экзамен по Git: автопроверка итогового состояния."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "amend",
+     "term": "git commit --amend",
+     "step": "amend"
+    },
+    {
+     "id": "revert",
+     "term": "git revert",
+     "step": "revert"
+    },
+    {
+     "id": "stash",
+     "term": "git stash",
+     "step": "stash"
+    },
+    {
+     "id": "cherry-pick",
+     "term": "git cherry-pick",
+     "step": "cherry-pick"
+    },
+    {
+     "id": "token",
+     "term": "Токен",
+     "step": "auth"
+    },
+    {
+     "id": "gh-cli",
+     "term": "GitHub CLI",
+     "step": "auth"
+    },
+    {
+     "id": "markdown",
+     "term": "Markdown",
+     "step": "markdown"
+    },
+    {
+     "id": "conventional-commits",
+     "term": "Conventional Commits",
+     "step": "messages"
+    },
+    {
+     "id": "squash",
+     "term": "Squash and merge",
+     "step": "merge-methods"
+    },
+    {
+     "id": "label",
+     "term": "Метка задачи",
+     "step": "issues"
+    },
+    {
+     "id": "assignee",
+     "term": "Исполнитель",
+     "step": "issues"
+    },
+    {
+     "id": "github-flow",
+     "term": "GitHub Flow",
+     "step": "github-flow"
+    },
+    {
+     "id": "force-push",
+     "term": "git push --force",
+     "step": "github-flow"
+    },
+    {
+     "id": "watch",
+     "term": "Watch",
+     "step": "github-people"
+    },
+    {
+     "id": "contributor",
+     "term": "Contributor",
+     "step": "github-people"
+    },
+    {
+     "id": "collaborator",
+     "term": "Collaborator",
+     "step": "github-people"
+    },
+    {
+     "id": "license",
+     "term": "Лицензия",
+     "step": "github-people"
+    },
+    {
+     "id": "github-actions",
+     "term": "GitHub Actions",
+     "step": "github-tools"
+    },
+    {
+     "id": "github-pages",
+     "term": "GitHub Pages",
+     "step": "github-tools"
+    },
+    {
+     "id": "github-projects",
+     "term": "Projects",
+     "step": "github-tools"
+    },
+    {
+     "id": "branch-protection",
+     "term": "Защита ветки",
+     "step": "github-tools"
+    },
+    {
+     "id": "github-desktop",
+     "term": "GitHub Desktop",
+     "step": "github-tools"
+    },
+    {
+     "id": "backup",
+     "term": "Резервная копия",
+     "step": "why-github"
+    },
+    {
+     "id": "portfolio",
+     "term": "Портфолио",
+     "step": "why-github"
+    },
+    {
+     "id": "open-source",
+     "term": "Открытый код",
+     "step": "why-github"
+    },
+    {
+     "id": "copilot",
+     "term": "GitHub Copilot",
+     "step": "why-github"
+    },
+    {
+     "id": "api-key",
+     "term": "Ключ API",
+     "step": "git-map"
+    },
+    {
+     "id": "vcs",
+     "term": "Система контроля версий",
+     "step": "why"
+    },
+    {
+     "id": "git",
+     "term": "Git",
+     "step": "git-github"
+    },
+    {
+     "id": "github",
+     "term": "GitHub",
+     "step": "git-github"
+    },
+    {
+     "id": "git-config",
+     "term": "git config",
+     "step": "config"
+    },
+    {
+     "id": "repository",
+     "term": "Репозиторий",
+     "step": "init"
+    },
+    {
+     "id": "dot-git",
+     "term": "Папка .git",
+     "step": "init"
+    },
+    {
+     "id": "working-tree",
+     "term": "Рабочая папка",
+     "step": "zones"
+    },
+    {
+     "id": "staging",
+     "term": "Индекс",
+     "step": "zones"
+    },
+    {
+     "id": "local-repo",
+     "term": "Локальный репозиторий",
+     "step": "zones"
+    },
+    {
+     "id": "remote-repo",
+     "term": "Удалённый репозиторий",
+     "step": "remote"
+    },
+    {
+     "id": "untracked",
+     "term": "untracked",
+     "step": "zones"
+    },
+    {
+     "id": "modified",
+     "term": "modified",
+     "step": "zones"
+    },
+    {
+     "id": "staged",
+     "term": "staged",
+     "step": "zones"
+    },
+    {
+     "id": "committed",
+     "term": "committed",
+     "step": "zones"
+    },
+    {
+     "id": "git-status",
+     "term": "git status",
+     "step": "status"
+    },
+    {
+     "id": "commit",
+     "term": "Коммит",
+     "step": "commit"
+    },
+    {
+     "id": "commit-message",
+     "term": "Сообщение коммита",
+     "step": "commit"
+    },
+    {
+     "id": "hash",
+     "term": "Хеш коммита",
+     "step": "commit"
+    },
+    {
+     "id": "history",
+     "term": "История коммитов",
+     "step": "log"
+    },
+    {
+     "id": "head",
+     "term": "HEAD",
+     "step": "log"
+    },
+    {
+     "id": "diff",
+     "term": "diff",
+     "step": "diff"
+    },
+    {
+     "id": "restore",
+     "term": "git restore",
+     "step": "restore"
+    },
+    {
+     "id": "reset",
+     "term": "git reset",
+     "step": "reset"
+    },
+    {
+     "id": "gitignore",
+     "term": ".gitignore",
+     "step": "gitignore"
+    },
+    {
+     "id": "gh-account",
+     "term": "Аккаунт GitHub",
+     "step": "github-site"
+    },
+    {
+     "id": "public-private",
+     "term": "Публичный и закрытый репозиторий",
+     "step": "github-site"
+    },
+    {
+     "id": "readme",
+     "term": "README.md",
+     "step": "push-again"
+    },
+    {
+     "id": "star",
+     "term": "Звезда на GitHub",
+     "step": "github-site"
+    },
+    {
+     "id": "origin",
+     "term": "origin",
+     "step": "remote"
+    },
+    {
+     "id": "repo-url",
+     "term": "URL репозитория",
+     "step": "remote"
+    },
+    {
+     "id": "ssh",
+     "term": "SSH",
+     "step": "remote"
+    },
+    {
+     "id": "push",
+     "term": "git push",
+     "step": "push"
+    },
+    {
+     "id": "pull",
+     "term": "git pull",
+     "step": "fetch-pull"
+    },
+    {
+     "id": "fetch",
+     "term": "git fetch",
+     "step": "fetch-pull"
+    },
+    {
+     "id": "clone",
+     "term": "git clone",
+     "step": "clone"
+    },
+    {
+     "id": "branch",
+     "term": "Ветка",
+     "step": "branches"
+    },
+    {
+     "id": "main-branch",
+     "term": "main (master)",
+     "step": "branches"
+    },
+    {
+     "id": "merge",
+     "term": "Слияние",
+     "step": "merge"
+    },
+    {
+     "id": "fast-forward",
+     "term": "Fast-forward",
+     "step": "merge"
+    },
+    {
+     "id": "merge-conflict",
+     "term": "Конфликт слияния",
+     "step": "conflict"
+    },
+    {
+     "id": "conflict-markers",
+     "term": "Маркеры конфликта",
+     "step": "conflict"
+    },
+    {
+     "id": "rebase",
+     "term": "git rebase",
+     "step": "rebase"
+    },
+    {
+     "id": "pull-request",
+     "term": "Pull Request",
+     "step": "pull-request"
+    },
+    {
+     "id": "review",
+     "term": "Ревью",
+     "step": "pull-request"
+    },
+    {
+     "id": "issue",
+     "term": "Issue",
+     "step": "issues"
+    },
+    {
+     "id": "fork",
+     "term": "Форк",
+     "step": "fork"
+    },
+    {
+     "id": "upstream",
+     "term": "upstream",
+     "step": "upstream"
+    },
+    {
+     "id": "gist",
+     "term": "Gist",
+     "step": "gist"
+    },
+    {
+     "id": "tag",
+     "term": "Тег",
+     "step": "tags"
+    },
+    {
+     "id": "release",
+     "term": "Релиз",
+     "step": "tags"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "03-first-program.json",
+   "id": "first-program",
+   "number": 3,
+   "title": "Первая программа на C#",
+   "summary": "Создаём проект, разбираем каждую строку, учимся выводить текст и спрашивать имя.",
+   "sections": [
+    {
+     "title": "Проект и запуск",
+     "steps": [
+      {
+       "id": "ide",
+       "title": "Где писать код: IDE"
+      },
+      {
+       "id": "new-project",
+       "title": "Создать проект: dotnet new console"
+      },
+      {
+       "id": "run",
+       "title": "Запустить: dotnet run"
+      }
+     ]
+    },
+    {
+     "title": "Как устроена программа",
+     "steps": [
+      {
+       "id": "skeleton",
+       "title": "Скелет программы"
+      },
+      {
+       "id": "short-form",
+       "title": "Короткая запись"
+      },
+      {
+       "id": "writeline",
+       "title": "Вывод на экран: Console.WriteLine"
+      },
+      {
+       "id": "write",
+       "title": "Write и WriteLine"
+      },
+      {
+       "id": "comments",
+       "title": "Комментарии"
+      }
+     ]
+    },
+    {
+     "title": "Программа спрашивает",
+     "steps": [
+      {
+       "id": "readline",
+       "title": "Ввод: Console.ReadLine"
+      },
+      {
+       "id": "greet",
+       "title": "Практика: программа здоровается"
+      }
+     ]
+    },
+    {
+     "title": "Ошибки: это нормально",
+     "steps": [
+      {
+       "id": "compile-errors",
+       "title": "Ошибка компиляции и как её читать"
+      },
+      {
+       "id": "typical-errors",
+       "title": "Самые частые ошибки новичка"
+      },
+      {
+       "id": "fix",
+       "title": "Практика: почини программу"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Программа здоровается",
+     "step": "greet",
+     "text": "Спросить имя и поздороваться с человеком."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "project",
+     "term": "Проект",
+     "step": "new-project"
+    },
+    {
+     "id": "csproj",
+     "term": "Файл .csproj",
+     "step": "new-project"
+    },
+    {
+     "id": "run",
+     "term": "Запуск программы",
+     "step": "run"
+    },
+    {
+     "id": "namespace",
+     "term": "Пространство имён",
+     "step": "skeleton"
+    },
+    {
+     "id": "class",
+     "term": "Класс",
+     "step": "skeleton"
+    },
+    {
+     "id": "main",
+     "term": "Метод Main",
+     "step": "skeleton"
+    },
+    {
+     "id": "console-class",
+     "term": "Console",
+     "step": "writeline"
+    },
+    {
+     "id": "semicolon",
+     "term": "Точка с запятой",
+     "step": "writeline"
+    },
+    {
+     "id": "case-sensitive",
+     "term": "Регистр букв",
+     "step": "writeline"
+    },
+    {
+     "id": "comment",
+     "term": "Комментарий",
+     "step": "comments"
+    },
+    {
+     "id": "compile-error",
+     "term": "Ошибка компиляции",
+     "step": "compile-errors"
+    },
+    {
+     "id": "runtime-error",
+     "term": "Ошибка выполнения",
+     "step": "typical-errors"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "04-variables.json",
+   "id": "variables",
+   "number": 4,
+   "title": "Переменные и типы данных",
+   "summary": "Учимся запоминать числа и текст, выбирать тип и превращать один тип в другой.",
+   "sections": [
+    {
+     "title": "Переменные",
+     "steps": [
+      {
+       "id": "variable",
+       "title": "Что такое переменная"
+      },
+      {
+       "id": "declare",
+       "title": "Объявить и присвоить"
+      },
+      {
+       "id": "naming",
+       "title": "Как называть переменные"
+      }
+     ]
+    },
+    {
+     "title": "Типы данных",
+     "steps": [
+      {
+       "id": "integers",
+       "title": "Целые числа: int и long"
+      },
+      {
+       "id": "reals",
+       "title": "Дробные числа: float, double, decimal"
+      },
+      {
+       "id": "other-types",
+       "title": "Текст, символ и логика"
+      },
+      {
+       "id": "var",
+       "title": "var: пусть тип определит компилятор"
+      },
+      {
+       "id": "const",
+       "title": "Константа: значение, которое не меняется"
+      },
+      {
+       "id": "interpolation",
+       "title": "Вставить переменную в текст: $"
+      },
+      {
+       "id": "types-practice",
+       "title": "Практика: анкета"
+      }
+     ]
+    },
+    {
+     "title": "Превращение типов",
+     "steps": [
+      {
+       "id": "implicit",
+       "title": "Неявное приведение: само"
+      },
+      {
+       "id": "explicit",
+       "title": "Явное приведение: (int)"
+      },
+      {
+       "id": "parse",
+       "title": "Текст в число: int.Parse и Convert.ToInt32"
+      },
+      {
+       "id": "format-error",
+       "title": "Если ввели не число"
+      },
+      {
+       "id": "age-practice",
+       "title": "Практика: возраст через год"
+      },
+      {
+       "id": "swap",
+       "title": "Практика: поменять значения местами"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Возраст через год",
+     "step": "age-practice",
+     "text": "Прочитать число, посчитать, вывести."
+    },
+    {
+     "title": "Поменять значения местами",
+     "step": "swap",
+     "text": "Обмен через временную переменную."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "const",
+     "term": "Константа",
+     "step": "const"
+    },
+    {
+     "id": "interpolation",
+     "term": "Интерполяция строк",
+     "step": "interpolation"
+    },
+    {
+     "id": "variable",
+     "term": "Переменная",
+     "step": "variable"
+    },
+    {
+     "id": "data-type",
+     "term": "Тип данных",
+     "step": "variable"
+    },
+    {
+     "id": "declaration",
+     "term": "Объявление переменной",
+     "step": "declare"
+    },
+    {
+     "id": "assignment",
+     "term": "Присваивание",
+     "step": "declare"
+    },
+    {
+     "id": "camel-case",
+     "term": "camelCase",
+     "step": "naming"
+    },
+    {
+     "id": "int",
+     "term": "int",
+     "step": "integers"
+    },
+    {
+     "id": "long",
+     "term": "long",
+     "step": "integers"
+    },
+    {
+     "id": "overflow",
+     "term": "Переполнение",
+     "step": "integers"
+    },
+    {
+     "id": "double",
+     "term": "double",
+     "step": "reals"
+    },
+    {
+     "id": "decimal",
+     "term": "decimal",
+     "step": "reals"
+    },
+    {
+     "id": "float",
+     "term": "float",
+     "step": "reals"
+    },
+    {
+     "id": "string",
+     "term": "string",
+     "step": "other-types"
+    },
+    {
+     "id": "char",
+     "term": "char",
+     "step": "other-types"
+    },
+    {
+     "id": "bool",
+     "term": "bool",
+     "step": "other-types"
+    },
+    {
+     "id": "var",
+     "term": "var",
+     "step": "var"
+    },
+    {
+     "id": "type-casting",
+     "term": "Приведение типов",
+     "step": "implicit"
+    },
+    {
+     "id": "parse",
+     "term": "Разбор строки",
+     "step": "parse"
+    },
+    {
+     "id": "temp-variable",
+     "term": "Временная переменная",
+     "step": "swap"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "05-operators.json",
+   "id": "operators",
+   "number": 5,
+   "title": "Операторы",
+   "summary": "Считаем, сравниваем, проверяем чётность и собираем калькулятор.",
+   "sections": [
+    {
+     "title": "Арифметика",
+     "steps": [
+      {
+       "id": "arithmetic",
+       "title": "Пять действий"
+      },
+      {
+       "id": "division",
+       "title": "Деление int и double"
+      },
+      {
+       "id": "remainder",
+       "title": "Остаток от деления: %"
+      },
+      {
+       "id": "even",
+       "title": "Чётное или нечётное: % 2"
+      }
+     ]
+    },
+    {
+     "title": "Присваивание",
+     "steps": [
+      {
+       "id": "compound",
+       "title": "Короткая запись: +=, -=, *=, /=, %="
+      },
+      {
+       "id": "increment",
+       "title": "Плюс один: ++ и --"
+      }
+     ]
+    },
+    {
+     "title": "Сравнение и логика",
+     "steps": [
+      {
+       "id": "comparison",
+       "title": "Сравнения"
+      },
+      {
+       "id": "logic",
+       "title": "Логика: и, или, не"
+      },
+      {
+       "id": "precedence",
+       "title": "Кто первый: приоритет"
+      },
+      {
+       "id": "bitwise",
+       "title": "Битовые операции: узнать в лицо"
+      }
+     ]
+    },
+    {
+     "title": "Практика",
+     "steps": [
+      {
+       "id": "calculator",
+       "title": "Калькулятор"
+      },
+      {
+       "id": "is-even",
+       "title": "Чётное ли число"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Калькулятор",
+     "step": "calculator",
+     "text": "Пять действий с двумя числами, деление с дробной частью."
+    },
+    {
+     "title": "Чётное ли число",
+     "step": "is-even",
+     "text": "Проверка через остаток от деления."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "bitwise",
+     "term": "Битовые операции",
+     "step": "bitwise"
+    },
+    {
+     "id": "operator",
+     "term": "Оператор",
+     "step": "arithmetic"
+    },
+    {
+     "id": "arithmetic",
+     "term": "Арифметические операторы",
+     "step": "arithmetic"
+    },
+    {
+     "id": "integer-division",
+     "term": "Целочисленное деление",
+     "step": "division"
+    },
+    {
+     "id": "remainder",
+     "term": "Остаток от деления",
+     "step": "remainder"
+    },
+    {
+     "id": "even",
+     "term": "Чётное число",
+     "step": "even"
+    },
+    {
+     "id": "compound",
+     "term": "Составное присваивание",
+     "step": "compound"
+    },
+    {
+     "id": "increment",
+     "term": "Инкремент",
+     "step": "increment"
+    },
+    {
+     "id": "decrement",
+     "term": "Декремент",
+     "step": "increment"
+    },
+    {
+     "id": "comparison",
+     "term": "Операторы сравнения",
+     "step": "comparison"
+    },
+    {
+     "id": "logical",
+     "term": "Логические операторы",
+     "step": "logic"
+    },
+    {
+     "id": "precedence",
+     "term": "Приоритет операторов",
+     "step": "precedence"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "06-conditions.json",
+   "id": "conditions",
+   "number": 6,
+   "title": "Условия",
+   "summary": "Программа учится выбирать: if, else, else if и switch.",
+   "sections": [
+    {
+     "title": "if и else",
+     "steps": [
+      {
+       "id": "if",
+       "title": "Если: if"
+      },
+      {
+       "id": "else",
+       "title": "Иначе: else"
+      },
+      {
+       "id": "mistakes",
+       "title": "Три ловушки"
+      },
+      {
+       "id": "max",
+       "title": "Практика: большее из двух"
+      }
+     ]
+    },
+    {
+     "title": "Много вариантов",
+     "steps": [
+      {
+       "id": "else-if",
+       "title": "Лестница: else if"
+      },
+      {
+       "id": "grade",
+       "title": "Практика: оценка по баллам"
+      },
+      {
+       "id": "nested",
+       "title": "Условие внутри условия"
+      },
+      {
+       "id": "switch",
+       "title": "Выбор из списка: switch"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Большее из двух чисел",
+     "step": "max",
+     "text": "Условие if и else."
+    },
+    {
+     "title": "Оценка по баллам",
+     "step": "grade",
+     "text": "Лестница else if, важны границы."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "condition",
+     "term": "Условие",
+     "step": "if"
+    },
+    {
+     "id": "if",
+     "term": "if",
+     "step": "if"
+    },
+    {
+     "id": "else",
+     "term": "else",
+     "step": "else"
+    },
+    {
+     "id": "else-if",
+     "term": "else if",
+     "step": "else-if"
+    },
+    {
+     "id": "block",
+     "term": "Блок кода",
+     "step": "if"
+    },
+    {
+     "id": "diamond",
+     "term": "Ромб на блок-схеме",
+     "step": "if"
+    },
+    {
+     "id": "nested",
+     "term": "Вложенность",
+     "step": "nested"
+    },
+    {
+     "id": "switch",
+     "term": "switch",
+     "step": "switch"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "07-algorithms.json",
+   "id": "algorithms",
+   "number": 7,
+   "title": "Алгоритмы и блок-схемы",
+   "summary": "Учимся продумывать решение до кода и рисовать его блок-схемой.",
+   "sections": [
+    {
+     "title": "Алгоритм",
+     "steps": [
+      {
+       "id": "algorithm",
+       "title": "Что такое алгоритм"
+      },
+      {
+       "id": "properties",
+       "title": "Пять свойств алгоритма"
+      },
+      {
+       "id": "properties-check",
+       "title": "Проверь себя"
+      },
+      {
+       "id": "describe",
+       "title": "Четыре способа записать алгоритм"
+      },
+      {
+       "id": "pseudocode",
+       "title": "Псевдокод: почти программа"
+      }
+     ]
+    },
+    {
+     "title": "Блок-схемы",
+     "steps": [
+      {
+       "id": "shapes",
+       "title": "Из чего состоит блок-схема"
+      },
+      {
+       "id": "linear",
+       "title": "Линейный алгоритм"
+      },
+      {
+       "id": "branching",
+       "title": "Разветвляющийся алгоритм"
+      },
+      {
+       "id": "cyclic",
+       "title": "Циклический алгоритм"
+      },
+      {
+       "id": "read-flow",
+       "title": "Прочитай схему"
+      },
+      {
+       "id": "trace-flow",
+       "title": "Проверить схему без компьютера"
+      },
+      {
+       "id": "az-words",
+       "title": "Слова преподавателя"
+      },
+      {
+       "id": "drawio",
+       "title": "Как рисовать в draw.io"
+      }
+     ]
+    },
+    {
+     "title": "Рисуем в draw.io",
+     "steps": [
+      {
+       "id": "drawio-first",
+       "title": "Первая схема в draw.io"
+      },
+      {
+       "id": "drawio-branch",
+       "title": "Ромб: положительное ли число"
+      },
+      {
+       "id": "drawio-max",
+       "title": "От псевдокода к схеме: большее из двух"
+      },
+      {
+       "id": "drawio-loop",
+       "title": "Цикл и сдача на GitHub"
+      }
+     ]
+    },
+    {
+     "title": "Ещё практика",
+     "steps": [
+      {
+       "id": "build-linear",
+       "title": "Собери линейную схему"
+      },
+      {
+       "id": "build-branch",
+       "title": "Построй схему с ромбом"
+      },
+      {
+       "id": "build-loop",
+       "title": "Домашнее задание: схема с циклом"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Блок-схема суммы от 1 до n",
+     "step": "build-loop",
+     "text": "Собрать схему с циклом в редакторе и проверить на примерах."
+    },
+    {
+     "title": "Схемы из draw.io на GitHub",
+     "step": "drawio-loop",
+     "text": "Нарисовать цикл, сохранить .drawio и PNG, закоммитить и отправить."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "pseudocode",
+     "term": "Псевдокод",
+     "step": "describe"
+    },
+    {
+     "id": "trace-check",
+     "term": "Трассировка",
+     "step": "trace-flow"
+    },
+    {
+     "id": "algorithm",
+     "term": "Алгоритм",
+     "step": "algorithm"
+    },
+    {
+     "id": "algorithm-properties",
+     "term": "Свойства алгоритма",
+     "step": "properties"
+    },
+    {
+     "id": "flowchart",
+     "term": "Блок-схема",
+     "step": "shapes"
+    },
+    {
+     "id": "terminal-block",
+     "term": "Блок «Начало / Конец»",
+     "step": "shapes"
+    },
+    {
+     "id": "io-block",
+     "term": "Блок ввода и вывода",
+     "step": "shapes"
+    },
+    {
+     "id": "process-block",
+     "term": "Блок действия",
+     "step": "shapes"
+    },
+    {
+     "id": "flow-arrow",
+     "term": "Стрелка",
+     "step": "shapes"
+    },
+    {
+     "id": "linear",
+     "term": "Линейный алгоритм",
+     "step": "linear"
+    },
+    {
+     "id": "branching",
+     "term": "Разветвляющийся алгоритм",
+     "step": "branching"
+    },
+    {
+     "id": "cyclic",
+     "term": "Циклический алгоритм",
+     "step": "cyclic"
+    },
+    {
+     "id": "drawio",
+     "term": "draw.io",
+     "step": "drawio"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "08-loops.json",
+   "id": "loops",
+   "number": 8,
+   "title": "Циклы",
+   "summary": "for, while и do-while: повторяем действия, считаем суммы и не боимся ошибки на единицу.",
+   "sections": [
+    {
+     "title": "Цикл for",
+     "steps": [
+      {
+       "id": "why-loops",
+       "title": "Зачем нужны циклы"
+      },
+      {
+       "id": "for",
+       "title": "Устройство for"
+      },
+      {
+       "id": "steps",
+       "title": "Другой шаг и обратный счёт"
+      },
+      {
+       "id": "sum",
+       "title": "Накопить сумму"
+      },
+      {
+       "id": "trace-sum",
+       "title": "Посчитай вручную: таблица трассировки"
+      },
+      {
+       "id": "sum-practice",
+       "title": "Практика: сумма от 1 до n"
+      },
+      {
+       "id": "filter",
+       "title": "Условие внутри цикла"
+      }
+     ]
+    },
+    {
+     "title": "while и do-while",
+     "steps": [
+      {
+       "id": "while",
+       "title": "Пока верно: while"
+      },
+      {
+       "id": "do-while",
+       "title": "Сначала сделай, потом спроси: do-while"
+      },
+      {
+       "id": "compare",
+       "title": "Какой цикл выбрать"
+      },
+      {
+       "id": "break-continue",
+       "title": "break и continue"
+      },
+      {
+       "id": "nested-loops",
+       "title": "Цикл в цикле"
+      }
+     ]
+    },
+    {
+     "title": "Ошибки в циклах",
+     "steps": [
+      {
+       "id": "infinite",
+       "title": "Бесконечный цикл"
+      },
+      {
+       "id": "off-by-one",
+       "title": "Ошибка на единицу и границы"
+      },
+      {
+       "id": "reversed",
+       "title": "Если первое число больше второго"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Сумма от 1 до n",
+     "step": "sum-practice",
+     "text": "Цикл for и накопление суммы."
+    },
+    {
+     "title": "Прямоугольник из звёздочек",
+     "step": "nested-loops",
+     "text": "Вложенные циклы."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "loop",
+     "term": "Цикл",
+     "step": "why-loops"
+    },
+    {
+     "id": "loop-body",
+     "term": "Тело цикла",
+     "step": "why-loops"
+    },
+    {
+     "id": "iteration",
+     "term": "Итерация",
+     "step": "why-loops"
+    },
+    {
+     "id": "for",
+     "term": "for",
+     "step": "for"
+    },
+    {
+     "id": "counter",
+     "term": "Счётчик",
+     "step": "for"
+    },
+    {
+     "id": "accumulator",
+     "term": "Накопитель",
+     "step": "sum"
+    },
+    {
+     "id": "trace-table",
+     "term": "Таблица трассировки",
+     "step": "trace-sum"
+    },
+    {
+     "id": "while",
+     "term": "while",
+     "step": "while"
+    },
+    {
+     "id": "do-while",
+     "term": "do-while",
+     "step": "do-while"
+    },
+    {
+     "id": "break",
+     "term": "break",
+     "step": "break-continue"
+    },
+    {
+     "id": "continue",
+     "term": "continue",
+     "step": "break-continue"
+    },
+    {
+     "id": "infinite-loop",
+     "term": "Бесконечный цикл",
+     "step": "infinite"
+    },
+    {
+     "id": "off-by-one",
+     "term": "Ошибка на единицу",
+     "step": "off-by-one"
+    },
+    {
+     "id": "bounds",
+     "term": "Границы диапазона",
+     "step": "off-by-one"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "09-practice-loops.json",
+   "id": "practice-loops",
+   "number": 9,
+   "title": "Практика: домашка по циклам",
+   "summary": "Четыре задачи. Каждую сначала считаем руками, потом рисуем, потом пишем код.",
+   "sections": [
+    {
+     "title": "Как решать",
+     "steps": [
+      {
+       "id": "plan",
+       "title": "План для любой задачи"
+      },
+      {
+       "id": "warmup",
+       "title": "Разминка: думаем как компьютер"
+      }
+     ]
+    },
+    {
+     "title": "Задача 1. Сумма между числами",
+     "steps": [
+      {
+       "id": "t1-manual",
+       "title": "Задача 1: считаем руками"
+      },
+      {
+       "id": "t1-flow",
+       "title": "Задача 1: блок-схема"
+      },
+      {
+       "id": "t1-code",
+       "title": "Задача 1: пишем код"
+      },
+      {
+       "id": "t1-review",
+       "title": "Задача 1: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 2. Сколько чётных",
+     "steps": [
+      {
+       "id": "t2-manual",
+       "title": "Задача 2: считаем руками"
+      },
+      {
+       "id": "t2-flow",
+       "title": "Задача 2: блок-схема"
+      },
+      {
+       "id": "t2-code",
+       "title": "Задача 2: пишем код"
+      },
+      {
+       "id": "t2-review",
+       "title": "Задача 2: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 3. Нечётные до 100",
+     "steps": [
+      {
+       "id": "t3-manual",
+       "title": "Задача 3: считаем руками"
+      },
+      {
+       "id": "t3-flow",
+       "title": "Задача 3: блок-схема"
+      },
+      {
+       "id": "t3-code",
+       "title": "Задача 3: пишем код"
+      },
+      {
+       "id": "t3-review",
+       "title": "Задача 3: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 4. Две суммы и произведение",
+     "steps": [
+      {
+       "id": "t4-manual",
+       "title": "Задача 4: считаем руками"
+      },
+      {
+       "id": "t4-flow",
+       "title": "Задача 4: блок-схема"
+      },
+      {
+       "id": "t4-code",
+       "title": "Задача 4: пишем код"
+      },
+      {
+       "id": "t4-review",
+       "title": "Задача 4: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Закрепление",
+     "steps": [
+      {
+       "id": "strict",
+       "title": "Вариант «строго между»"
+      },
+      {
+       "id": "hand-in",
+       "title": "Сдай домашку на GitHub"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "1. Сумма чисел между m и n",
+     "step": "t1-code",
+     "text": "Границы включаются, числа могут идти в любом порядке."
+    },
+    {
+     "title": "2. Количество чётных между a и b",
+     "step": "t2-code",
+     "text": "Считаем штуки, а не сумму."
+    },
+    {
+     "title": "3. Сумма нечётных от n до 100",
+     "step": "t3-code",
+     "text": "Учти случай, когда n больше 100."
+    },
+    {
+     "title": "4. Сумма нечётных, сумма чётных и их произведение",
+     "step": "t4-code",
+     "text": "Две копилки и тип long."
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "10-functions.json",
+   "id": "functions",
+   "number": 10,
+   "title": "Функции и модули",
+   "summary": "Как вынести код в функцию, передать ей данные, получить ответ и разложить программу по файлам.",
+   "sections": [
+    {
+     "title": "Функция: код с именем",
+     "steps": [
+      {
+       "id": "what",
+       "title": "Что такое функция"
+      },
+      {
+       "id": "call",
+       "title": "Вызов: зашли и вернулись"
+      },
+      {
+       "id": "params",
+       "title": "Параметры: что функция получает"
+      },
+      {
+       "id": "return",
+       "title": "return: отдать ответ"
+      },
+      {
+       "id": "void",
+       "title": "void: сделать и ничего не вернуть"
+      }
+     ]
+    },
+    {
+     "title": "Пишем функции правильно",
+     "steps": [
+      {
+       "id": "dry",
+       "title": "DRY: не повторяйся"
+      },
+      {
+       "id": "scope",
+       "title": "У функции свои переменные"
+      },
+      {
+       "id": "types",
+       "title": "Какой тип вернуть"
+      },
+      {
+       "id": "chain",
+       "title": "Функция вызывает функцию"
+      },
+      {
+       "id": "arrow",
+       "title": "Короткая запись =>"
+      },
+      {
+       "id": "mistakes",
+       "title": "Частые ошибки"
+      }
+     ]
+    },
+    {
+     "title": "Модули: программа из частей",
+     "steps": [
+      {
+       "id": "modules",
+       "title": "Зачем делить программу"
+      },
+      {
+       "id": "own-class",
+       "title": "Функции в своём классе"
+      },
+      {
+       "id": "public-private",
+       "title": "public и private"
+      },
+      {
+       "id": "two-files",
+       "title": "Модуль в отдельном файле"
+      },
+      {
+       "id": "namespace",
+       "title": "namespace и using"
+      },
+      {
+       "id": "ready",
+       "title": "Готовые модули: Math, Random, DateTime"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "function",
+     "term": "Функция",
+     "step": "what"
+    },
+    {
+     "id": "return-type",
+     "term": "Тип результата",
+     "step": "what"
+    },
+    {
+     "id": "function-call",
+     "term": "Вызов функции",
+     "step": "call"
+    },
+    {
+     "id": "parameter",
+     "term": "Параметр",
+     "step": "params"
+    },
+    {
+     "id": "argument",
+     "term": "Аргумент",
+     "step": "params"
+    },
+    {
+     "id": "return",
+     "term": "return",
+     "step": "return"
+    },
+    {
+     "id": "void",
+     "term": "void",
+     "step": "void"
+    },
+    {
+     "id": "dry",
+     "term": "DRY",
+     "step": "dry"
+    },
+    {
+     "id": "scope",
+     "term": "Область видимости",
+     "step": "scope"
+    },
+    {
+     "id": "expression-body",
+     "term": "Короткая запись =>",
+     "step": "arrow"
+    },
+    {
+     "id": "modular-programming",
+     "term": "Модульное программирование",
+     "step": "modules"
+    },
+    {
+     "id": "module",
+     "term": "Модуль",
+     "step": "modules"
+    },
+    {
+     "id": "static",
+     "term": "static",
+     "step": "own-class"
+    },
+    {
+     "id": "public",
+     "term": "public",
+     "step": "public-private"
+    },
+    {
+     "id": "private",
+     "term": "private",
+     "step": "public-private"
+    },
+    {
+     "id": "using",
+     "term": "using",
+     "step": "namespace"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "11-homework-functions.json",
+   "id": "homework-functions",
+   "number": 11,
+   "title": "Домашка: функции с числами",
+   "summary": "Задачи 1–7 и 10 из Classroom. К каждой: объяснение на другом примере, тренировка, твоё решение и разбор.",
+   "sections": [
+    {
+     "title": "Как работать",
+     "steps": [
+      {
+       "id": "start",
+       "title": "Четыре шага к каждой задаче"
+      },
+      {
+       "id": "borders",
+       "title": "Договоримся о границах"
+      }
+     ]
+    },
+    {
+     "title": "Задача 1. Произведение от 1 до m",
+     "steps": [
+      {
+       "id": "h1-learn",
+       "title": "Приём: копилка для умножения"
+      },
+      {
+       "id": "h1-try",
+       "title": "Тренировка: заполни таблицу"
+      },
+      {
+       "id": "h1-code",
+       "title": "Задача 1: сделай сам"
+      },
+      {
+       "id": "h1-review",
+       "title": "Задача 1: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 10. Факториал",
+     "steps": [
+      {
+       "id": "h10-learn",
+       "title": "Приём: вызвать готовую функцию"
+      },
+      {
+       "id": "h10-code",
+       "title": "Задача 10: сделай сам"
+      },
+      {
+       "id": "h10-review",
+       "title": "Задача 10: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 2. Сумма между n и m",
+     "steps": [
+      {
+       "id": "h2-learn",
+       "title": "Приём: числа в любом порядке"
+      },
+      {
+       "id": "h2-try",
+       "title": "Тренировка: сколько чисел"
+      },
+      {
+       "id": "h2-code",
+       "title": "Задача 2: сделай сам"
+      },
+      {
+       "id": "h2-review",
+       "title": "Задача 2: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 3. Сколько чётных",
+     "steps": [
+      {
+       "id": "h3-learn",
+       "title": "Приём: считать по условию"
+      },
+      {
+       "id": "h3-try",
+       "title": "Тренировка: что меняется"
+      },
+      {
+       "id": "h3-code",
+       "title": "Задача 3: сделай сам"
+      },
+      {
+       "id": "h3-review",
+       "title": "Задача 3: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 4. Сколько нечётных",
+     "steps": [
+      {
+       "id": "h4-learn",
+       "title": "Приём: проверка «не делится»"
+      },
+      {
+       "id": "h4-code",
+       "title": "Задача 4: сделай сам"
+      },
+      {
+       "id": "h4-review",
+       "title": "Задача 4: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 5. Сумма нечётных",
+     "steps": [
+      {
+       "id": "h5-learn",
+       "title": "Приём: складывать по условию"
+      },
+      {
+       "id": "h5-code",
+       "title": "Задача 5: сделай сам"
+      },
+      {
+       "id": "h5-review",
+       "title": "Задача 5: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 6. Произведение чётных",
+     "steps": [
+      {
+       "id": "h6-learn",
+       "title": "Приём: шагать через числа"
+      },
+      {
+       "id": "h6-try",
+       "title": "Тренировка: какие числа берёт цикл"
+      },
+      {
+       "id": "h6-code",
+       "title": "Задача 6: сделай сам"
+      },
+      {
+       "id": "h6-review",
+       "title": "Задача 6: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 7. Простое или составное",
+     "steps": [
+      {
+       "id": "h7-learn",
+       "title": "Приём: нашёл и сразу вышел"
+      },
+      {
+       "id": "h7-try",
+       "title": "Тренировка: что такое простое число"
+      },
+      {
+       "id": "h7-code",
+       "title": "Задача 7: сделай сам"
+      },
+      {
+       "id": "h7-review",
+       "title": "Задача 7: разбор"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "1. Произведение чисел от 1 до m",
+     "step": "h1-code",
+     "text": "Копилка с единицы и тип `long`."
+    },
+    {
+     "title": "2. Сумма чисел между n и m",
+     "step": "h2-code",
+     "text": "Числа могут идти в любом порядке."
+    },
+    {
+     "title": "3. Количество чётных между n и m",
+     "step": "h3-code",
+     "text": "Считаем штуки: `say++`."
+    },
+    {
+     "title": "4. Количество нечётных, n < m",
+     "step": "h4-code",
+     "text": "Проверка через `!= 0`."
+    },
+    {
+     "title": "5. Сумма нечётных, n < m",
+     "step": "h5-code",
+     "text": "Складываем сами числа."
+    },
+    {
+     "title": "6. Произведение чётных от 1 до m",
+     "step": "h6-code",
+     "text": "Шаг цикла 2."
+    },
+    {
+     "title": "7. Простое или составное число",
+     "step": "h7-code",
+     "text": "Ранний выход из цикла."
+    },
+    {
+     "title": "10. Факториал числа",
+     "step": "h10-code",
+     "text": "Вызываем готовую функцию."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "product-accumulator",
+     "term": "Копилка для умножения",
+     "step": "h1-learn"
+    },
+    {
+     "id": "factorial",
+     "term": "Факториал",
+     "step": "h10-learn"
+    },
+    {
+     "id": "early-return",
+     "term": "Ранний выход",
+     "step": "h7-learn"
+    },
+    {
+     "id": "prime",
+     "term": "Простое число",
+     "step": "h7-try"
+    },
+    {
+     "id": "composite",
+     "term": "Составное число",
+     "step": "h7-try"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "12-arrays.json",
+   "id": "arrays",
+   "number": 12,
+   "title": "Массивы и структуры данных",
+   "summary": "Много значений под одним именем: массив, список, стек, очередь, словарь, дерево. И как запоминать ответы, чтобы не считать дважды.",
+   "sections": [
+    {
+     "title": "Массив",
+     "steps": [
+      {
+       "id": "what",
+       "title": "Ряд ячеек под одним именем"
+      },
+      {
+       "id": "create",
+       "title": "Создать и изменить"
+      },
+      {
+       "id": "borders",
+       "title": "Выход за границу"
+      },
+      {
+       "id": "read",
+       "title": "Прочитать массив с клавиатуры"
+      }
+     ]
+    },
+    {
+     "title": "Пройти массив",
+     "steps": [
+      {
+       "id": "for",
+       "title": "Цикл for по индексам"
+      },
+      {
+       "id": "foreach",
+       "title": "foreach: просто каждый элемент"
+      },
+      {
+       "id": "param",
+       "title": "Массив в функцию"
+      },
+      {
+       "id": "ready",
+       "title": "Готовые команды"
+      }
+     ]
+    },
+    {
+     "title": "Список и скорость",
+     "steps": [
+      {
+       "id": "list",
+       "title": "List: массив, который растёт"
+      },
+      {
+       "id": "big-o",
+       "title": "Быстро и медленно: O(1) и O(n)"
+      }
+     ]
+    },
+    {
+     "title": "Стек, очередь, словарь, дерево",
+     "steps": [
+      {
+       "id": "structures",
+       "title": "Зачем разные структуры"
+      },
+      {
+       "id": "stack",
+       "title": "Стек: последний вошёл, первый вышел"
+      },
+      {
+       "id": "queue",
+       "title": "Очередь: первый вошёл, первый вышел"
+      },
+      {
+       "id": "dictionary",
+       "title": "Словарь: ключ и значение"
+      },
+      {
+       "id": "tree",
+       "title": "Дерево: родители и дети"
+      }
+     ]
+    },
+    {
+     "title": "Динамическое программирование",
+     "steps": [
+      {
+       "id": "dp-idea",
+       "title": "Посчитал один раз и запомнил"
+      },
+      {
+       "id": "dp-when",
+       "title": "Два условия"
+      },
+      {
+       "id": "dp-practice",
+       "title": "Практика: лестница"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "array",
+     "term": "Массив",
+     "step": "what"
+    },
+    {
+     "id": "element",
+     "term": "Элемент",
+     "step": "what"
+    },
+    {
+     "id": "index",
+     "term": "Индекс",
+     "step": "what"
+    },
+    {
+     "id": "array-length",
+     "term": "Длина массива",
+     "step": "what"
+    },
+    {
+     "id": "index-out",
+     "term": "Выход за границу массива",
+     "step": "borders"
+    },
+    {
+     "id": "foreach",
+     "term": "foreach",
+     "step": "foreach"
+    },
+    {
+     "id": "list",
+     "term": "List",
+     "step": "list"
+    },
+    {
+     "id": "big-o",
+     "term": "О-большое",
+     "step": "big-o"
+    },
+    {
+     "id": "data-structure",
+     "term": "Структура данных",
+     "step": "structures"
+    },
+    {
+     "id": "stack",
+     "term": "Стек",
+     "step": "stack"
+    },
+    {
+     "id": "lifo",
+     "term": "LIFO",
+     "step": "stack"
+    },
+    {
+     "id": "queue",
+     "term": "Очередь",
+     "step": "queue"
+    },
+    {
+     "id": "fifo",
+     "term": "FIFO",
+     "step": "queue"
+    },
+    {
+     "id": "dictionary",
+     "term": "Словарь",
+     "step": "dictionary"
+    },
+    {
+     "id": "key-value",
+     "term": "Ключ и значение",
+     "step": "dictionary"
+    },
+    {
+     "id": "tree",
+     "term": "Дерево",
+     "step": "tree"
+    },
+    {
+     "id": "dynamic-programming",
+     "term": "Динамическое программирование",
+     "step": "dp-idea"
+    },
+    {
+     "id": "overlapping",
+     "term": "Повторяющиеся подзадачи",
+     "step": "dp-when"
+    },
+    {
+     "id": "optimal-substructure",
+     "term": "Оптимальная подструктура",
+     "step": "dp-when"
+    },
+    {
+     "id": "memoization",
+     "term": "Мемоизация",
+     "step": "dp-when"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "13-homework-arrays.json",
+   "id": "homework-arrays",
+   "number": 13,
+   "title": "Домашка: функции с массивами",
+   "summary": "Задачи 8, 9, 11, 12, 13 и файл Statistika.cs. Потом собираем проект и готовимся отвечать преподавателю.",
+   "sections": [
+    {
+     "title": "Задача 8. Чётные в массиве",
+     "steps": [
+      {
+       "id": "h8-learn",
+       "title": "Приём: посчитать подходящие элементы"
+      },
+      {
+       "id": "h8-try",
+       "title": "Тренировка: элемент или номер"
+      },
+      {
+       "id": "h8-code",
+       "title": "Задача 8: сделай сам"
+      },
+      {
+       "id": "h8-review",
+       "title": "Задача 8: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 9. Произведение из диапазона",
+     "steps": [
+      {
+       "id": "h9-learn",
+       "title": "Приём: число в диапазоне"
+      },
+      {
+       "id": "h9-try",
+       "title": "Тренировка: границы и «и»"
+      },
+      {
+       "id": "h9-code",
+       "title": "Задача 9: сделай сам"
+      },
+      {
+       "id": "h9-review",
+       "title": "Задача 9: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 11. Среднее и Statistika.cs",
+     "steps": [
+      {
+       "id": "h11-learn",
+       "title": "Приём: дробь не должна пропасть"
+      },
+      {
+       "id": "h11-code",
+       "title": "Задача 11: сделай сам"
+      },
+      {
+       "id": "h11-review",
+       "title": "Задача 11: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 12. Самый большой",
+     "steps": [
+      {
+       "id": "h12-learn",
+       "title": "Приём: текущий рекорд"
+      },
+      {
+       "id": "h12-try",
+       "title": "Тренировка: следим за рекордом"
+      },
+      {
+       "id": "h12-code",
+       "title": "Задача 12: сделай сам"
+      },
+      {
+       "id": "h12-review",
+       "title": "Задача 12: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Задача 13. Самый маленький",
+     "steps": [
+      {
+       "id": "h13-learn",
+       "title": "Приём: зеркальная задача"
+      },
+      {
+       "id": "h13-code",
+       "title": "Задача 13: сделай сам"
+      },
+      {
+       "id": "h13-review",
+       "title": "Задача 13: разбор"
+      }
+     ]
+    },
+    {
+     "title": "Собираем и сдаём",
+     "steps": [
+      {
+       "id": "project",
+       "title": "Проект из трёх файлов"
+      },
+      {
+       "id": "defence",
+       "title": "Репетиция защиты"
+      },
+      {
+       "id": "hand-in",
+       "title": "Сдай работу"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "8. Количество чётных в массиве",
+     "step": "h8-code",
+     "text": "`foreach`, условие и счётчик."
+    },
+    {
+     "title": "9. Произведение элементов от 1 до 20",
+     "step": "h9-code",
+     "text": "Два условия через `&&`."
+    },
+    {
+     "title": "11. Среднее арифметическое, класс Statistika",
+     "step": "h11-code",
+     "text": "Дробное деление."
+    },
+    {
+     "title": "12. Самый большой элемент",
+     "step": "h12-code",
+     "text": "Рекорд начинается с `a[0]`."
+    },
+    {
+     "title": "13. Самый маленький элемент",
+     "step": "h13-code",
+     "text": "Тот же приём, другой знак."
+    },
+    {
+     "title": "Собрать проект и сдать",
+     "step": "project",
+     "text": "Три файла: `Program.cs`, `Tapsiriqlar.cs`, `Statistika.cs`."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "current-best",
+     "term": "Текущий рекорд",
+     "step": "h12-learn"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  }
+ ]
+}

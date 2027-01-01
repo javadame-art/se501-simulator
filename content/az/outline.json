@@ -1,0 +1,3222 @@
+{
+ "title": "Software Engineering",
+ "subtitle": "Sıfırdan C#-da proqramlaşdırma",
+ "author": "Mehdiyev Cavad",
+ "lessons": [
+  {
+   "file": "00-computer.json",
+   "id": "computer",
+   "number": 0,
+   "title": "Sıfırdan kompüter",
+   "summary": "Fayllar, qovluqlar, yollar və terminalın ilk əmrləri. Lap əvvəldən başlayırıq.",
+   "sections": [
+    {
+     "title": "Fayllar və qovluqlar",
+     "steps": [
+      {
+       "id": "file",
+       "title": "Fayl nədir"
+      },
+      {
+       "id": "folder",
+       "title": "Qovluq nədir"
+      },
+      {
+       "id": "first-file",
+       "title": "Siçanla qovluq və fayl yarat"
+      },
+      {
+       "id": "extension",
+       "title": "Faylın uzantısı"
+      },
+      {
+       "id": "hidden",
+       "title": "Gizli fayllar"
+      }
+     ]
+    },
+    {
+     "title": "Fayl yolu",
+     "steps": [
+      {
+       "id": "path",
+       "title": "Yol: faylın ünvanı"
+      },
+      {
+       "id": "relative",
+       "title": "Nisbi yol, bir nöqtə və iki nöqtə"
+      },
+      {
+       "id": "path-check",
+       "title": "Yolları yoxlayaq"
+      }
+     ]
+    },
+    {
+     "title": "Terminal",
+     "steps": [
+      {
+       "id": "terminal",
+       "title": "Terminal nədir"
+      },
+      {
+       "id": "open-terminal",
+       "title": "Terminalı lazım olan qovluqda aç"
+      },
+      {
+       "id": "ls",
+       "title": "Qovluqda nə var: ls"
+      },
+      {
+       "id": "cd",
+       "title": "Qovluqlar arasında gəzmək: cd"
+      },
+      {
+       "id": "mkdir",
+       "title": "Qovluq və fayl yaratmaq: mkdir, touch, ni"
+      },
+      {
+       "id": "echo",
+       "title": "Mətn yazmaq və oxumaq: echo, cat"
+      },
+      {
+       "id": "cp-mv",
+       "title": "Kopyalamaq və köçürmək: cp, mv"
+      },
+      {
+       "id": "rm",
+       "title": "Silmək: rm"
+      },
+      {
+       "id": "errors",
+       "title": "Terminal narazıdırsa"
+      },
+      {
+       "id": "tidy",
+       "title": "Böyük praktika: qovluqlarda səliqə"
+      }
+     ]
+    },
+    {
+     "title": "Proqramlar",
+     "steps": [
+      {
+       "id": "program",
+       "title": "Proqram və onun quraşdırılması"
+      },
+      {
+       "id": "editor",
+       "title": "Kod redaktoru"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "file",
+     "term": "Fayl",
+     "step": "file"
+    },
+    {
+     "id": "folder",
+     "term": "Qovluq",
+     "step": "folder"
+    },
+    {
+     "id": "explorer",
+     "term": "Fayl bələdçisi",
+     "step": "folder"
+    },
+    {
+     "id": "extension",
+     "term": "Faylın uzantısı",
+     "step": "extension"
+    },
+    {
+     "id": "hidden-file",
+     "term": "Gizli fayl",
+     "step": "hidden"
+    },
+    {
+     "id": "path",
+     "term": "Fayl yolu",
+     "step": "path"
+    },
+    {
+     "id": "absolute-path",
+     "term": "Mütləq yol",
+     "step": "path"
+    },
+    {
+     "id": "relative-path",
+     "term": "Nisbi yol",
+     "step": "relative"
+    },
+    {
+     "id": "root",
+     "term": "Diskin kökü",
+     "step": "path"
+    },
+    {
+     "id": "home-dir",
+     "term": "Ev qovluğu",
+     "step": "path"
+    },
+    {
+     "id": "cwd",
+     "term": "Cari qovluq",
+     "step": "open-terminal"
+    },
+    {
+     "id": "terminal",
+     "term": "Terminal",
+     "step": "terminal"
+    },
+    {
+     "id": "shell",
+     "term": "Örtük",
+     "step": "terminal"
+    },
+    {
+     "id": "command",
+     "term": "Əmr",
+     "step": "terminal"
+    },
+    {
+     "id": "argument",
+     "term": "Arqument və açar",
+     "step": "params"
+    },
+    {
+     "id": "program",
+     "term": "Proqram",
+     "step": "program"
+    },
+    {
+     "id": "install",
+     "term": "Proqramın quraşdırılması",
+     "step": "program"
+    },
+    {
+     "id": "code-editor",
+     "term": "Kod redaktoru",
+     "step": "editor"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "01-platforms.json",
+   "id": "platforms",
+   "number": 1,
+   "title": "Platformalar və proqramlaşdırma dilləri",
+   "summary": "Kod necə proqrama çevrilir, hansı platformalar və dillər var, C# harada yaşayır.",
+   "sections": [
+    {
+     "title": "Proqram və dil",
+     "steps": [
+      {
+       "id": "language",
+       "title": "Proqramlaşdırma dili nəyə lazımdır"
+      },
+      {
+       "id": "language-check",
+       "title": "Özünü yoxla"
+      }
+     ]
+    },
+    {
+     "title": "Kod necə proqram olur",
+     "steps": [
+      {
+       "id": "compiled",
+       "title": "Kompilyasiya olunan dillər"
+      },
+      {
+       "id": "interpreted",
+       "title": "İnterpretasiya olunan dillər"
+      },
+      {
+       "id": "compiled-check",
+       "title": "Kompilyator, yoxsa interpretator"
+      }
+     ]
+    },
+    {
+     "title": "C# və .NET platforması",
+     "steps": [
+      {
+       "id": "platform",
+       "title": "Platforma nədir"
+      },
+      {
+       "id": "platform-kinds",
+       "title": "Ətrafındakı beş platforma"
+      },
+      {
+       "id": "dotnet",
+       "title": ".NET platforması"
+      },
+      {
+       "id": "jit",
+       "title": "İçəridə nə baş verir: IL, JIT və brauzerin mühərriki"
+      },
+      {
+       "id": "speed-myth",
+       "title": "Mif: kompilyasiya olunan həmişə sürətlidir"
+      },
+      {
+       "id": "cross-platform",
+       "title": "Bir kod, üç sistem"
+      },
+      {
+       "id": "csharp-use",
+       "title": "C# harada işləyir"
+      },
+      {
+       "id": "why-csharp",
+       "title": "Niyə C# və .NET öyrənirik"
+      }
+     ]
+    },
+    {
+     "title": "Tətbiq nədən ibarətdir",
+     "steps": [
+      {
+       "id": "one-service",
+       "title": "Instagram: bir proqramdır, yoxsa müxtəlif?"
+      },
+      {
+       "id": "client-server",
+       "title": "Klient və server, frontend və backend"
+      },
+      {
+       "id": "api",
+       "title": "Onlar necə danışır: API, HTTP və JSON"
+      }
+     ]
+    },
+    {
+     "title": "Dil və platforma necə seçilir",
+     "steps": [
+      {
+       "id": "languages",
+       "title": "Məşhur dillər"
+      },
+      {
+       "id": "relatives",
+       "title": "Qohum dillər"
+      },
+      {
+       "id": "typing",
+       "title": "Statik və dinamik tipləşdirmə"
+      },
+      {
+       "id": "choose",
+       "title": "Əvvəlcə məqsəd, sonra texnologiya"
+      },
+      {
+       "id": "cases",
+       "title": "Təhlil: nə seçmək"
+      },
+      {
+       "id": "product-task",
+       "title": "Qrup tapşırığı: öz məhsulunuzu təhlil edin"
+      }
+     ]
+    },
+    {
+     "title": "Alətlər",
+     "steps": [
+      {
+       "id": "tools",
+       "title": "Proqramçının alətləri"
+      },
+      {
+       "id": "tooling",
+       "title": "Kitabxanalar, freymvorklar və səhv axtarışı"
+      },
+      {
+       "id": "dotnet-terminal",
+       "title": "Terminaldan soruş"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Qrup tapşırığı: məhsulun platformaları və dilləri",
+     "step": "product-task",
+     "text": "Wolt, Kapital Bank və ya YouTube: harada işləyir və nədə yazıla bilərdi."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "os",
+     "term": "Əməliyyat sistemi",
+     "step": "platform"
+    },
+    {
+     "id": "embedded",
+     "term": "Daxili proqram",
+     "step": "platform-kinds"
+    },
+    {
+     "id": "client",
+     "term": "Klient",
+     "step": "client-server"
+    },
+    {
+     "id": "server",
+     "term": "Server",
+     "step": "client-server"
+    },
+    {
+     "id": "frontend",
+     "term": "Frontend",
+     "step": "client-server"
+    },
+    {
+     "id": "backend",
+     "term": "Backend",
+     "step": "client-server"
+    },
+    {
+     "id": "enterprise",
+     "term": "Enterprise",
+     "step": "client-server"
+    },
+    {
+     "id": "api",
+     "term": "API",
+     "step": "api"
+    },
+    {
+     "id": "http",
+     "term": "HTTP",
+     "step": "api"
+    },
+    {
+     "id": "json",
+     "term": "JSON",
+     "step": "api"
+    },
+    {
+     "id": "il",
+     "term": "IL",
+     "step": "jit"
+    },
+    {
+     "id": "runtime",
+     "term": "İcra mühiti",
+     "step": "jit"
+    },
+    {
+     "id": "jit",
+     "term": "JIT",
+     "step": "jit"
+    },
+    {
+     "id": "bytecode",
+     "term": "Bayt-kod",
+     "step": "jit"
+    },
+    {
+     "id": "js-engine",
+     "term": "JavaScript mühərriki",
+     "step": "jit"
+    },
+    {
+     "id": "cross-platform",
+     "term": "Krossplatformluq",
+     "step": "cross-platform"
+    },
+    {
+     "id": "native-app",
+     "term": "Nativ tətbiq",
+     "step": "choose"
+    },
+    {
+     "id": "jvm",
+     "term": "JVM",
+     "step": "relatives"
+    },
+    {
+     "id": "garbage-collector",
+     "term": "Zibil yığan",
+     "step": "relatives"
+    },
+    {
+     "id": "static-typing",
+     "term": "Statik tipləşdirmə",
+     "step": "typing"
+    },
+    {
+     "id": "dynamic-typing",
+     "term": "Dinamik tipləşdirmə",
+     "step": "typing"
+    },
+    {
+     "id": "tooling",
+     "term": "Alətlər toplusu",
+     "step": "tooling"
+    },
+    {
+     "id": "library",
+     "term": "Kitabxana",
+     "step": "tooling"
+    },
+    {
+     "id": "framework",
+     "term": "Freymvork",
+     "step": "tooling"
+    },
+    {
+     "id": "game-engine",
+     "term": "Oyun mühərriki",
+     "step": "tooling"
+    },
+    {
+     "id": "debugger",
+     "term": "Sazlayıcı",
+     "step": "tooling"
+    },
+    {
+     "id": "cli",
+     "term": "CLI",
+     "step": "tooling"
+    },
+    {
+     "id": "programming-language",
+     "term": "Proqramlaşdırma dili",
+     "step": "language"
+    },
+    {
+     "id": "machine-code",
+     "term": "Maşın kodu",
+     "step": "language"
+    },
+    {
+     "id": "source-code",
+     "term": "Mənbə kodu",
+     "step": "language"
+    },
+    {
+     "id": "compiler",
+     "term": "Kompilyator",
+     "step": "compiled"
+    },
+    {
+     "id": "compilation",
+     "term": "Kompilyasiya",
+     "step": "compiled"
+    },
+    {
+     "id": "interpreter",
+     "term": "İnterpretator",
+     "step": "interpreted"
+    },
+    {
+     "id": "platform",
+     "term": "Platforma",
+     "step": "platform"
+    },
+    {
+     "id": "dotnet",
+     "term": ".NET",
+     "step": "dotnet"
+    },
+    {
+     "id": "clr",
+     "term": "CLR",
+     "step": "dotnet"
+    },
+    {
+     "id": "console-app",
+     "term": "Konsol proqramı",
+     "step": "csharp-use"
+    },
+    {
+     "id": "ide",
+     "term": "IDE",
+     "step": "tools"
+    },
+    {
+     "id": "sdk",
+     "term": "SDK",
+     "step": "tools"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "02-git.json",
+   "id": "git",
+   "number": 2,
+   "title": "Git və GitHub",
+   "summary": "Layihənin tarixçəsini saxlayırıq, branch-larda işləyirik və ev tapşırığını GitHub-da təhvil veririk.",
+   "sections": [
+    {
+     "title": "Git nəyə lazımdır",
+     "steps": [
+      {
+       "id": "why",
+       "title": "Versiya idarəetməsi nəyə lazımdır"
+      },
+      {
+       "id": "git-github",
+       "title": "Git və GitHub: bunlar müxtəlif şeylərdir"
+      },
+      {
+       "id": "why-github",
+       "title": "Niyə GitHub: altı səbəb"
+      },
+      {
+       "id": "config",
+       "title": "Özünü təqdim et: git config"
+      }
+     ]
+    },
+    {
+     "title": "Lokal repo",
+     "steps": [
+      {
+       "id": "project-folder",
+       "title": "Adi qovluqdan başlayaq"
+      },
+      {
+       "id": "init",
+       "title": "Repo yaratmaq: git init"
+      },
+      {
+       "id": "zones",
+       "title": "Faylın yaşadığı üç yer"
+      },
+      {
+       "id": "status",
+       "title": "Nə baş verir: git status"
+      },
+      {
+       "id": "add",
+       "title": "Staging-ə qoymaq: git add"
+      },
+      {
+       "id": "commit",
+       "title": "Şəkil çəkmək: git commit"
+      },
+      {
+       "id": "messages",
+       "title": "Yaxşı commit mesajları"
+      },
+      {
+       "id": "log",
+       "title": "Tarixçə: git log"
+      },
+      {
+       "id": "diff",
+       "title": "Nə dəyişib: git diff"
+      },
+      {
+       "id": "add-all",
+       "title": "Hamısını birdən əlavə etmək: git add ."
+      },
+      {
+       "id": "show",
+       "title": "Commit-ə baxmaq: git show"
+      }
+     ]
+    },
+    {
+     "title": "Səhvi düzəltmək",
+     "steps": [
+      {
+       "id": "restore",
+       "title": "Fayldakı düzəlişləri ləğv etmək: git restore"
+      },
+      {
+       "id": "unstage",
+       "title": "Staging-dən çıxarmaq: git restore --staged"
+      },
+      {
+       "id": "reset",
+       "title": "Commit-i ləğv etmək: git reset"
+      },
+      {
+       "id": "amend",
+       "title": "Son commit-i düzəltmək: git commit --amend"
+      },
+      {
+       "id": "gitignore",
+       "title": "Nəyi saxlamamaq: .gitignore"
+      },
+      {
+       "id": "undo-check",
+       "title": "Hansı əmr lazımdır"
+      }
+     ]
+    },
+    {
+     "title": "GitHub və uzaq repo",
+     "steps": [
+      {
+       "id": "github-site",
+       "title": "GitHub-da nə var"
+      },
+      {
+       "id": "hub-create",
+       "title": "GitHub-da repo yaratmaq"
+      },
+      {
+       "id": "remote",
+       "title": "Kompüteri və GitHub-u birləşdirmək: git remote"
+      },
+      {
+       "id": "push",
+       "title": "GitHub-a göndərmək: git push"
+      },
+      {
+       "id": "push-again",
+       "title": "Adi gün: dəyişdin, commit etdin, göndərdin"
+      },
+      {
+       "id": "revert",
+       "title": "Göndərilmiş commit-i ləğv etmək: git revert"
+      },
+      {
+       "id": "auth",
+       "title": "GitHub səni necə tanıyır: token və gh"
+      },
+      {
+       "id": "ssh-key",
+       "title": "SSH açarı: parolsuz daxil olmaq"
+      },
+      {
+       "id": "markdown",
+       "title": "Markdown: README-ni necə tərtib etmək"
+      },
+      {
+       "id": "clone",
+       "title": "Reponu yükləmək: git clone"
+      },
+      {
+       "id": "fetch-pull",
+       "title": "Yenini almaq: git fetch və git pull"
+      },
+      {
+       "id": "git-map",
+       "title": "Git-in bütün xəritəsi bir şəkildə"
+      }
+     ]
+    },
+    {
+     "title": "Branch-lar",
+     "steps": [
+      {
+       "id": "branches",
+       "title": "Branch nədir"
+      },
+      {
+       "id": "branch-create",
+       "title": "Branch yaratmaq və ora keçmək"
+      },
+      {
+       "id": "branch-work",
+       "title": "Branch-da iş"
+      },
+      {
+       "id": "merge",
+       "title": "Branch-ı birləşdirmək: git merge"
+      },
+      {
+       "id": "branch-delete",
+       "title": "Branch-ı silmək"
+      },
+      {
+       "id": "conflict",
+       "title": "Birləşdirmə konflikti"
+      },
+      {
+       "id": "conflict-solve",
+       "title": "Konflikti özün həll et"
+      },
+      {
+       "id": "stash",
+       "title": "Dəyişiklikləri kənara qoymaq: git stash"
+      },
+      {
+       "id": "cherry-pick",
+       "title": "Bir commit götürmək: git cherry-pick"
+      },
+      {
+       "id": "rebase",
+       "title": "git rebase: öz commit-lərini köçürmək"
+      }
+     ]
+    },
+    {
+     "title": "GitHub-da birgə iş",
+     "steps": [
+      {
+       "id": "pull-request",
+       "title": "Pull Request: dəyişiklik təklif etmək"
+      },
+      {
+       "id": "merge-methods",
+       "title": "Pull Request-i birləşdirməyin üç üsulu"
+      },
+      {
+       "id": "issues",
+       "title": "Issues: işlərin və səhvlərin siyahısı"
+      },
+      {
+       "id": "fork",
+       "title": "Fork: başqasının layihəsinin öz surəti"
+      },
+      {
+       "id": "upstream",
+       "title": "Upstream: əsl reponu izləmək"
+      },
+      {
+       "id": "fork-pr",
+       "title": "Forkdan Pull Request"
+      },
+      {
+       "id": "github-flow",
+       "title": "Komanda necə işləyir: GitHub Flow"
+      },
+      {
+       "id": "github-people",
+       "title": "İnsanlar və qaydalar: iştirakçılar, lisenziya, Watch"
+      },
+      {
+       "id": "github-tools",
+       "title": "GitHub daha nə bacarır"
+      },
+      {
+       "id": "gist",
+       "title": "Gist: kod parçasını paylaşmaq"
+      },
+      {
+       "id": "tags",
+       "title": "Teq və buraxılış"
+      },
+      {
+       "id": "troubles",
+       "title": "Tez-tez rast gəlinən səhvlər və nə etməli"
+      },
+      {
+       "id": "slang",
+       "title": "Proqramçılar necə danışır"
+      }
+     ]
+    },
+    {
+     "title": "Praktiki imtahan",
+     "steps": [
+      {
+       "id": "submit-homework",
+       "title": "Ev tapşırığı: işi GitHub-da təhvil ver"
+      },
+      {
+       "id": "hello-task",
+       "title": "Müəllimin praktikası: Hello layihəsi"
+      },
+      {
+       "id": "exam-new",
+       "title": "Tapşırıq 1. Sıfırdan yeni repo"
+      },
+      {
+       "id": "exam-change",
+       "title": "Tapşırıq 2. Mövcud reponu dəyiş"
+      },
+      {
+       "id": "exam-branch",
+       "title": "Tapşırıq 3. Ayrıca branch-da yeni funksiya"
+      },
+      {
+       "id": "exam-conflict",
+       "title": "Tapşırıq 4. Birləşdirmə konfliktini həll et"
+      },
+      {
+       "id": "exam-fork-pr",
+       "title": "Tapşırıq 5. Fork və Pull Request"
+      },
+      {
+       "id": "exam-upstream",
+       "title": "Tapşırıq 6. Dəyişiklikləri upstream-dən gətir"
+      },
+      {
+       "id": "exam-wrong-file",
+       "title": "Tapşırıq 7. Artıq fayl commit etmisən"
+      },
+      {
+       "id": "exam-gist",
+       "title": "Tapşırıq 8. Kod parçası olan Gist"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Ev işini GitHub-da təhvil ver",
+     "step": "submit-homework",
+     "text": "C# layihəsi, .gitignore, README və açıq repo."
+    },
+    {
+     "title": "Hello layihəsi: təmiz tarixçə",
+     "step": "hello-task",
+     "text": "Müəllimin tapşırığı: ilk commit-dən əvvəl .gitignore, üç aydın commit, GitHub-a göndəriş."
+    },
+    {
+     "step": "exam-new",
+     "title": "Tapşırıq 1. Sıfırdan yeni repo",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-change",
+     "title": "Tapşırıq 2. Mövcud reponu dəyiş",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-branch",
+     "title": "Tapşırıq 3. Ayrıca branch-da yeni funksiya",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-conflict",
+     "title": "Tapşırıq 4. Birləşdirmə konfliktini həll et",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-fork-pr",
+     "title": "Tapşırıq 5. Fork və Pull Request",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-upstream",
+     "title": "Tapşırıq 6. Dəyişiklikləri upstream-dən gətir",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-wrong-file",
+     "title": "Tapşırıq 7. Artıq fayl commit etmisən",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    },
+    {
+     "step": "exam-gist",
+     "title": "Tapşırıq 8. Kod parçası olan Gist",
+     "text": "Git üzrə praktiki imtahan: son vəziyyət avtomatik yoxlanır."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "amend",
+     "term": "git commit --amend",
+     "step": "amend"
+    },
+    {
+     "id": "revert",
+     "term": "git revert",
+     "step": "revert"
+    },
+    {
+     "id": "stash",
+     "term": "git stash",
+     "step": "stash"
+    },
+    {
+     "id": "cherry-pick",
+     "term": "git cherry-pick",
+     "step": "cherry-pick"
+    },
+    {
+     "id": "token",
+     "term": "Token",
+     "step": "auth"
+    },
+    {
+     "id": "gh-cli",
+     "term": "GitHub CLI",
+     "step": "auth"
+    },
+    {
+     "id": "markdown",
+     "term": "Markdown",
+     "step": "markdown"
+    },
+    {
+     "id": "conventional-commits",
+     "term": "Conventional Commits",
+     "step": "messages"
+    },
+    {
+     "id": "squash",
+     "term": "Squash and merge",
+     "step": "merge-methods"
+    },
+    {
+     "id": "label",
+     "term": "Tapşırıq etiketi",
+     "step": "issues"
+    },
+    {
+     "id": "assignee",
+     "term": "İcraçı",
+     "step": "issues"
+    },
+    {
+     "id": "github-flow",
+     "term": "GitHub Flow",
+     "step": "github-flow"
+    },
+    {
+     "id": "force-push",
+     "term": "git push --force",
+     "step": "github-flow"
+    },
+    {
+     "id": "watch",
+     "term": "Watch",
+     "step": "github-people"
+    },
+    {
+     "id": "contributor",
+     "term": "Contributor",
+     "step": "github-people"
+    },
+    {
+     "id": "collaborator",
+     "term": "Collaborator",
+     "step": "github-people"
+    },
+    {
+     "id": "license",
+     "term": "Lisenziya",
+     "step": "github-people"
+    },
+    {
+     "id": "github-actions",
+     "term": "GitHub Actions",
+     "step": "github-tools"
+    },
+    {
+     "id": "github-pages",
+     "term": "GitHub Pages",
+     "step": "github-tools"
+    },
+    {
+     "id": "github-projects",
+     "term": "Projects",
+     "step": "github-tools"
+    },
+    {
+     "id": "branch-protection",
+     "term": "Branch-ın qorunması",
+     "step": "github-tools"
+    },
+    {
+     "id": "github-desktop",
+     "term": "GitHub Desktop",
+     "step": "github-tools"
+    },
+    {
+     "id": "backup",
+     "term": "Ehtiyat nüsxə",
+     "step": "why-github"
+    },
+    {
+     "id": "portfolio",
+     "term": "Portfolio",
+     "step": "why-github"
+    },
+    {
+     "id": "open-source",
+     "term": "Açıq mənbə",
+     "step": "why-github"
+    },
+    {
+     "id": "copilot",
+     "term": "GitHub Copilot",
+     "step": "why-github"
+    },
+    {
+     "id": "api-key",
+     "term": "API açarı",
+     "step": "git-map"
+    },
+    {
+     "id": "vcs",
+     "term": "Versiya idarəetmə sistemi",
+     "step": "why"
+    },
+    {
+     "id": "git",
+     "term": "Git",
+     "step": "git-github"
+    },
+    {
+     "id": "github",
+     "term": "GitHub",
+     "step": "git-github"
+    },
+    {
+     "id": "git-config",
+     "term": "git config",
+     "step": "config"
+    },
+    {
+     "id": "repository",
+     "term": "Repo",
+     "step": "init"
+    },
+    {
+     "id": "dot-git",
+     "term": ".git qovluğu",
+     "step": "init"
+    },
+    {
+     "id": "working-tree",
+     "term": "İş qovluğu",
+     "step": "zones"
+    },
+    {
+     "id": "staging",
+     "term": "Staging",
+     "step": "zones"
+    },
+    {
+     "id": "local-repo",
+     "term": "Lokal repo",
+     "step": "zones"
+    },
+    {
+     "id": "remote-repo",
+     "term": "Uzaq repo",
+     "step": "remote"
+    },
+    {
+     "id": "untracked",
+     "term": "untracked",
+     "step": "zones"
+    },
+    {
+     "id": "modified",
+     "term": "modified",
+     "step": "zones"
+    },
+    {
+     "id": "staged",
+     "term": "staged",
+     "step": "zones"
+    },
+    {
+     "id": "committed",
+     "term": "committed",
+     "step": "zones"
+    },
+    {
+     "id": "git-status",
+     "term": "git status",
+     "step": "status"
+    },
+    {
+     "id": "commit",
+     "term": "Commit",
+     "step": "commit"
+    },
+    {
+     "id": "commit-message",
+     "term": "Commit mesajı",
+     "step": "commit"
+    },
+    {
+     "id": "hash",
+     "term": "Commit-in heşi",
+     "step": "commit"
+    },
+    {
+     "id": "history",
+     "term": "Commit tarixçəsi",
+     "step": "log"
+    },
+    {
+     "id": "head",
+     "term": "HEAD",
+     "step": "log"
+    },
+    {
+     "id": "diff",
+     "term": "diff",
+     "step": "diff"
+    },
+    {
+     "id": "restore",
+     "term": "git restore",
+     "step": "restore"
+    },
+    {
+     "id": "reset",
+     "term": "git reset",
+     "step": "reset"
+    },
+    {
+     "id": "gitignore",
+     "term": ".gitignore",
+     "step": "gitignore"
+    },
+    {
+     "id": "gh-account",
+     "term": "GitHub hesabı",
+     "step": "github-site"
+    },
+    {
+     "id": "public-private",
+     "term": "Açıq və qapalı repo",
+     "step": "github-site"
+    },
+    {
+     "id": "readme",
+     "term": "README.md",
+     "step": "push-again"
+    },
+    {
+     "id": "star",
+     "term": "GitHub-da ulduz",
+     "step": "github-site"
+    },
+    {
+     "id": "origin",
+     "term": "origin",
+     "step": "remote"
+    },
+    {
+     "id": "repo-url",
+     "term": "Reponun URL-i",
+     "step": "remote"
+    },
+    {
+     "id": "ssh",
+     "term": "SSH",
+     "step": "remote"
+    },
+    {
+     "id": "push",
+     "term": "git push",
+     "step": "push"
+    },
+    {
+     "id": "pull",
+     "term": "git pull",
+     "step": "fetch-pull"
+    },
+    {
+     "id": "fetch",
+     "term": "git fetch",
+     "step": "fetch-pull"
+    },
+    {
+     "id": "clone",
+     "term": "git clone",
+     "step": "clone"
+    },
+    {
+     "id": "branch",
+     "term": "Branch",
+     "step": "branches"
+    },
+    {
+     "id": "main-branch",
+     "term": "main (master)",
+     "step": "branches"
+    },
+    {
+     "id": "merge",
+     "term": "Birləşdirmə",
+     "step": "merge"
+    },
+    {
+     "id": "fast-forward",
+     "term": "Fast-forward",
+     "step": "merge"
+    },
+    {
+     "id": "merge-conflict",
+     "term": "Birləşdirmə konflikti",
+     "step": "conflict"
+    },
+    {
+     "id": "conflict-markers",
+     "term": "Konflikt işarələri",
+     "step": "conflict"
+    },
+    {
+     "id": "rebase",
+     "term": "git rebase",
+     "step": "rebase"
+    },
+    {
+     "id": "pull-request",
+     "term": "Pull Request",
+     "step": "pull-request"
+    },
+    {
+     "id": "review",
+     "term": "Review",
+     "step": "pull-request"
+    },
+    {
+     "id": "issue",
+     "term": "Issue",
+     "step": "issues"
+    },
+    {
+     "id": "fork",
+     "term": "Fork",
+     "step": "fork"
+    },
+    {
+     "id": "upstream",
+     "term": "upstream",
+     "step": "upstream"
+    },
+    {
+     "id": "gist",
+     "term": "Gist",
+     "step": "gist"
+    },
+    {
+     "id": "tag",
+     "term": "Teq",
+     "step": "tags"
+    },
+    {
+     "id": "release",
+     "term": "Buraxılış",
+     "step": "tags"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "03-first-program.json",
+   "id": "first-program",
+   "number": 3,
+   "title": "C#-da ilk proqram",
+   "summary": "Layihə yaradırıq, hər sətri təhlil edirik, mətn çıxarmağı və ad soruşmağı öyrənirik.",
+   "sections": [
+    {
+     "title": "Layihə və işə salma",
+     "steps": [
+      {
+       "id": "ide",
+       "title": "Kodu harada yazmaq: IDE"
+      },
+      {
+       "id": "new-project",
+       "title": "Layihə yaratmaq: dotnet new console"
+      },
+      {
+       "id": "run",
+       "title": "İşə salmaq: dotnet run"
+      }
+     ]
+    },
+    {
+     "title": "Proqram necə qurulub",
+     "steps": [
+      {
+       "id": "skeleton",
+       "title": "Proqramın skeleti"
+      },
+      {
+       "id": "short-form",
+       "title": "Qısa yazılış"
+      },
+      {
+       "id": "writeline",
+       "title": "Ekrana çıxış: Console.WriteLine"
+      },
+      {
+       "id": "write",
+       "title": "Write və WriteLine"
+      },
+      {
+       "id": "comments",
+       "title": "Şərhlər"
+      }
+     ]
+    },
+    {
+     "title": "Proqram soruşur",
+     "steps": [
+      {
+       "id": "readline",
+       "title": "Giriş: Console.ReadLine"
+      },
+      {
+       "id": "greet",
+       "title": "Praktika: proqram salam verir"
+      }
+     ]
+    },
+    {
+     "title": "Səhvlər: bu, normaldır",
+     "steps": [
+      {
+       "id": "compile-errors",
+       "title": "Kompilyasiya səhvi və onu necə oxumaq"
+      },
+      {
+       "id": "typical-errors",
+       "title": "Yeni başlayanın ən çox etdiyi səhvlər"
+      },
+      {
+       "id": "fix",
+       "title": "Praktika: proqramı düzəlt"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Proqram salam verir",
+     "step": "greet",
+     "text": "Adı soruşmaq və insana salam vermək."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "project",
+     "term": "Layihə",
+     "step": "new-project"
+    },
+    {
+     "id": "csproj",
+     "term": ".csproj faylı",
+     "step": "new-project"
+    },
+    {
+     "id": "run",
+     "term": "Proqramı işə salmaq",
+     "step": "run"
+    },
+    {
+     "id": "namespace",
+     "term": "Adlar fəzası",
+     "step": "skeleton"
+    },
+    {
+     "id": "class",
+     "term": "Sinif",
+     "step": "skeleton"
+    },
+    {
+     "id": "main",
+     "term": "Main metodu",
+     "step": "skeleton"
+    },
+    {
+     "id": "console-class",
+     "term": "Console",
+     "step": "writeline"
+    },
+    {
+     "id": "semicolon",
+     "term": "Nöqtəli vergül",
+     "step": "writeline"
+    },
+    {
+     "id": "case-sensitive",
+     "term": "Hərflərin böyük-kiçikliyi",
+     "step": "writeline"
+    },
+    {
+     "id": "comment",
+     "term": "Şərh",
+     "step": "comments"
+    },
+    {
+     "id": "compile-error",
+     "term": "Kompilyasiya səhvi",
+     "step": "compile-errors"
+    },
+    {
+     "id": "runtime-error",
+     "term": "İcra səhvi",
+     "step": "typical-errors"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "04-variables.json",
+   "id": "variables",
+   "number": 4,
+   "title": "Dəyişənlər və verilən tipləri",
+   "summary": "Ədədləri və mətni yadda saxlamağı, tip seçməyi və bir tipi başqasına çevirməyi öyrənirik.",
+   "sections": [
+    {
+     "title": "Dəyişənlər",
+     "steps": [
+      {
+       "id": "variable",
+       "title": "Dəyişən nədir"
+      },
+      {
+       "id": "declare",
+       "title": "Elan etmək və mənimsətmək"
+      },
+      {
+       "id": "naming",
+       "title": "Dəyişənlərə necə ad vermək"
+      }
+     ]
+    },
+    {
+     "title": "Verilən tipləri",
+     "steps": [
+      {
+       "id": "integers",
+       "title": "Tam ədədlər: int və long"
+      },
+      {
+       "id": "reals",
+       "title": "Kəsr ədədlər: float, double, decimal"
+      },
+      {
+       "id": "other-types",
+       "title": "Mətn, simvol və məntiq"
+      },
+      {
+       "id": "var",
+       "title": "var: qoy tipi kompilyator təyin etsin"
+      },
+      {
+       "id": "const",
+       "title": "Sabit: dəyişməyən qiymət"
+      },
+      {
+       "id": "interpolation",
+       "title": "Dəyişəni mətnə yerləşdirmək: $"
+      },
+      {
+       "id": "types-practice",
+       "title": "Praktika: anket"
+      }
+     ]
+    },
+    {
+     "title": "Tiplərin çevrilməsi",
+     "steps": [
+      {
+       "id": "implicit",
+       "title": "Qeyri-aşkar çevirmə: özü"
+      },
+      {
+       "id": "explicit",
+       "title": "Aşkar çevirmə: (int)"
+      },
+      {
+       "id": "parse",
+       "title": "Mətni ədədə: int.Parse və Convert.ToInt32"
+      },
+      {
+       "id": "format-error",
+       "title": "Ədəd yazılmasa"
+      },
+      {
+       "id": "age-practice",
+       "title": "Praktika: bir ildən sonrakı yaş"
+      },
+      {
+       "id": "swap",
+       "title": "Praktika: qiymətlərin yerini dəyişmək"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Bir ildən sonrakı yaş",
+     "step": "age-practice",
+     "text": "Ədədi oxu, hesabla, çıxar."
+    },
+    {
+     "title": "Qiymətlərin yerini dəyiş",
+     "step": "swap",
+     "text": "Müvəqqəti dəyişənlə mübadilə."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "const",
+     "term": "Sabit",
+     "step": "const"
+    },
+    {
+     "id": "interpolation",
+     "term": "Sətirlərin interpolyasiyası",
+     "step": "interpolation"
+    },
+    {
+     "id": "variable",
+     "term": "Dəyişən",
+     "step": "variable"
+    },
+    {
+     "id": "data-type",
+     "term": "Verilən tipi",
+     "step": "variable"
+    },
+    {
+     "id": "declaration",
+     "term": "Dəyişənin elan edilməsi",
+     "step": "declare"
+    },
+    {
+     "id": "assignment",
+     "term": "Mənimsətmə",
+     "step": "declare"
+    },
+    {
+     "id": "camel-case",
+     "term": "camelCase",
+     "step": "naming"
+    },
+    {
+     "id": "int",
+     "term": "int",
+     "step": "integers"
+    },
+    {
+     "id": "long",
+     "term": "long",
+     "step": "integers"
+    },
+    {
+     "id": "overflow",
+     "term": "Daşma",
+     "step": "integers"
+    },
+    {
+     "id": "double",
+     "term": "double",
+     "step": "reals"
+    },
+    {
+     "id": "decimal",
+     "term": "decimal",
+     "step": "reals"
+    },
+    {
+     "id": "float",
+     "term": "float",
+     "step": "reals"
+    },
+    {
+     "id": "string",
+     "term": "string",
+     "step": "other-types"
+    },
+    {
+     "id": "char",
+     "term": "char",
+     "step": "other-types"
+    },
+    {
+     "id": "bool",
+     "term": "bool",
+     "step": "other-types"
+    },
+    {
+     "id": "var",
+     "term": "var",
+     "step": "var"
+    },
+    {
+     "id": "type-casting",
+     "term": "Tiplərin çevrilməsi",
+     "step": "implicit"
+    },
+    {
+     "id": "parse",
+     "term": "Mətnin ədədə çevrilməsi",
+     "step": "parse"
+    },
+    {
+     "id": "temp-variable",
+     "term": "Müvəqqəti dəyişən",
+     "step": "swap"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "05-operators.json",
+   "id": "operators",
+   "number": 5,
+   "title": "Operatorlar",
+   "summary": "Hesablayırıq, müqayisə edirik, cütlüyü yoxlayırıq və kalkulyator yığırıq.",
+   "sections": [
+    {
+     "title": "Hesab əməlləri",
+     "steps": [
+      {
+       "id": "arithmetic",
+       "title": "Beş əməl"
+      },
+      {
+       "id": "division",
+       "title": "int və double bölməsi"
+      },
+      {
+       "id": "remainder",
+       "title": "Bölmədən qalan qalıq: %"
+      },
+      {
+       "id": "even",
+       "title": "Cüt, yoxsa tək: % 2"
+      }
+     ]
+    },
+    {
+     "title": "Mənimsətmə",
+     "steps": [
+      {
+       "id": "compound",
+       "title": "Qısa yazılış: +=, -=, *=, /=, %="
+      },
+      {
+       "id": "increment",
+       "title": "Üstəgəl bir: ++ və --"
+      }
+     ]
+    },
+    {
+     "title": "Müqayisə və məntiq",
+     "steps": [
+      {
+       "id": "comparison",
+       "title": "Müqayisələr"
+      },
+      {
+       "id": "logic",
+       "title": "Məntiq: və, və ya, deyil"
+      },
+      {
+       "id": "precedence",
+       "title": "Kim birinci: üstünlük"
+      },
+      {
+       "id": "bitwise",
+       "title": "Bit əməliyyatları: üzdən tanımaq"
+      }
+     ]
+    },
+    {
+     "title": "Praktika",
+     "steps": [
+      {
+       "id": "calculator",
+       "title": "Kalkulyator"
+      },
+      {
+       "id": "is-even",
+       "title": "Ədəd cütdürmü"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "Kalkulyator",
+     "step": "calculator",
+     "text": "İki ədədlə beş əməl, bölmə kəsr hissə ilə."
+    },
+    {
+     "title": "Ədəd cütdürmü",
+     "step": "is-even",
+     "text": "Bölmədən qalan qalıqla yoxlama."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "bitwise",
+     "term": "Bit əməliyyatları",
+     "step": "bitwise"
+    },
+    {
+     "id": "operator",
+     "term": "Operator",
+     "step": "arithmetic"
+    },
+    {
+     "id": "arithmetic",
+     "term": "Hesab operatorları",
+     "step": "arithmetic"
+    },
+    {
+     "id": "integer-division",
+     "term": "Tam bölmə",
+     "step": "division"
+    },
+    {
+     "id": "remainder",
+     "term": "Bölmədən qalan qalıq",
+     "step": "remainder"
+    },
+    {
+     "id": "even",
+     "term": "Cüt ədəd",
+     "step": "even"
+    },
+    {
+     "id": "compound",
+     "term": "Mürəkkəb mənimsətmə",
+     "step": "compound"
+    },
+    {
+     "id": "increment",
+     "term": "İnkrement",
+     "step": "increment"
+    },
+    {
+     "id": "decrement",
+     "term": "Dekrement",
+     "step": "increment"
+    },
+    {
+     "id": "comparison",
+     "term": "Müqayisə operatorları",
+     "step": "comparison"
+    },
+    {
+     "id": "logical",
+     "term": "Məntiqi operatorlar",
+     "step": "logic"
+    },
+    {
+     "id": "precedence",
+     "term": "Operatorların üstünlüyü",
+     "step": "precedence"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "06-conditions.json",
+   "id": "conditions",
+   "number": 6,
+   "title": "Şərtlər",
+   "summary": "Proqram seçməyi öyrənir: if, else, else if və switch.",
+   "sections": [
+    {
+     "title": "if və else",
+     "steps": [
+      {
+       "id": "if",
+       "title": "Əgər: if"
+      },
+      {
+       "id": "else",
+       "title": "Yoxsa: else"
+      },
+      {
+       "id": "mistakes",
+       "title": "Üç tələ"
+      },
+      {
+       "id": "max",
+       "title": "Praktika: iki ədədin böyüyü"
+      }
+     ]
+    },
+    {
+     "title": "Çox variant",
+     "steps": [
+      {
+       "id": "else-if",
+       "title": "Pilləkən: else if"
+      },
+      {
+       "id": "grade",
+       "title": "Praktika: bala görə qiymət"
+      },
+      {
+       "id": "nested",
+       "title": "Şərt içində şərt"
+      },
+      {
+       "id": "switch",
+       "title": "Siyahıdan seçim: switch"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "İki ədədin böyüyü",
+     "step": "max",
+     "text": "if və else şərti."
+    },
+    {
+     "title": "Bala görə qiymət",
+     "step": "grade",
+     "text": "else if pilləkəni, sərhədlər vacibdir."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "condition",
+     "term": "Şərt",
+     "step": "if"
+    },
+    {
+     "id": "if",
+     "term": "if",
+     "step": "if"
+    },
+    {
+     "id": "else",
+     "term": "else",
+     "step": "else"
+    },
+    {
+     "id": "else-if",
+     "term": "else if",
+     "step": "else-if"
+    },
+    {
+     "id": "block",
+     "term": "Kod bloku",
+     "step": "if"
+    },
+    {
+     "id": "diamond",
+     "term": "Blok-sxemdə romb",
+     "step": "if"
+    },
+    {
+     "id": "nested",
+     "term": "İç-içəlik",
+     "step": "nested"
+    },
+    {
+     "id": "switch",
+     "term": "switch",
+     "step": "switch"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "07-algorithms.json",
+   "id": "algorithms",
+   "number": 7,
+   "title": "Alqoritmlər və blok-sxemlər",
+   "summary": "Həlli koddan əvvəl düşünməyi və onu blok-sxemlə çəkməyi öyrənirik.",
+   "sections": [
+    {
+     "title": "Alqoritm",
+     "steps": [
+      {
+       "id": "algorithm",
+       "title": "Alqoritm nədir"
+      },
+      {
+       "id": "properties",
+       "title": "Alqoritmin beş xassəsi"
+      },
+      {
+       "id": "properties-check",
+       "title": "Özünü yoxla"
+      },
+      {
+       "id": "describe",
+       "title": "Alqoritmi yazmağın dörd üsulu"
+      },
+      {
+       "id": "pseudocode",
+       "title": "Psevdokod: demək olar proqram"
+      }
+     ]
+    },
+    {
+     "title": "Blok-sxemlər",
+     "steps": [
+      {
+       "id": "shapes",
+       "title": "Blok-sxem nədən ibarətdir"
+      },
+      {
+       "id": "linear",
+       "title": "Xətti alqoritm"
+      },
+      {
+       "id": "branching",
+       "title": "Budaqlanan alqoritm"
+      },
+      {
+       "id": "cyclic",
+       "title": "Dövri alqoritm"
+      },
+      {
+       "id": "read-flow",
+       "title": "Sxemi oxu"
+      },
+      {
+       "id": "trace-flow",
+       "title": "Sxemi kompütersiz yoxlamaq"
+      },
+      {
+       "id": "az-words",
+       "title": "Müəllimin sözləri"
+      },
+      {
+       "id": "drawio",
+       "title": "draw.io-da necə çəkmək"
+      }
+     ]
+    },
+    {
+     "title": "draw.io-da çəkirik",
+     "steps": [
+      {
+       "id": "drawio-first",
+       "title": "draw.io-da ilk sxem"
+      },
+      {
+       "id": "drawio-branch",
+       "title": "Romb: ədəd müsbətdirmi"
+      },
+      {
+       "id": "drawio-max",
+       "title": "Psevdokoddan sxemə: iki ədədin böyüyü"
+      },
+      {
+       "id": "drawio-loop",
+       "title": "Dövr və GitHub-a təhvil"
+      }
+     ]
+    },
+    {
+     "title": "Daha praktika",
+     "steps": [
+      {
+       "id": "build-linear",
+       "title": "Xətti sxemi yığ"
+      },
+      {
+       "id": "build-branch",
+       "title": "Romblu sxem qur"
+      },
+      {
+       "id": "build-loop",
+       "title": "Ev tapşırığı: dövrlü sxem"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "1-dən n-ə qədər cəmin blok-sxemi",
+     "step": "build-loop",
+     "text": "Dövrlü sxemi redaktorda yığmaq və nümunələrdə yoxlamaq."
+    },
+    {
+     "title": "draw.io sxemləri GitHub-da",
+     "step": "drawio-loop",
+     "text": "Dövrü çəkmək, .drawio və PNG saxlamaq, commit etmək və göndərmək."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "pseudocode",
+     "term": "Psevdokod",
+     "step": "describe"
+    },
+    {
+     "id": "trace-check",
+     "term": "Trassirovka",
+     "step": "trace-flow"
+    },
+    {
+     "id": "algorithm",
+     "term": "Alqoritm",
+     "step": "algorithm"
+    },
+    {
+     "id": "algorithm-properties",
+     "term": "Alqoritmin xassələri",
+     "step": "properties"
+    },
+    {
+     "id": "flowchart",
+     "term": "Blok-sxem",
+     "step": "shapes"
+    },
+    {
+     "id": "terminal-block",
+     "term": "«Başla / Son» bloku",
+     "step": "shapes"
+    },
+    {
+     "id": "io-block",
+     "term": "Giriş və çıxış bloku",
+     "step": "shapes"
+    },
+    {
+     "id": "process-block",
+     "term": "Əməliyyat bloku",
+     "step": "shapes"
+    },
+    {
+     "id": "flow-arrow",
+     "term": "Ox",
+     "step": "shapes"
+    },
+    {
+     "id": "linear",
+     "term": "Xətti alqoritm",
+     "step": "linear"
+    },
+    {
+     "id": "branching",
+     "term": "Budaqlanan alqoritm",
+     "step": "branching"
+    },
+    {
+     "id": "cyclic",
+     "term": "Dövri alqoritm",
+     "step": "cyclic"
+    },
+    {
+     "id": "drawio",
+     "term": "draw.io",
+     "step": "drawio"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "08-loops.json",
+   "id": "loops",
+   "number": 8,
+   "title": "Dövrlər",
+   "summary": "for, while və do-while: əməlləri təkrarlayırıq, cəmləri hesablayırıq və bir vahidlik səhvdən qorxmuruq.",
+   "sections": [
+    {
+     "title": "for dövrü",
+     "steps": [
+      {
+       "id": "why-loops",
+       "title": "Dövrlər nəyə lazımdır"
+      },
+      {
+       "id": "for",
+       "title": "for necə qurulub"
+      },
+      {
+       "id": "steps",
+       "title": "Başqa addım və geriyə sayma"
+      },
+      {
+       "id": "sum",
+       "title": "Cəm yığmaq"
+      },
+      {
+       "id": "trace-sum",
+       "title": "Əl ilə hesabla: trassirovka cədvəli"
+      },
+      {
+       "id": "sum-practice",
+       "title": "Praktika: 1-dən n-ə qədər cəm"
+      },
+      {
+       "id": "filter",
+       "title": "Dövrün içində şərt"
+      }
+     ]
+    },
+    {
+     "title": "while və do-while",
+     "steps": [
+      {
+       "id": "while",
+       "title": "Nə qədər ki doğrudur: while"
+      },
+      {
+       "id": "do-while",
+       "title": "Əvvəl et, sonra soruş: do-while"
+      },
+      {
+       "id": "compare",
+       "title": "Hansı dövrü seçmək"
+      },
+      {
+       "id": "break-continue",
+       "title": "break və continue"
+      },
+      {
+       "id": "nested-loops",
+       "title": "Dövr içində dövr"
+      }
+     ]
+    },
+    {
+     "title": "Dövrlərdə səhvlər",
+     "steps": [
+      {
+       "id": "infinite",
+       "title": "Sonsuz dövr"
+      },
+      {
+       "id": "off-by-one",
+       "title": "Bir vahidlik səhv və sərhədlər"
+      },
+      {
+       "id": "reversed",
+       "title": "Birinci ədəd ikincidən böyükdürsə"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "1-dən n-ə qədər cəm",
+     "step": "sum-practice",
+     "text": "for dövrü və cəm yığmaq."
+    },
+    {
+     "title": "Ulduzlardan düzbucaqlı",
+     "step": "nested-loops",
+     "text": "İç-içə dövrlər."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "loop",
+     "term": "Dövr",
+     "step": "why-loops"
+    },
+    {
+     "id": "loop-body",
+     "term": "Dövrün gövdəsi",
+     "step": "why-loops"
+    },
+    {
+     "id": "iteration",
+     "term": "İterasiya",
+     "step": "why-loops"
+    },
+    {
+     "id": "for",
+     "term": "for",
+     "step": "for"
+    },
+    {
+     "id": "counter",
+     "term": "Sayğac",
+     "step": "for"
+    },
+    {
+     "id": "accumulator",
+     "term": "Yığan dəyişən",
+     "step": "sum"
+    },
+    {
+     "id": "trace-table",
+     "term": "Trassirovka cədvəli",
+     "step": "trace-sum"
+    },
+    {
+     "id": "while",
+     "term": "while",
+     "step": "while"
+    },
+    {
+     "id": "do-while",
+     "term": "do-while",
+     "step": "do-while"
+    },
+    {
+     "id": "break",
+     "term": "break",
+     "step": "break-continue"
+    },
+    {
+     "id": "continue",
+     "term": "continue",
+     "step": "break-continue"
+    },
+    {
+     "id": "infinite-loop",
+     "term": "Sonsuz dövr",
+     "step": "infinite"
+    },
+    {
+     "id": "off-by-one",
+     "term": "Bir vahidlik səhv",
+     "step": "off-by-one"
+    },
+    {
+     "id": "bounds",
+     "term": "Aralığın sərhədləri",
+     "step": "off-by-one"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "09-practice-loops.json",
+   "id": "practice-loops",
+   "number": 9,
+   "title": "Praktika: dövrlər üzrə ev tapşırığı",
+   "summary": "Dörd məsələ. Hər birini əvvəlcə əl ilə hesablayırıq, sonra çəkirik, sonra kod yazırıq.",
+   "sections": [
+    {
+     "title": "Necə həll etmək",
+     "steps": [
+      {
+       "id": "plan",
+       "title": "İstənilən məsələ üçün plan"
+      },
+      {
+       "id": "warmup",
+       "title": "İsinmə: kompüter kimi düşünürük"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 1. Ədədlər arasındakı cəm",
+     "steps": [
+      {
+       "id": "t1-manual",
+       "title": "Məsələ 1: əl ilə hesablayırıq"
+      },
+      {
+       "id": "t1-flow",
+       "title": "Məsələ 1: blok-sxem"
+      },
+      {
+       "id": "t1-code",
+       "title": "Məsələ 1: kod yazırıq"
+      },
+      {
+       "id": "t1-review",
+       "title": "Məsələ 1: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 2. Neçə cüt ədəd var",
+     "steps": [
+      {
+       "id": "t2-manual",
+       "title": "Məsələ 2: əl ilə hesablayırıq"
+      },
+      {
+       "id": "t2-flow",
+       "title": "Məsələ 2: blok-sxem"
+      },
+      {
+       "id": "t2-code",
+       "title": "Məsələ 2: kod yazırıq"
+      },
+      {
+       "id": "t2-review",
+       "title": "Məsələ 2: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 3. 100-ə qədər təklər",
+     "steps": [
+      {
+       "id": "t3-manual",
+       "title": "Məsələ 3: əl ilə hesablayırıq"
+      },
+      {
+       "id": "t3-flow",
+       "title": "Məsələ 3: blok-sxem"
+      },
+      {
+       "id": "t3-code",
+       "title": "Məsələ 3: kod yazırıq"
+      },
+      {
+       "id": "t3-review",
+       "title": "Məsələ 3: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 4. İki cəm və hasil",
+     "steps": [
+      {
+       "id": "t4-manual",
+       "title": "Məsələ 4: əl ilə hesablayırıq"
+      },
+      {
+       "id": "t4-flow",
+       "title": "Məsələ 4: blok-sxem"
+      },
+      {
+       "id": "t4-code",
+       "title": "Məsələ 4: kod yazırıq"
+      },
+      {
+       "id": "t4-review",
+       "title": "Məsələ 4: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Möhkəmləndirmə",
+     "steps": [
+      {
+       "id": "strict",
+       "title": "«Ciddi arasında» variantı"
+      },
+      {
+       "id": "hand-in",
+       "title": "Ev işini GitHub-da təhvil ver"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "1. m və n arasındakı ədədlərin cəmi",
+     "step": "t1-code",
+     "text": "Sərhədlər daxildir, ədədlər istənilən ardıcıllıqda ola bilər."
+    },
+    {
+     "title": "2. a və b arasındakı cüt ədədlərin sayı",
+     "step": "t2-code",
+     "text": "Cəmi yox, dənə sayırıq."
+    },
+    {
+     "title": "3. n-dən 100-ə qədər təklərin cəmi",
+     "step": "t3-code",
+     "text": "n-in 100-dən böyük olduğu halı nəzərə al."
+    },
+    {
+     "title": "4. Təklərin cəmi, cütlərin cəmi və onların hasili",
+     "step": "t4-code",
+     "text": "İki pul qutusu və long tipi."
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "10-functions.json",
+   "id": "functions",
+   "number": 10,
+   "title": "Funksiyalar və modullar",
+   "summary": "Kodu funksiyaya necə çıxarmaq, ona məlumat ötürmək, cavab almaq və proqramı fayllara bölmək.",
+   "sections": [
+    {
+     "title": "Funksiya: adı olan kod",
+     "steps": [
+      {
+       "id": "what",
+       "title": "Funksiya nədir"
+      },
+      {
+       "id": "call",
+       "title": "Çağırış: girdik və qayıtdıq"
+      },
+      {
+       "id": "params",
+       "title": "Parametrlər: funksiya nə alır"
+      },
+      {
+       "id": "return",
+       "title": "return: cavabı vermək"
+      },
+      {
+       "id": "void",
+       "title": "void: iş görmək, heç nə qaytarmamaq"
+      }
+     ]
+    },
+    {
+     "title": "Funksiyanı düzgün yazırıq",
+     "steps": [
+      {
+       "id": "dry",
+       "title": "DRY: özünü təkrarlama"
+      },
+      {
+       "id": "scope",
+       "title": "Funksiyanın öz dəyişənləri var"
+      },
+      {
+       "id": "types",
+       "title": "Hansı tipi qaytarmaq"
+      },
+      {
+       "id": "chain",
+       "title": "Funksiya funksiyanı çağırır"
+      },
+      {
+       "id": "arrow",
+       "title": "Qısa yazılış =>"
+      },
+      {
+       "id": "mistakes",
+       "title": "Tez-tez olan səhvlər"
+      }
+     ]
+    },
+    {
+     "title": "Modullar: hissələrdən ibarət proqram",
+     "steps": [
+      {
+       "id": "modules",
+       "title": "Proqramı niyə bölürlər"
+      },
+      {
+       "id": "own-class",
+       "title": "Funksiyalar öz class-ında"
+      },
+      {
+       "id": "public-private",
+       "title": "public və private"
+      },
+      {
+       "id": "two-files",
+       "title": "Modul ayrıca faylda"
+      },
+      {
+       "id": "namespace",
+       "title": "namespace və using"
+      },
+      {
+       "id": "ready",
+       "title": "Hazır modullar: Math, Random, DateTime"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "function",
+     "term": "Funksiya",
+     "step": "what"
+    },
+    {
+     "id": "return-type",
+     "term": "Nəticənin tipi",
+     "step": "what"
+    },
+    {
+     "id": "function-call",
+     "term": "Funksiyanın çağırılması",
+     "step": "call"
+    },
+    {
+     "id": "parameter",
+     "term": "Parametr",
+     "step": "params"
+    },
+    {
+     "id": "argument",
+     "term": "Arqument",
+     "step": "params"
+    },
+    {
+     "id": "return",
+     "term": "return",
+     "step": "return"
+    },
+    {
+     "id": "void",
+     "term": "void",
+     "step": "void"
+    },
+    {
+     "id": "dry",
+     "term": "DRY",
+     "step": "dry"
+    },
+    {
+     "id": "scope",
+     "term": "Görünmə sahəsi",
+     "step": "scope"
+    },
+    {
+     "id": "expression-body",
+     "term": "Qısa yazılış =>",
+     "step": "arrow"
+    },
+    {
+     "id": "modular-programming",
+     "term": "Modul proqramlaşdırma",
+     "step": "modules"
+    },
+    {
+     "id": "module",
+     "term": "Modul",
+     "step": "modules"
+    },
+    {
+     "id": "static",
+     "term": "static",
+     "step": "own-class"
+    },
+    {
+     "id": "public",
+     "term": "public",
+     "step": "public-private"
+    },
+    {
+     "id": "private",
+     "term": "private",
+     "step": "public-private"
+    },
+    {
+     "id": "using",
+     "term": "using",
+     "step": "namespace"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "11-homework-functions.json",
+   "id": "homework-functions",
+   "number": 11,
+   "title": "Ev tapşırığı: ədədlərlə funksiyalar",
+   "summary": "Classroom-dan 1–7 və 10-cu məsələlər. Hər birinə: başqa nümunədə izah, məşq, sənin həllin və təhlil.",
+   "sections": [
+    {
+     "title": "Necə işləmək",
+     "steps": [
+      {
+       "id": "start",
+       "title": "Hər məsələyə dörd addım"
+      },
+      {
+       "id": "borders",
+       "title": "Sərhədlər barədə razılaşaq"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 1. 1-dən m-ə qədər hasil",
+     "steps": [
+      {
+       "id": "h1-learn",
+       "title": "Üsul: vurma üçün pul qutusu"
+      },
+      {
+       "id": "h1-try",
+       "title": "Məşq: cədvəli doldur"
+      },
+      {
+       "id": "h1-code",
+       "title": "Məsələ 1: özün et"
+      },
+      {
+       "id": "h1-review",
+       "title": "Məsələ 1: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 10. Faktorial",
+     "steps": [
+      {
+       "id": "h10-learn",
+       "title": "Üsul: hazır funksiyanı çağırmaq"
+      },
+      {
+       "id": "h10-code",
+       "title": "Məsələ 10: özün et"
+      },
+      {
+       "id": "h10-review",
+       "title": "Məsələ 10: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 2. n və m arasında cəm",
+     "steps": [
+      {
+       "id": "h2-learn",
+       "title": "Üsul: istənilən ardıcıllıqda ədədlər"
+      },
+      {
+       "id": "h2-try",
+       "title": "Məşq: neçə ədəd"
+      },
+      {
+       "id": "h2-code",
+       "title": "Məsələ 2: özün et"
+      },
+      {
+       "id": "h2-review",
+       "title": "Məsələ 2: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 3. Neçə cüt ədəd var",
+     "steps": [
+      {
+       "id": "h3-learn",
+       "title": "Üsul: şərtlə saymaq"
+      },
+      {
+       "id": "h3-try",
+       "title": "Məşq: nə dəyişir"
+      },
+      {
+       "id": "h3-code",
+       "title": "Məsələ 3: özün et"
+      },
+      {
+       "id": "h3-review",
+       "title": "Məsələ 3: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 4. Neçə tək ədəd var",
+     "steps": [
+      {
+       "id": "h4-learn",
+       "title": "Üsul: «bölünmür» yoxlaması"
+      },
+      {
+       "id": "h4-code",
+       "title": "Məsələ 4: özün et"
+      },
+      {
+       "id": "h4-review",
+       "title": "Məsələ 4: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 5. Təklərin cəmi",
+     "steps": [
+      {
+       "id": "h5-learn",
+       "title": "Üsul: şərtlə toplamaq"
+      },
+      {
+       "id": "h5-code",
+       "title": "Məsələ 5: özün et"
+      },
+      {
+       "id": "h5-review",
+       "title": "Məsələ 5: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 6. Cütlərin hasili",
+     "steps": [
+      {
+       "id": "h6-learn",
+       "title": "Üsul: ədədlərin üstündən addımlamaq"
+      },
+      {
+       "id": "h6-try",
+       "title": "Məşq: dövr hansı ədədləri götürür"
+      },
+      {
+       "id": "h6-code",
+       "title": "Məsələ 6: özün et"
+      },
+      {
+       "id": "h6-review",
+       "title": "Məsələ 6: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 7. Sadə və ya mürəkkəb",
+     "steps": [
+      {
+       "id": "h7-learn",
+       "title": "Üsul: tapdın və dərhal çıxdın"
+      },
+      {
+       "id": "h7-try",
+       "title": "Məşq: sadə ədəd nədir"
+      },
+      {
+       "id": "h7-code",
+       "title": "Məsələ 7: özün et"
+      },
+      {
+       "id": "h7-review",
+       "title": "Məsələ 7: təhlil"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "1. 1-dən m-ə qədər ədədlərin hasili",
+     "step": "h1-code",
+     "text": "Pul qutusu birdən, tip `long`."
+    },
+    {
+     "title": "2. n və m arasındakı ədədlərin cəmi",
+     "step": "h2-code",
+     "text": "Ədədlər istənilən ardıcıllıqda ola bilər."
+    },
+    {
+     "title": "3. n və m arasındakı cütlərin sayı",
+     "step": "h3-code",
+     "text": "Dənələri sayırıq: `say++`."
+    },
+    {
+     "title": "4. Təklərin sayı, n < m",
+     "step": "h4-code",
+     "text": "`!= 0` ilə yoxlama."
+    },
+    {
+     "title": "5. Təklərin cəmi, n < m",
+     "step": "h5-code",
+     "text": "Ədədlərin özünü toplayırıq."
+    },
+    {
+     "title": "6. 1-dən m-ə qədər cütlərin hasili",
+     "step": "h6-code",
+     "text": "Dövrün addımı 2-dir."
+    },
+    {
+     "title": "7. Sadə və ya mürəkkəb ədəd",
+     "step": "h7-code",
+     "text": "Dövrdən erkən çıxış."
+    },
+    {
+     "title": "10. Ədədin faktorialı",
+     "step": "h10-code",
+     "text": "Hazır funksiyanı çağırırıq."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "product-accumulator",
+     "term": "Vurma üçün pul qutusu",
+     "step": "h1-learn"
+    },
+    {
+     "id": "factorial",
+     "term": "Faktorial",
+     "step": "h10-learn"
+    },
+    {
+     "id": "early-return",
+     "term": "Erkən çıxış",
+     "step": "h7-learn"
+    },
+    {
+     "id": "prime",
+     "term": "Sadə ədəd",
+     "step": "h7-try"
+    },
+    {
+     "id": "composite",
+     "term": "Mürəkkəb ədəd",
+     "step": "h7-try"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "12-arrays.json",
+   "id": "arrays",
+   "number": 12,
+   "title": "Massivlər və verilənlər strukturları",
+   "summary": "Bir ad altında çoxlu qiymət: massiv, siyahı, stek, növbə, lüğət, ağac. Və iki dəfə hesablamamaq üçün cavabları yadda saxlamaq.",
+   "sections": [
+    {
+     "title": "Massiv",
+     "steps": [
+      {
+       "id": "what",
+       "title": "Bir ad altında xanalar"
+      },
+      {
+       "id": "create",
+       "title": "Yaratmaq və dəyişmək"
+      },
+      {
+       "id": "borders",
+       "title": "Sərhəddən kənara çıxmaq"
+      },
+      {
+       "id": "read",
+       "title": "Massivi klaviaturadan oxumaq"
+      }
+     ]
+    },
+    {
+     "title": "Massivi keçmək",
+     "steps": [
+      {
+       "id": "for",
+       "title": "İndekslər üzrə for dövrü"
+      },
+      {
+       "id": "foreach",
+       "title": "foreach: sadəcə hər element"
+      },
+      {
+       "id": "param",
+       "title": "Massivi funksiyaya vermək"
+      },
+      {
+       "id": "ready",
+       "title": "Hazır əmrlər"
+      }
+     ]
+    },
+    {
+     "title": "Siyahı və sürət",
+     "steps": [
+      {
+       "id": "list",
+       "title": "List: böyüyən massiv"
+      },
+      {
+       "id": "big-o",
+       "title": "Sürətli və yavaş: O(1) və O(n)"
+      }
+     ]
+    },
+    {
+     "title": "Stek, növbə, lüğət, ağac",
+     "steps": [
+      {
+       "id": "structures",
+       "title": "Niyə müxtəlif strukturlar var"
+      },
+      {
+       "id": "stack",
+       "title": "Stek: son girən ilk çıxır"
+      },
+      {
+       "id": "queue",
+       "title": "Növbə: ilk girən ilk çıxır"
+      },
+      {
+       "id": "dictionary",
+       "title": "Lüğət: açar və dəyər"
+      },
+      {
+       "id": "tree",
+       "title": "Ağac: valideynlər və övladlar"
+      }
+     ]
+    },
+    {
+     "title": "Dinamik proqramlaşdırma",
+     "steps": [
+      {
+       "id": "dp-idea",
+       "title": "Bir dəfə hesabladın və yadda saxladın"
+      },
+      {
+       "id": "dp-when",
+       "title": "İki şərt"
+      },
+      {
+       "id": "dp-practice",
+       "title": "Praktika: pilləkən"
+      }
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "array",
+     "term": "Massiv",
+     "step": "what"
+    },
+    {
+     "id": "element",
+     "term": "Element",
+     "step": "what"
+    },
+    {
+     "id": "index",
+     "term": "İndeks",
+     "step": "what"
+    },
+    {
+     "id": "array-length",
+     "term": "Massivin uzunluğu",
+     "step": "what"
+    },
+    {
+     "id": "index-out",
+     "term": "Massivin sərhədindən çıxmaq",
+     "step": "borders"
+    },
+    {
+     "id": "foreach",
+     "term": "foreach",
+     "step": "foreach"
+    },
+    {
+     "id": "list",
+     "term": "List",
+     "step": "list"
+    },
+    {
+     "id": "big-o",
+     "term": "Böyük O",
+     "step": "big-o"
+    },
+    {
+     "id": "data-structure",
+     "term": "Verilənlər strukturu",
+     "step": "structures"
+    },
+    {
+     "id": "stack",
+     "term": "Stek",
+     "step": "stack"
+    },
+    {
+     "id": "lifo",
+     "term": "LIFO",
+     "step": "stack"
+    },
+    {
+     "id": "queue",
+     "term": "Növbə",
+     "step": "queue"
+    },
+    {
+     "id": "fifo",
+     "term": "FIFO",
+     "step": "queue"
+    },
+    {
+     "id": "dictionary",
+     "term": "Lüğət",
+     "step": "dictionary"
+    },
+    {
+     "id": "key-value",
+     "term": "Açar və dəyər",
+     "step": "dictionary"
+    },
+    {
+     "id": "tree",
+     "term": "Ağac",
+     "step": "tree"
+    },
+    {
+     "id": "dynamic-programming",
+     "term": "Dinamik proqramlaşdırma",
+     "step": "dp-idea"
+    },
+    {
+     "id": "overlapping",
+     "term": "Təkrarlanan alt-məsələlər",
+     "step": "dp-when"
+    },
+    {
+     "id": "optimal-substructure",
+     "term": "Optimal alt-struktur",
+     "step": "dp-when"
+    },
+    {
+     "id": "memoization",
+     "term": "Memoizasiya",
+     "step": "dp-when"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  },
+  {
+   "file": "13-homework-arrays.json",
+   "id": "homework-arrays",
+   "number": 13,
+   "title": "Ev tapşırığı: massivlərlə funksiyalar",
+   "summary": "8, 9, 11, 12, 13-cü məsələlər və Statistika.cs faylı. Sonra layihəni yığırıq və müəllimə cavab verməyə hazırlaşırıq.",
+   "sections": [
+    {
+     "title": "Məsələ 8. Massivdəki cütlər",
+     "steps": [
+      {
+       "id": "h8-learn",
+       "title": "Üsul: uyğun elementləri saymaq"
+      },
+      {
+       "id": "h8-try",
+       "title": "Məşq: element, yoxsa nömrə"
+      },
+      {
+       "id": "h8-code",
+       "title": "Məsələ 8: özün et"
+      },
+      {
+       "id": "h8-review",
+       "title": "Məsələ 8: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 9. Aralıqdakıların hasili",
+     "steps": [
+      {
+       "id": "h9-learn",
+       "title": "Üsul: ədəd aralıqdadır"
+      },
+      {
+       "id": "h9-try",
+       "title": "Məşq: sərhədlər və «və»"
+      },
+      {
+       "id": "h9-code",
+       "title": "Məsələ 9: özün et"
+      },
+      {
+       "id": "h9-review",
+       "title": "Məsələ 9: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 11. Ədədi orta və Statistika.cs",
+     "steps": [
+      {
+       "id": "h11-learn",
+       "title": "Üsul: kəsr itməməlidir"
+      },
+      {
+       "id": "h11-code",
+       "title": "Məsələ 11: özün et"
+      },
+      {
+       "id": "h11-review",
+       "title": "Məsələ 11: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 12. Ən böyük element",
+     "steps": [
+      {
+       "id": "h12-learn",
+       "title": "Üsul: cari rekord"
+      },
+      {
+       "id": "h12-try",
+       "title": "Məşq: rekordu izləyirik"
+      },
+      {
+       "id": "h12-code",
+       "title": "Məsələ 12: özün et"
+      },
+      {
+       "id": "h12-review",
+       "title": "Məsələ 12: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Məsələ 13. Ən kiçik element",
+     "steps": [
+      {
+       "id": "h13-learn",
+       "title": "Üsul: güzgü məsələsi"
+      },
+      {
+       "id": "h13-code",
+       "title": "Məsələ 13: özün et"
+      },
+      {
+       "id": "h13-review",
+       "title": "Məsələ 13: təhlil"
+      }
+     ]
+    },
+    {
+     "title": "Yığırıq və təhvil veririk",
+     "steps": [
+      {
+       "id": "project",
+       "title": "Üç fayldan ibarət layihə"
+      },
+      {
+       "id": "defence",
+       "title": "Müdafiənin məşqi"
+      },
+      {
+       "id": "hand-in",
+       "title": "İşi təhvil ver"
+      }
+     ]
+    }
+   ],
+   "homework": [
+    {
+     "title": "8. Massivdəki cütlərin sayı",
+     "step": "h8-code",
+     "text": "`foreach`, şərt və sayğac."
+    },
+    {
+     "title": "9. 1-dən 20-yə qədər elementlərin hasili",
+     "step": "h9-code",
+     "text": "`&&` ilə iki şərt."
+    },
+    {
+     "title": "11. Ədədi orta, Statistika class-ı",
+     "step": "h11-code",
+     "text": "Kəsrli bölmə."
+    },
+    {
+     "title": "12. Ən böyük element",
+     "step": "h12-code",
+     "text": "Rekord `a[0]`-dan başlayır."
+    },
+    {
+     "title": "13. Ən kiçik element",
+     "step": "h13-code",
+     "text": "Həmin üsul, başqa işarə."
+    },
+    {
+     "title": "Layihəni yığıb təhvil vermək",
+     "step": "project",
+     "text": "Üç fayl: `Program.cs`, `Tapsiriqlar.cs`, `Statistika.cs`."
+    }
+   ],
+   "glossary": [
+    {
+     "id": "current-best",
+     "term": "Cari rekord",
+     "step": "h12-learn"
+    }
+   ],
+   "quiz": {},
+   "test": {}
+  }
+ ]
+}

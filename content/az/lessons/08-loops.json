@@ -281,5 +281,10 @@
  "Прочитай целое положительное число и выведи, сколько в нём цифр. Подсказка из урока: деление на 10 отбрасывает последнюю цифру.": "Müsbət tam ədəd oxu və neçə rəqəmi olduğunu çıxar. Dərsdən ipucu: 10-a bölmək son rəqəmi atır.",
  "Делим, пока число больше нуля, и считаем деления.": "Ədəd sıfırdan böyük olduqca bölürük və bölmələri sayırıq.",
  "Нужно сложить числа от {{a}} до {{b}}, обе границы входят. Какой заголовок верный?": "{{a}} ilə {{b}} arasındakı ədədləri toplamaq lazımdır, hər iki sərhəd daxildir. Hansı başlıq doğrudur?",
- "«Включительно» это `<=`.": "«Hər ikisi daxil» `<=` deməkdir."
+ "«Включительно» это `<=`.": "«Hər ikisi daxil» `<=` deməkdir.",
+ "Что выведет программа?": "Proqram ekrana nə yazacaq?",
+ "            // Пиши код здесь": "            // Kodu burada yaz",
+ "В какой строке ошибка?": "Səhv hansı sətirdədir?",
+ "Соедини слово и смысл": "Sözü mənası ilə birləşdir",
+ "Соедини команду и действие": "Əmri və əməliyyatı birləşdir"
 }
