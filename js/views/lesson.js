@@ -119,7 +119,7 @@ export function lessonView(lesson, step) {
   const skip = () => {
     const first = !lesson.steps.some((s) => store.isSkipped(lesson.id, s.id));
     store.markSkipped(lesson.id, step.id);
-    if (first) toast('Задание пропущено. Вернуться к нему можно через меню урока');
+    if (first) toast('Задание пропущено. Вернуться к нему можно через кольцо с процентом вверху');
     cameByNext = true;
     go('lesson', lesson.id, forwardTo);
   };

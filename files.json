@@ -1,5 +1,5 @@
 {
-  "version": "dee2af31e711e9c9",
+  "version": "aa967dd1ddf8ae81",
   "files": {
     "assets/fonts/geologica-cyrillic-wght-normal.woff2": ["db324662546e6df1",15520],
     "assets/fonts/geologica-latin-ext-wght-normal.woff2": ["dec5334024fccb0d",20868],
@@ -33,7 +33,7 @@
     "content/az/lessons/13-homework-arrays.json": ["aa9a79ac30387aa1",57546],
     "content/az/outline.json": ["3ba20574c82c4c06",65155],
     "content/az/pronunciation.json": ["ccf319485d296edb",7642],
-    "content/az/ui.json": ["4157fe2f22c39326",177888],
+    "content/az/ui.json": ["423c76a57a350de8",177925],
     "content/cheatsheet.json": ["dbfbc7163f7054b8",25754],
     "content/exams.json": ["6f25c4c46ed0505a",2741],
     "content/glossary.json": ["aa7e3d069b2d509c",18],
@@ -115,7 +115,7 @@
     "js/views/glossary.js": ["90ef645d9b1e5aac",2281],
     "js/views/home.js": ["6b3babeaad44de08",9192],
     "js/views/homework.js": ["0c86595810c75e67",1865],
-    "js/views/lesson.js": ["e9d17a9b96267bec",20363],
+    "js/views/lesson.js": ["9dc243741e74e4cd",20391],
     "js/views/locked.js": ["e6575df52674f6a4",2411],
     "js/views/progress-tools.js": ["611f6ca7527e19dc",3562],
     "js/views/quiz.js": ["f0236b3e38008b66",5932],
