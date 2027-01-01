@@ -15,7 +15,7 @@
 :root{
   color-scheme:light;
   --bg:#fbfbf9; --surface:#fff; --sunken:#f2f3f0; --line:#dfe2dd; --line-strong:#c3c8c2;
-  --miss:#e3a008;
+  --miss:#e3a008; --back:#e9ebe7;
   --ink:#1b2130; --soft:#596172; --accent:#1f4fd8; --accent-ink:#fff; --accent-bg:#e8eefd;
   --ok:#12734a; --ok-bg:#e2f4ea; --bad:#bf2733; --bad-bg:#fdeaeb; --mark:#ffec9c;
   --p-low:#d0202e; --p-mid:#8d6500; --p-high:#12803f;
@@ -33,7 +33,7 @@
 :root[data-theme=dark]{
   color-scheme:dark;
   --bg:#12171b; --surface:#1a2126; --sunken:#161c21; --line:#2b343a; --line-strong:#46525a;
-  --miss:#ffd43b;
+  --miss:#ffd43b; --back:#0a0e11;
   --ink:#e8edec; --soft:#a5b0b4; --accent:#93b4ff; --accent-ink:#0d1838; --accent-bg:#1f2c49;
   --ok:#74d9a0; --ok-bg:#16352a; --bad:#ff9896; --bad-bg:#3d2125; --mark:#5a5124;
   --p-low:#ff5757; --p-mid:#ffd43b; --p-high:#55d987;
@@ -79,7 +79,6 @@ label.stack{gap:6px;font-weight:550}
 .empty{padding:28px 20px;text-align:center;color:var(--soft);display:grid;gap:12px;justify-items:center}
 
 /* Стекло матовое, как молочное: сплошной цвет, блик сверху и светлая кромка. Сквозь него ничего не просвечивает. Только верхняя панель и кнопки. */
-.glass-bar{background:var(--glass-sheen);box-shadow:inset 0 1px 0 var(--glass-line),0 1px 0 var(--glass-edge),0 8px 24px rgba(27,33,48,.05)}
 .btn{flex-shrink:0;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:9px 18px;border:1px solid var(--glass-edge);border-radius:999px;font-weight:570;line-height:1.2;text-align:center;
   background:var(--glass-sheen);box-shadow:inset 0 1px 0 var(--glass-line),inset 0 -6px 12px -8px rgba(255,255,255,.35),var(--glass-shadow);
   transition:transform .16s var(--ease),box-shadow .16s,background .16s,opacity .16s}
@@ -91,6 +90,8 @@ label.stack{gap:6px;font-weight:550}
 .btn.danger{background:var(--bad);color:var(--bg);border-color:transparent}
 .btn.quiet{background:none;border-color:transparent;box-shadow:none;color:var(--soft)}
 .btn.quiet:hover:not(:disabled){color:var(--ink);background:var(--sunken)}
+.btn.flat{background:color-mix(in srgb,var(--ink) 8%,transparent);border-color:transparent;box-shadow:none}
+@media (hover:hover){.btn.flat:hover{background:color-mix(in srgb,var(--ink) 13%,transparent)}}
 .btn.small{min-height:38px;padding:6px 13px;font-size:16px;gap:7px}
 .btn.round{width:46px;padding:0}
 /* Меню и настройки: просто значки, без круга. Настройки всегда с самого края. */

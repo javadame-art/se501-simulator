@@ -1,7 +1,7 @@
 {
   "name": "se501-simulator",
   "version": "1.0.0",
-  "description": "Симулятор курса SE501: Git, GitHub и основы C# с нуля",
+  "description": "Software Engineering, обучающий сайт: Git, GitHub и основы C# с нуля",
   "author": "Mehdiyev Cavad",
   "private": true,
   "type": "module",

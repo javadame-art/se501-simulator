@@ -17,7 +17,7 @@ export function page(name, content) {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   } });
-  return h('div.page', h('header.top.glass-bar', h('a.logo', { href: href('home') }, course.title, h('small', `by ${course.author}`)), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', h('header.top', h('a.logo', { href: href('home') }, course.title, h('small', `by ${course.author}`)), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {

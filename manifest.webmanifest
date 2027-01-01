@@ -1,14 +1,14 @@
 {
   "id": "/se501-simulator/",
   "name": "Software Engineering",
-  "short_name": "SE501",
+  "short_name": "Software Engineering",
   "description": "Интерактивный курс для новичка: компьютер с нуля, Git и GitHub, C#, алгоритмы и циклы.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbfbf9",
-  "theme_color": "#fbfbf9",
+  "background_color": "#e9ebe7",
+  "theme_color": "#e9ebe7",
   "icons": [
     { "src": "assets/icons/se501-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "assets/icons/se501-512.png", "sizes": "512x512", "type": "image/png" }

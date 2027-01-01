@@ -9,7 +9,7 @@ import { startOffline } from './core/offline.js';
 import { loadAudioManifest } from './core/speech.js';
 import { keepStill } from './core/still.js';
 import { loadStore, store } from './core/store.js';
-import { applyTheme } from './core/theme.js';
+import { applyTheme, paintTop } from './core/theme.js';
 import { homeView, leaveHome } from './views/home.js';
 import { leaveLesson, lessonQuizView, lessonView, partDoneView } from './views/lesson.js';
 import { lockedView } from './views/locked.js';
@@ -83,6 +83,7 @@ function draw({ name, parts }) {
   view ??= (PAGES[name] ?? homeView)(parts);
   document.title = title ? `${t(title)} | ${course.title}` : course.title;
   fill(app, view);
+  paintTop();
   scrollTo(0, 0);
 }
 

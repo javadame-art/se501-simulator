@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Интерактивный курс для новичка: компьютер с нуля, Git и GitHub, C#, алгоритмы, блок-схемы и циклы. Терминал, проводник, GitHub и редактор C# прямо в браузере.">
 <meta name="author" content="Mehdiyev Cavad">
-<meta name="theme-color" content="#fbfbf9">
-<meta name="apple-mobile-web-app-title" content="SE501">
+<meta name="theme-color" content="#e9ebe7">
+<meta name="apple-mobile-web-app-title" content="Software Engineering">
 <link rel="icon" href="assets/icons/tab-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/se501-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,6 +20,7 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem('se501.progress.v1') || '{}').settings || {}; } catch (e) { /* хранилище закрыто: берём обычные настройки */ }
 document.documentElement.lang = saved.lang || 'ru';
 document.documentElement.dataset.theme = saved.theme === 'dark' || ((saved.theme || 'auto') === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#0a0e11' : '#e9ebe7';
 // Оглавление и словари начинаем загружать сразу, не дожидаясь программы.
 for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation', 'ui', 'common'].map((n) => `${saved.lang}/${n}`).concat('glossary', 'cheatsheet', 'exams', 'trainer') : ['outline', 'pronunciation', 'glossary', 'cheatsheet', 'exams', 'trainer']) {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: `content/${f}.json` }));
@@ -93,6 +94,7 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <link rel="modulepreload" href="js/views/trainer.js">
 <!-- /modules -->
 <style>
+body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
 /* Заставка. Стоит прямо в странице, поэтому появляется раньше всех остальных файлов. */
 #boot{--back:#e9ebe7;--metal:#d3d6d8;--metal-2:#a9aeb2;--edge:#8d9397;position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--back);perspective:1400px;overflow:hidden;transition:opacity .34s ease-in .06s}
 [data-theme=dark] #boot{--back:#0a0e11;--metal:#4b5258;--metal-2:#2c3136;--edge:#656d74}

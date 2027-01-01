@@ -5,7 +5,6 @@
 
 /* ---------- Фон дорожки: чертежи по темам ---------- */
 /* Фон темнее страницы и почти без цвета, чтобы взгляд шёл на кнопки уроков. */
-.page-home{--back:#e9ebe7}[data-theme=dark] .page-home{--back:#0a0e11}
 .scenery{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;background:var(--back)}
 /* У каждого урока свой готовый слой со своим цветом. При смене темы меняется только прозрачность: так телефон ничего не перерисовывает. */
 .scene{--tint:oklch(.52 .13 var(--hue));--paper:color-mix(in oklab,var(--tint) 4%,var(--back));position:absolute;inset:0;color:var(--tint);opacity:0;visibility:hidden;transition:opacity 1.3s ease-in-out,visibility 0s 1.3s;

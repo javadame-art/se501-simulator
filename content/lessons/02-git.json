@@ -1592,7 +1592,7 @@
                 "text": [
                   "# Домашние задания",
                   "",
-                  "Решения по курсу **SE501**.",
+                  "Решения по курсу **Software Engineering**.",
                   "",
                   "## Что внутри",
                   "",
@@ -3518,13 +3518,13 @@
               {
                 "do": "write",
                 "path": "~/Hello/Program.cs",
-                "text": ["Console.WriteLine(\"Hello, SE501!\");"]
+                "text": ["Console.WriteLine(\"Hello, C#!\");"]
               },
               "git commit -am \"Change greeting text\"",
               {
                 "do": "write",
                 "path": "~/Hello/Program.cs",
-                "text": ["Console.WriteLine(\"Hello, SE501!\");", "Console.WriteLine(\"My name is Anna.\");"]
+                "text": ["Console.WriteLine(\"Hello, C#!\");", "Console.WriteLine(\"My name is Anna.\");"]
               },
               "git commit -am \"Print student name\"",
               {

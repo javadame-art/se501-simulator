@@ -35,7 +35,7 @@ const testLine = (score) => (score ? `${score.passed ? 'пройден' : 'не 
 export function buildReport(now = new Date()) {
   const total = courseProgress();
   return {
-    'Отчёт': 'Симулятор курса SE501',
+    'Отчёт': 'Software Engineering',
     'Дата': now.toLocaleString(locale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
     'Пройдено': `${total.done} из ${total.total} уроков (${total.percent}%)`,
     'Уроки': course.lessons.map((l) => {
@@ -68,7 +68,7 @@ export function buildReport(now = new Date()) {
 
 /** Короткий текст для чата. */
 export function reportText(r) {
-  const out = [`Отчёт о прогрессе, курс SE501`, `Дата: ${r['Дата']}`, `Пройдено: ${r['Пройдено']}`, '', 'УРОКИ'];
+  const out = [`Отчёт о прогрессе, курс Software Engineering`, `Дата: ${r['Дата']}`, `Пройдено: ${r['Пройдено']}`, '', 'УРОКИ'];
   for (const l of r['Уроки']) out.push(`${l['Урок']}: ${l['Статус']}${l['Статус'] === 'не начат' ? '' : `, сделано ${l['Сделано']}, шаги ${l['Шаги']}, вопросы урока ${l['Проверь себя']}`}. Тест урока: ${l['Тест урока']}`, ...(l['Пропущенные задания'].length ? [`   пропущены задания: ${l['Пропущенные задания'].join('; ')}`] : []), ...(l['Все попытки теста'].length > 1 ? l['Все попытки теста'].map((a) => `   попытка ${a}`) : []));
   const exams = r['Экзамены'].filter((e) => e['Результат'] !== 'не сдавался');
   if (exams.length) out.push('', 'ЭКЗАМЕНЫ', ...exams.map((e) => `${e['Экзамен']}: ${e['Результат']}`));

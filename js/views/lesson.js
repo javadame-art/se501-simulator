@@ -33,8 +33,8 @@ function frame(lesson, position, content, nav) {
   const part = position === 'quiz' ? null : partOf(lesson, lesson.steps[position]);
   const total = part?.steps.length ?? 1;
   const now = part ? position - part.steps[0].index + 1 : 1;
-  const bar = h('header.top.lesson-top.glass-bar',
-    button('Уроки', { icon: 'back', kind: 'glass leave', title: 'Выйти к списку уроков', onclick: () => exit(lesson) }),
+  const bar = h('header.top.lesson-top',
+    button('Уроки', { icon: 'back', kind: 'flat leave', title: 'Выйти к списку уроков', onclick: () => exit(lesson) }),
     lessonRing(lesson, { title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }),
     h('div.lesson-name', h('strong', lesson.title), h('span', part ? `Шаг ${now} из ${total}` : 'Проверь себя')),
     h('div.top-actions', button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings })),
@@ -48,9 +48,12 @@ const stateOf = (lesson, s, current) => `${store.isDone(lesson.id, s.id) ? 'done
 /** Шапка страницы: рисунок темы, раздел, название и линия шагов этой части. */
 function hero(lesson, section, title, step = null) {
   const steps = step ? partOf(lesson, step).steps : [];
-  return h('header.hero', sceneArt(lesson.id), h('p.section-name', section), h('h1', title),
-    steps.length > 1 ? h('ol.line', { 'aria-label': 'Шаги этой части' }, steps.map((s) => h('li', { class: stateOf(lesson, s, step) },
-      h('button', { type: 'button', title: s.title, 'aria-label': s.title, 'aria-current': s === step ? 'step' : null, onclick: () => go('lesson', lesson.id, s.id) }, store.isDone(lesson.id, s.id) && s !== step ? icon('check', 16) : null)))) : null);
+  const line = steps.length > 1 ? h('ol.line', { 'aria-label': 'Шаги этой части' }, steps.map((s) => h('li', { class: stateOf(lesson, s, step) },
+      h('button', { type: 'button', title: s.title, 'aria-label': s.title, 'aria-current': s === step ? 'step' : null, onclick: () => go('lesson', lesson.id, s.id) }, store.isDone(lesson.id, s.id) && s !== step ? icon('check', 16) : null)))) : null;
+  const el = h('header.hero', sceneArt(lesson.id), h('p.section-name', section), h('h1', title), line);
+  // Пока шапка видна, полоска в верхней панели не нужна: на линии то же самое. Появляется, когда шапка уехала вверх.
+  new IntersectionObserver(([e]) => el.closest('.lesson')?.classList.toggle('past', !e.isIntersecting), { rootMargin: '-62px 0px 0px' }).observe(line ?? el);
+  return el;
 }
 
 /** Все шаги урока: сколько сделано, что дальше, разделы раскрываются по одному. */

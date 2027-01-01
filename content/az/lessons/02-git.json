@@ -491,7 +491,7 @@
  "После решётки нужен пробел: `# Домашние задания`.": "`#` işarəsindən sonra boşluq lazımdır: `# Ev tapşırıqları`.",
  "Жирный текст: две звёздочки с каждой стороны, `**важно**`.": "Qalın mətn: hər tərəfdə iki ulduz, `**vacib**`.",
  "`git add .`, `git commit -m \"Добавил README\"`, `git push`. Потом вкладка GitHub, `homework`.": "`git add .`, `git commit -m \"README əlavə etdim\"`, `git push`. Sonra GitHub bölməsi, `homework`.",
- "Решения по курсу **SE501**.": "**SE501** kursu üzrə həllər.",
+ "Решения по курсу **Software Engineering**.": "**Software Engineering** kursu üzrə həllər.",
  "## Что внутри": "## İçində nə var",
  "- неделя 1: приветствие": "- həftə 1: salamlama",
  "- неделя 2: калькулятор": "- həftə 2: kalkulyator",
