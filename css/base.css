@@ -93,10 +93,11 @@ label.stack{gap:6px;font-weight:550}
 .btn.quiet:hover:not(:disabled){color:var(--ink);background:var(--sunken)}
 .btn.small{min-height:38px;padding:6px 13px;font-size:16px;gap:7px}
 .btn.round{width:46px;padding:0}
-/* Настройки: без круга и всегда с самого края, чтобы не путать с меню. */
-.btn.bare{background:none;border-color:transparent;box-shadow:none;color:var(--ink);margin-right:-8px}
+/* Меню и настройки: просто значки, без круга. Настройки всегда с самого края. */
+.btn.bare{background:none;border-color:transparent;box-shadow:none;color:var(--ink)}
+.btn.bare:last-child{margin-right:-8px}
 .btn.bare .icon{width:27px;height:27px}
-.btn.bare:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+@media (hover:hover){.btn.bare:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}
 .btn.big{min-height:54px;padding:12px 26px;font-size:19px}
 .btn.on{color:var(--accent)}
 .btn[aria-pressed=true]{background:var(--accent-bg);color:var(--accent)}

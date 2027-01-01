@@ -13,7 +13,7 @@ const NAV = [['home', 'Уроки'], ['homework', 'Домашние задани
 
 export function page(name, content) {
   const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, label)));
-  const menu = button('', { icon: 'menu', kind: 'glass round only-phone', title: 'Меню', 'aria-expanded': 'false', onclick: () => {
+  const menu = button('', { icon: 'menu', kind: 'round bare only-phone', title: 'Меню', 'aria-expanded': 'false', onclick: () => {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   } });

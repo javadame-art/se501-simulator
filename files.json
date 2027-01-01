@@ -1,5 +1,5 @@
 {
-  "version": "aa967dd1ddf8ae81",
+  "version": "50c9d319417e4551",
   "files": {
     "assets/fonts/geologica-cyrillic-wght-normal.woff2": ["db324662546e6df1",15520],
     "assets/fonts/geologica-latin-ext-wght-normal.woff2": ["dec5334024fccb0d",20868],
@@ -55,7 +55,7 @@
     "content/outline.json": ["00c6ad08e11ae475",74351],
     "content/pronunciation.json": ["82738399ce653f95",13995],
     "content/trainer.json": ["986cbe319c00cd49",40611],
-    "css/base.css": ["3114443ca20dc5a9",14997],
+    "css/base.css": ["a42a98c987f67495",15055],
     "css/layout.css": ["aa1e68c329776914",27028],
     "css/panels.css": ["e8806479dee99777",25922],
     "css/scenery.css": ["8f3301e39ff299b4",8032],
@@ -122,7 +122,7 @@
     "js/views/ring.js": ["e6a6a63d4eea42c9",1159],
     "js/views/sandbox.js": ["ede9b6804f77023c",2755],
     "js/views/scenery.js": ["41cec9d213afc639",10094],
-    "js/views/shell.js": ["fdbe1a87df97d7e3",7320],
+    "js/views/shell.js": ["40a4688aa3e62e8f",7319],
     "js/views/test.js": ["20f96ea464474607",3582],
     "js/views/trainer.js": ["2160da701720207f",6386],
     "manifest.webmanifest": ["d7613e7fe8d3d1a5",586]
