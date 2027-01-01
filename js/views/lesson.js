@@ -16,6 +16,7 @@ import { lessonRing, tint } from './ring.js';
 
 let cleanup = () => {};
 let cameByNext = false;
+let lastPlace = { lesson: '', at: 0 }; // откуда пришли: вперёд страница выезжает справа, назад слева
 
 export function leaveLesson() {
   cleanup();
@@ -39,7 +40,10 @@ function frame(lesson, position, content, nav) {
     h('div.lesson-name', h('strong', lesson.title), h('span', part ? `Шаг ${now} из ${total}` : 'Проверь себя')),
     h('div.top-actions', button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings })),
     h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс части', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': now }, part ? part.steps.map((s) => h('i', { class: stateOf(lesson, s, lesson.steps[position]) })) : h('i.now')));
-  return h('div.lesson.tone-in', { style: `--hue:${sceneHue(lesson.id)}` }, bar, content, nav);
+  const at = part ? position : lesson.steps.length;
+  const way = lastPlace.lesson === lesson.id ? Math.sign(at - lastPlace.at) : 0;
+  lastPlace = { lesson: lesson.id, at };
+  return h('div.lesson.tone-in', { class: way ? 'step' : 'opens', style: `--hue:${sceneHue(lesson.id)};--dx:${way * 30}px` }, bar, content, nav);
 }
 
 /** Как показать шаг на линии: сделан, пропущен, открыт сейчас. */
@@ -48,7 +52,9 @@ const stateOf = (lesson, s, current) => `${store.isDone(lesson.id, s.id) ? 'done
 /** Шапка страницы: рисунок темы, раздел, название и линия шагов этой части. */
 function hero(lesson, section, title, step = null) {
   const steps = step ? partOf(lesson, step).steps : [];
-  const line = steps.length > 1 ? h('ol.line', { 'aria-label': 'Шаги этой части' }, steps.map((s) => h('li', { class: stateOf(lesson, s, step) },
+  // Шаг, с которого только что пришли по «Далее»: галочка рисуется, линия дотягивается до нового кружка.
+  const from = cameByNext && step ? lesson.steps[step.index - 1] : null;
+  const line = steps.length > 1 ? h('ol.line', { 'aria-label': 'Шаги этой части' }, steps.map((s) => h('li', { class: `${stateOf(lesson, s, step)} ${s === from && store.isDone(lesson.id, s.id) ? 'just' : ''}` },
       h('button', { type: 'button', title: s.title, 'aria-label': s.title, 'aria-current': s === step ? 'step' : null, onclick: () => go('lesson', lesson.id, s.id) }, store.isDone(lesson.id, s.id) && s !== step ? icon('check', 16) : null)))) : null;
   const el = h('header.hero', sceneArt(lesson.id), h('p.section-name', section), h('h1', title), line);
   // Пока шапка видна, полоска в верхней панели не нужна: на линии то же самое. Появляется, когда шапка уехала вверх.

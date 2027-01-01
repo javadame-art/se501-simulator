@@ -1,6 +1,7 @@
 // Маленькие помощники для сборки интерфейса без фреймворка.
 import { lang, t } from './i18n.js';
 import { icon } from './icons.js';
+import { dragDown, leave, leaveDialog } from './motion.js';
 
 const SPOKEN = ['title', 'aria-label', 'placeholder', 'alt', 'label'];
 
@@ -63,8 +64,7 @@ export function toast(text, kind = '', action = null) {
   const el = h('div.toast', { class: `${kind} ${action ? 'act' : ''}` }, h('span', text), action);
   box.append(el);
   setTimeout(() => {
-    el.classList.add('leaving');
-    setTimeout(() => el.remove(), 220);
+    leave(el, { to: { opacity: 0, transform: 'translateY(14px) scale(.96)' }, duration: 240 });
   }, action ? 12000 : 2600);
 }
 
@@ -75,11 +75,14 @@ export function dialog({ title, head, foot, kind = '', hue, body, actions = [], 
   const close = () => {
     if (closed) return;
     closed = true;
-    el.close();
-    el.remove();
     onclose?.();
+    leaveDialog(el, () => el.close());
   };
-  el.addEventListener('close', close); // окно закрыли переходом на другую страницу
+  el.addEventListener('close', () => {
+    el.remove();
+    if (!closed) onclose?.(); // окно закрыли переходом на другую страницу
+    closed = true;
+  });
   add(el, [
     h('header', head ?? h('h2', title), button('', { icon: 'close', kind: 'quiet round', title: 'Закрыть', onclick: close })),
     h('div.dialog-body', body),
@@ -92,6 +95,7 @@ export function dialog({ title, head, foot, kind = '', hue, body, actions = [], 
   el.addEventListener('mousedown', (e) => {
     if (e.target === el) close();
   });
+  if (kind.includes('sheet')) dragDown(el, el.firstChild, close);
   document.body.append(el);
   el.showModal();
   return close;

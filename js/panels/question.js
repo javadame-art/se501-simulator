@@ -1,5 +1,5 @@
 // Карточка одного вопроса. Все типы вопросов рисуются здесь, проверка живёт в core/questions.js.
-import { button, fill, h, shuffle } from '../core/dom.js';
+import { add, button, fill, h, shuffle } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { inline } from '../core/markdown.js';
 import { highlight } from '../core/highlight.js';
@@ -158,7 +158,8 @@ export function questionCard(q, { exam = false, onAnswer, title = QUESTION_TITLE
       if (!exam) {
         // В тренировке видно, что уже сделано, в тесте этого нет.
         list = h('ul.goals');
-        const draw = () => fill(list, q.goals.map((g) => h('li', { class: world.check(g) ? 'ok' : '' }, icon('check', 18), h('span', { html: inline(g.label) }))));
+        add(list, q.goals.map((g) => h('li', icon('check', 18), h('span', { html: inline(g.label) }))));
+        const draw = () => [...list.children].forEach((li, i) => li.classList.toggle('ok', world.check(q.goals[i])));
         world.onChange(draw);
         draw();
       }

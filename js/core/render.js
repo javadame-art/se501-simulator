@@ -1,4 +1,5 @@
 // Рисует блоки урока: текст, примеры кода, терминал, схемы, таблицы.
+import { leave } from './motion.js';
 import { button, dialog, h } from './dom.js';
 import { icon } from './icons.js';
 import { inline, parseMarkdown } from './markdown.js';
@@ -84,7 +85,7 @@ const CODE = {
 export function setupTermPopovers() {
   let pop = null;
   const close = () => {
-    pop?.remove();
+    if (pop) leave(pop, { to: { opacity: 0, transform: 'scale(.96)' }, duration: 110 });
     pop = null;
   };
   document.addEventListener('click', async (e) => {
@@ -109,8 +110,11 @@ export function setupTermPopovers() {
     (link.closest('dialog') ?? document.body).append(pop);
     const r = link.getBoundingClientRect();
     const box = pop.getBoundingClientRect();
+    // Подсказка вырастает из слова, на которое нажали.
+    const above = r.bottom + box.height + 14 > innerHeight;
     pop.style.left = `${Math.max(12, Math.min(r.left, innerWidth - box.width - 12))}px`;
-    pop.style.top = `${r.bottom + box.height + 14 > innerHeight ? Math.max(12, r.top - box.height - 8) : r.bottom + 8}px`;
+    pop.style.top = `${above ? Math.max(12, r.top - box.height - 8) : r.bottom + 8}px`;
+    pop.style.transformOrigin = `${r.left + r.width / 2 - parseFloat(pop.style.left)}px ${above ? '100%' : '0'}`;
   });
   document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
   addEventListener('scroll', close, { passive: true });

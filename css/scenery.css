@@ -85,7 +85,5 @@
 .steps button:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media (max-width:640px){
   .dialog.sheet{width:100vw;max-width:none;max-height:calc(100dvh - max(56px,env(safe-area-inset-top)));margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0}
-  .dialog.sheet[open]{animation:sheet .32s var(--ease)}
   .sheet .dialog-body{padding-inline:20px}.sheet>header{padding-left:20px}.sheet>footer{padding-inline:16px}
 }
-@keyframes sheet{from{transform:translateY(60px);opacity:0}}

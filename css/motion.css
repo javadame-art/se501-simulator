@@ -1,0 +1,130 @@
+/* Движение всего сайта в одном месте. Здесь двигаются только transform, opacity и линии рисунков: страница от этого не пересчитывается.
+   Нажатия, переезд выделения и уход окон: js/core/motion.js. Кто отключил движение в системе, видит всё сразу (css/base.css). */
+:root{--spring:cubic-bezier(.34,1.15,.64,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.078,0.248,0.441,0.619,0.765,0.873,0.946,0.992,1.016,1.027,1.028,1.025,1.02,1.014,1.01,1.006,1.003,1)}}
+
+/* ---------- Кнопки ---------- */
+.btn .icon,.leave .icon{transition:translate .28s var(--ease),rotate .5s var(--ease)}
+.btn[data-push] .icon-next,.node-label .btn[data-push] .icon{translate:5px}
+.btn[data-push] .icon-back{translate:-5px}
+.btn[data-push] .icon-down{translate:0 4px}
+.btn[data-push] .icon-gear{rotate:75deg}
+.btn[data-push] .icon-reset{rotate:-120deg}
+.btn[data-push] .icon-close{rotate:90deg}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover:not(:disabled){transform:translateY(-1px)}
+  .btn:hover .icon-next{translate:3px}.btn:hover .icon-back{translate:-3px}
+  .btn:hover .icon-gear{rotate:45deg}.btn:hover .icon-close{rotate:90deg}
+  .option-btn:hover:not(:disabled){transform:translateX(3px)}
+  .node-btn:hover svg:first-child,.node-btn:hover>:not(svg:first-child){translate:0 -2px}
+}
+/* Кнопка урока объёмная: при нажатии верх опускается на свою грань. */
+.node-btn>*{transition:translate .22s var(--ease)}
+.node-btn svg:first-child{transition:translate .22s var(--ease),filter .22s var(--ease)}
+.node-btn[data-push]>*{translate:0 5px;transition-duration:.06s}
+.node-btn[data-push] svg:first-child{transition-duration:.06s}
+.node .node-btn[data-push] svg:first-child{filter:drop-shadow(0 1px 0 var(--key-side))}
+.switch::after{transition:transform .38s var(--spring)}
+/* Три полоски меню складываются в крестик. */
+.burger path{transform-origin:12px 12px;transition:transform .32s var(--ease),opacity .16s}
+.burger[aria-expanded=true] path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.burger[aria-expanded=true] path:nth-child(2){transform:scaleX(.3);opacity:0}
+.burger[aria-expanded=true] path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+@media (max-width:1180px){
+  .top-links{visibility:hidden;pointer-events:none;opacity:0;transform:translateY(-8px) scale(.94);transform-origin:calc(100% - 62px) 0;transition:opacity .16s,transform .2s var(--ease),visibility 0s .2s}
+  .top-links.open{visibility:visible;pointer-events:auto;opacity:1;transform:none;transition:opacity .16s,transform .34s var(--spring),visibility 0s}
+}
+
+/* ---------- Окна, подсказки, сообщения ---------- */
+.dialog[open]{animation:grow .34s var(--ease)}
+.dialog::backdrop{animation:fade .24s}
+.dialog.leaving::backdrop{animation:fade .2s reverse forwards}
+.popover,.menu{animation:grow .2s var(--ease)}
+.menu{transform-origin:20% 0}
+@keyframes grow{from{opacity:0;transform:scale(.94)}}
+details[open]>:not(summary){animation:unfold .32s var(--ease)}
+@keyframes unfold{from{opacity:0;transform:translateY(-8px)}}
+.steps li{animation:rise .34s var(--ease) backwards}
+.steps li:nth-child(2){animation-delay:30ms}.steps li:nth-child(3){animation-delay:55ms}.steps li:nth-child(4){animation-delay:78ms}.steps li:nth-child(5){animation-delay:98ms}.steps li:nth-child(n+6){animation-delay:115ms}
+.bars u{transform-origin:0 50%;animation:stretch .7s .16s var(--ease) backwards}
+@keyframes stretch{from{transform:scaleX(0)}}
+@media (max-width:640px){
+  .dialog.sheet[open]{animation:sheet .46s var(--ease-drawer)}
+  /* Ручка: шторку можно смахнуть вниз. */
+  .sheet>header{touch-action:none}
+  .sheet>header::after{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:color-mix(in srgb,var(--tint) 45%,transparent)}
+}
+@keyframes sheet{from{transform:translateY(100%)}}
+
+/* ---------- Страницы ---------- */
+.content:not(.page-home)>*,.lesson.opens .lesson-main>*{animation:rise .42s var(--ease) backwards}
+.content>:nth-child(2){animation-delay:45ms!important}.content>:nth-child(3){animation-delay:85ms!important}.content>:nth-child(4){animation-delay:120ms!important}.content>:nth-child(n+5){animation-delay:150ms!important}
+.lesson.opens .hero .art{animation:drift .9s .1s var(--ease) backwards}
+@keyframes drift{from{opacity:0;transform:translate(34px,-10px)}}
+/* Вперёд новый шаг выезжает справа, назад слева. Шапка при этом стоит, едет только её текст. */
+.step .hero>:is(h1,.section-name),.step .voice,.step .prose>*,.step .task,.step .lesson-panel,.step .lesson-text>.quiz,.step .lesson-text>p,.quiz-stage>*{animation:slide .4s var(--ease) backwards}
+.quiz-stage{--dx:30px}
+@keyframes slide{from{opacity:.15;transform:translateX(var(--dx))}}
+.step .voice{animation-delay:20ms}
+.step .prose>*{animation-delay:35ms}.step .prose>:nth-child(2){animation-delay:60ms}.step .prose>:nth-child(3){animation-delay:80ms}.step .prose>:nth-child(n+4){animation-delay:95ms}
+.step .task,.step .lesson-panel{animation-delay:60ms}
+/* Линия шагов: галочка рисуется, линия дотягивается, новый кружок встаёт на место. */
+.line .just button{animation:pop .5s var(--spring)}
+.line .just .icon path,.verdict.ok .icon-check path,.goals .ok:not(.old) .icon path,.fresh .icon-check path,.part-end.done .part-mark path{stroke-dasharray:30;animation:tick .46s .08s var(--ease) backwards}
+@keyframes tick{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.line li.just:not(:last-child)::before{background:color-mix(in oklab,var(--tint) 30%,var(--line-strong))}
+.line li.just:not(:last-child)::after{content:"";position:absolute;left:26px;right:0;top:12px;height:2px;background:var(--ok);transform-origin:0 50%;animation:stretch .42s .16s var(--ease-move) backwards}
+.line .just+.now button{animation:pop .5s .44s var(--spring) backwards}
+@keyframes pop{from{transform:scale(.82)}}
+.ring .value{transition:stroke-dasharray .9s var(--ease)}
+
+/* ---------- Дорожка ---------- */
+.node.unseen{opacity:0}
+.node.enter .node-btn{animation:arrive .62s var(--wait,0s) var(--spring) backwards}
+.node.enter .node-label{animation:fade .4s calc(var(--wait,0s) + .12s) backwards}
+@keyframes arrive{from{opacity:0;scale:.86;translate:0 16px}}
+/* Только что пройдена: рисуется галочка, линия доходит до следующей части. */
+.node.fresh .node-btn{animation:cheer .8s var(--ease)}
+@keyframes cheer{0%{scale:.94}40%{scale:1.06}100%{scale:1}}
+.unit-line .done.fresh{stroke-dasharray:100;animation:draw .5s .34s var(--ease-move) backwards}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.node.fresh+.now .node-btn{animation:arrive .6s .7s var(--spring) backwards}
+/* Текущая часть зовёт: от неё расходится волна. */
+.node.now:is(.part,.test) .node-btn::after{content:"";position:absolute;inset:4px;border-radius:18px;border:3px solid var(--accent);pointer-events:none;animation:wave 2.4s 1.2s var(--ease) infinite backwards}
+.node.now.test .node-btn::after{border-radius:40px}
+@keyframes wave{from{opacity:.55;transform:none}70%,to{opacity:0;transform:scale(1.34,1.48)}}
+.jump{transition:opacity .2s,translate .34s var(--spring),visibility 0s}
+.jump[hidden]{display:inline-flex!important;visibility:hidden;opacity:0;translate:0 18px;transition:opacity .16s,translate .2s var(--ease),visibility 0s .2s}
+.jump .icon{transition:transform .3s var(--ease)}
+.streak.on .icon-flame{transform-origin:50% 90%;animation:flicker .9s .5s ease-in-out 2}
+@keyframes flicker{25%{transform:scale(1.14,1.2) rotate(-5deg)}55%{transform:scale(.96) rotate(5deg)}80%{transform:scale(1.06,1.1) rotate(-2deg)}}
+.scene .art{transform:translateY(28px);transition:transform 1.5s var(--ease)}
+.scene.on .art{transform:none}
+
+/* ---------- Задания и ответы ---------- */
+.options>*{animation:rise .34s var(--ease) backwards}
+.options>:nth-child(2){animation-delay:40ms}.options>:nth-child(3){animation-delay:75ms}.options>:nth-child(4){animation-delay:105ms}.options>:nth-child(n+5){animation-delay:130ms}
+.options>.ok{animation:yes .46s var(--ease)}
+.options>.bad{animation:no .42s var(--ease)}
+@keyframes yes{40%{transform:scale(1.025)}}
+@keyframes no{15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(2px)}}
+.verdict{animation:rise .34s var(--ease)}
+.verdict .icon{animation:pop .5s var(--spring)}
+.goals .ok:not(.old) .icon{animation:pop .5s var(--spring)}
+/* Задание выполнено: «Далее» оживает, по ней пробегает блик. */
+.next{position:relative;overflow:hidden}
+.next.ready{animation:ready .6s var(--spring)}
+@keyframes ready{from{scale:.94}}
+.next.ready::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-100%);animation:shine .9s .2s var(--ease-move)}
+@keyframes shine{to{transform:translateX(100%)}}
+
+/* ---------- Итог ---------- */
+.part-mark{animation:land .7s var(--spring) backwards}
+@keyframes land{from{opacity:0;transform:scale(.8)}}
+/* От галочки один раз расходится тонкая волна. */
+.part-end.done .part-mark{position:relative}
+.part-end.done .part-mark::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);opacity:0;animation:ring 1.1s .3s var(--ease)}
+@keyframes ring{from{opacity:.7;transform:none}to{opacity:0;transform:scale(1.7)}}
+.part-end>*:not(.part-mark),.quiz-result>*{animation:rise .46s .16s var(--ease) backwards}
+.part-end>.streak{animation-delay:.26s}.part-actions{animation-delay:.34s!important}
+.big-number{animation:land .7s var(--spring) backwards!important}

@@ -1,8 +1,9 @@
-// Общая рамка страниц: верхняя стеклянная панель, меню, тема, настройки.
+// Общая рамка страниц: верхняя панель, меню, тема, настройки.
 import { course } from '../core/content.js';
 import { button, dialog, fill, h, toast } from '../core/dom.js';
 import { LANGUAGES } from '../core/i18n.js';
 import { checkUpdate, offline, onOffline } from '../core/offline.js';
+import { glide } from '../core/motion.js';
 import { href } from '../core/router.js';
 import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
 import { flush, store } from '../core/store.js';
@@ -11,9 +12,14 @@ import { progressTools } from './progress-tools.js';
 
 const NAV = [['home', 'Уроки'], ['homework', 'Домашние задания'], ['trainer', 'Тренажёр'], ['exams', 'Экзамены'], ['cheatsheet', 'Шпаргалка'], ['glossary', 'Глоссарий'], ['sandbox', 'Песочница']];
 
+// Три полоски складываются в крестик, пока меню открыто.
+const BURGER = '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>';
+
 export function page(name, content) {
+  const pill = document.querySelector('.top-links [aria-current]')?.getBoundingClientRect();
   const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, label)));
-  const menu = button('', { icon: 'menu', kind: 'round bare only-phone', title: 'Меню', 'aria-expanded': 'false', onclick: () => {
+  requestAnimationFrame(() => glide(links.querySelector('[aria-current]'), pill));
+  const menu = button('', { kind: 'round bare only-phone burger', title: 'Меню', 'aria-expanded': 'false', html: BURGER, onclick: () => {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   } });

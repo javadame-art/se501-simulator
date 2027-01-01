@@ -84,6 +84,7 @@
   "Массив передают как обычный параметр, только тип с квадратными скобками: `int[] a`.": "Massivi adi parametr kimi ötürürlər, sadəcə tip kvadrat mötərizəlidir: `int[] a`.",
   "```csharp | Функция принимает массив целых чисел и возвращает сумму его элементов.": "```csharp | Funksiya tam ədədlər massivini qəbul edir və elementlərinin cəmini qaytarır.",
   "При вызове скобок нет: `Cem(qiymetler)`, а не `Cem(qiymetler[])`.": "Çağırışda mötərizə yoxdur: `Cem(qiymetler[])` yox, `Cem(qiymetler)`.",
+  "Если массив нужен только для одного вызова, его пишут прямо в скобках, без переменной: `Cem(new[] { 80, 90, 70 })`. Тип `int` C# понимает сам по числам внутри.": "Massiv yalnız bir çağırış üçün lazımdırsa, onu dəyişənsiz, birbaşa mötərizədə yazırlar: `Cem(new[] { 80, 90, 70 })`. `int` tipini C# içindəki ədədlərdən özü anlayır.",
   "**Важное отличие.** Число функция получает копией, а массив **тот же самый**. Если внутри написать `a[0] = 0`, массив снаружи тоже изменится.": "**Vacib fərq.** Funksiya ədədin surətini alır, massivin isə **özünü**. İçəridə `a[0] = 0` yazsan, çöldəki massiv də dəyişəcək.",
   "> [!life] Число это как продиктовать номер телефона: у друга своя запись. Массив это как дать ключ от квартиры: он переставит мебель в **твоей** квартире.": "> [!life] Ədəd telefon nömrəsini diktə etmək kimidir: dostunun öz qeydi olur. Massiv isə mənzilin açarını vermək kimidir: o, mebelin yerini **sənin** mənzilində dəyişəcək.",
   "Напиши функцию `BoyukSayi`: получает массив и число `h`, возвращает, сколько элементов больше `h`.": "`BoyukSayi` funksiyasını yaz: massivi və `h` ədədini alır, `h`-dən böyük elementlərin sayını qaytarır.",
@@ -95,7 +96,6 @@
   "Нужна функция BoyukSayi с двумя параметрами: int[] и int.": "İki parametrli BoyukSayi funksiyası lazımdır: int[] və int.",
   "Заголовок: `static int BoyukSayi(int[] a, int h)`.": "Başlıq: `static int BoyukSayi(int[] a, int h)`.",
   "Счётчик, `foreach` и условие `x > h`.": "Sayğac, `foreach` və `x > h` şərti.",
-  "Готовые команды": "Hazır əmrlər",
   "Для частых дел у массива есть готовые команды:": "Tez-tez görülən işlər üçün massivin hazır əmrləri var:",
   "| Команда | Что делает | Для 5, 3, 8 |": "| Əmr | Nə edir | 5, 3, 8 üçün |",
   "| `a.Length` | количество | 3 |": "| `a.Length` | sayı | 3 |",
@@ -329,7 +329,6 @@
   "Кто раньше заказал, тому раньше привезут.": "Kim tez sifariş edibsə, ona tez gətirəcəklər.",
   "Хранит пары «ключ и значение», ищет по ключу сразу.": "«Açar və dəyər» cütlərini saxlayır, açarla dərhal tapır.",
   "Телефонная книжка: имя и номер.": "Telefon kitabçası: ad və nömrə.",
-  "Ключ и значение": "Açar və dəyər",
   "Ключ это то, по чему ищут, он не повторяется. Значение это то, что находят.": "Açar nə ilə axtarılırsa odur, təkrarlanmır. Dəyər isə tapılandır.",
   "Данные с вложенностью: у элемента один родитель и любое число детей.": "İç-içə məlumat: elementin bir valideyni və istənilən sayda övladı var.",
   "Папки на компьютере, семейное древо.": "Kompüterdə qovluqlar, ailə ağacı.",
@@ -422,7 +421,6 @@
   "Как называется номер элемента в массиве?": "Massivdə elementin nömrəsinə nə deyirlər?",
   "индекс": "indeks",
   "Отсчёт с нуля.": "Sayma sıfırdandır.",
-  "Что выведет программа?": "Proqram ekrana nə yazacaq?",
   "| Команда | Что делает |": "| Əmr | Nə edir |",
   "В какой строке ошибка?": "Səhv hansı sətirdədir?"
 }

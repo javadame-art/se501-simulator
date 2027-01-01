@@ -25,6 +25,6 @@ export function route(force = false) {
   if (!force && next === current) return;
   current = next;
   // Кнопка «Назад» в браузере не должна оставлять открытое окно поверх новой страницы.
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  for (const d of document.querySelectorAll('dialog[open]:not(.leaving)')) d.close();
   handler(parse(next));
 }

@@ -9,6 +9,7 @@ import { startOffline } from './core/offline.js';
 import { loadAudioManifest } from './core/speech.js';
 import { keepStill } from './core/still.js';
 import { loadStore, store } from './core/store.js';
+import { startMotion } from './core/motion.js';
 import { applyTheme, paintTop } from './core/theme.js';
 import { homeView, leaveHome } from './views/home.js';
 import { leaveLesson, lessonQuizView, lessonView, partDoneView } from './views/lesson.js';
@@ -92,6 +93,7 @@ async function start() {
   document.documentElement.lang = store.settings.lang;
   applyTheme();
   keepStill();
+  startMotion();
   try {
     await Promise.all([loadCourse(store.settings.lang), loadAudioManifest()]);
   } catch (e) {

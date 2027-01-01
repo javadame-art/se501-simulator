@@ -1,9 +1,10 @@
 /* Панель симулятора: сплошной фон, чтобы код и текст читались без усилий. */
 .panel{--ph:calc(100dvh - var(--top) - 126px);display:flex;flex-direction:column;height:max(460px,var(--ph));border:1px solid var(--line);border-radius:22px;background:var(--surface);overflow:hidden;box-shadow:0 2px 4px rgba(27,33,48,.04),0 18px 46px rgba(27,33,48,.07)}
-.tabs{display:flex;gap:2px;padding:7px 7px 0;background:var(--sunken);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:0;border-radius:13px 13px 0 0;background:none;color:var(--soft);font-size:17px;font-weight:550;white-space:nowrap;transition:color .15s,background .15s}
+.tabs{isolation:isolate;display:flex;gap:2px;padding:7px 7px 0;background:var(--sunken);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:0;border-radius:13px 13px 0 0;background:none;color:var(--soft);font-size:17px;font-weight:550;white-space:nowrap;transition:color .15s,background .15s}
 .tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--surface)}
+.tabs button[aria-selected=true]{z-index:0;color:var(--ink)}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--surface);box-shadow:0 1px 0 var(--surface)}
 .panel-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
 .panel-body.pad{padding:22px;gap:18px}
 .panel-body>*{flex:none}

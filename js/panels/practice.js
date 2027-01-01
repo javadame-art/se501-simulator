@@ -1,5 +1,5 @@
 // Правая панель шага: выбирает нужный симулятор и сообщает уроку, когда задание выполнено.
-import { button, dialog, fill, h } from '../core/dom.js';
+import { add, button, dialog, fill, h } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { inline } from '../core/markdown.js';
 import { highlight } from '../core/highlight.js';
@@ -51,7 +51,8 @@ function workspace(lesson, step, onSolved) {
       // after: цель засчитывается только после всех предыдущих.
       if (!reached.has(i) && (!g.after || reached.size >= i) && world.check(g)) reached.add(i);
     });
-    fill(list, p.goals.map((g, i) => h('li', { class: reached.has(i) ? 'ok' : '' }, icon('check', 18), h('span', { html: inline(g.label) }))));
+    if (!list.children.length) add(list, p.goals.map((g, i) => h('li', { class: reached.has(i) ? 'ok old' : '' }, icon('check', 18), h('span', { html: inline(g.label) }))));
+    [...list.children].forEach((li, i) => li.classList.toggle('ok', reached.has(i)));
     if (!solved && reached.size === p.goals.length) {
       solved = true;
       if (!world.done.includes(step.id)) world.done.push(step.id);
