@@ -1,7 +1,7 @@
 /* ---------- Цвет урока ---------- */
-/* Кнопки урока того же цвета, что и его фон. Внутри урока цвет получают только кнопки и полоска: варианты ответа зелёными или красными быть не должны. */
-:is(.tone,.tone-in .btn.primary,.tone-in .lesson-top .track,.tone-in .part-mark){--accent:oklch(.5 .145 var(--hue));--accent-ink:#fff;--accent-bg:color-mix(in oklab,var(--accent) 12%,var(--surface))}
-[data-theme=dark] :is(.tone,.tone-in .btn.primary,.tone-in .lesson-top .track,.tone-in .part-mark){--accent:oklch(.8 .125 var(--hue));--accent-ink:#0b1013;--accent-bg:color-mix(in oklab,var(--accent) 17%,var(--surface))}
+/* Кнопки урока того же цвета, что и его фон. Внутри урока цвет получают кнопки, полоска и объяснение, а задания остаются синими: выбранный ответ не должен выглядеть верным или ошибочным раньше проверки. */
+:is(.tone,.tone-in .btn.primary,.tone-in .lesson-top .track,.tone-in .part-mark,.tone-in .prose,.tone-in .nav-note){--accent:oklch(.5 .145 var(--hue));--accent-ink:#fff;--accent-bg:color-mix(in oklab,var(--accent) 12%,var(--surface))}
+[data-theme=dark] :is(.tone,.tone-in .btn.primary,.tone-in .lesson-top .track,.tone-in .part-mark,.tone-in .prose,.tone-in .nav-note){--accent:oklch(.8 .125 var(--hue));--accent-ink:#0b1013;--accent-bg:color-mix(in oklab,var(--accent) 17%,var(--surface))}
 
 /* ---------- Фон дорожки: чертежи по темам ---------- */
 /* Фон темнее страницы и почти без цвета, чтобы взгляд шёл на кнопки уроков. */
@@ -62,7 +62,6 @@
 .bars i:first-child{border-radius:6px 3px 3px 6px}.bars i:last-child{border-radius:3px 6px 6px 3px}
 .bars u{display:block;height:100%;background:var(--ok)}
 .bars u.miss{background:var(--miss)}
-.sheet{--miss:#e3a008}[data-theme=dark] .sheet{--miss:#ffd43b}
 .chapters{display:grid;border-top:1px solid var(--line)}
 .chapters details{border-bottom:1px solid var(--line)}
 .chapters summary{display:flex;align-items:center;gap:12px;padding:15px 2px;cursor:pointer;list-style:none;font-weight:600;line-height:1.3}

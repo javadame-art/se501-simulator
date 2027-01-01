@@ -15,6 +15,7 @@
 :root{
   color-scheme:light;
   --bg:#fbfbf9; --surface:#fff; --sunken:#f2f3f0; --line:#dfe2dd; --line-strong:#c3c8c2;
+  --miss:#e3a008;
   --ink:#1b2130; --soft:#596172; --accent:#1f4fd8; --accent-ink:#fff; --accent-bg:#e8eefd;
   --ok:#12734a; --ok-bg:#e2f4ea; --bad:#bf2733; --bad-bg:#fdeaeb; --mark:#ffec9c;
   --p-low:#d0202e; --p-mid:#8d6500; --p-high:#12803f;
@@ -32,6 +33,7 @@
 :root[data-theme=dark]{
   color-scheme:dark;
   --bg:#12171b; --surface:#1a2126; --sunken:#161c21; --line:#2b343a; --line-strong:#46525a;
+  --miss:#ffd43b;
   --ink:#e8edec; --soft:#a5b0b4; --accent:#93b4ff; --accent-ink:#0d1838; --accent-bg:#1f2c49;
   --ok:#74d9a0; --ok-bg:#16352a; --bad:#ff9896; --bad-bg:#3d2125; --mark:#5a5124;
   --p-low:#ff5757; --p-mid:#ffd43b; --p-high:#55d987;
@@ -91,6 +93,10 @@ label.stack{gap:6px;font-weight:550}
 .btn.quiet:hover:not(:disabled){color:var(--ink);background:var(--sunken)}
 .btn.small{min-height:38px;padding:6px 13px;font-size:16px;gap:7px}
 .btn.round{width:46px;padding:0}
+/* Настройки: без круга и всегда с самого края, чтобы не путать с меню. */
+.btn.bare{background:none;border-color:transparent;box-shadow:none;color:var(--ink);margin-right:-8px}
+.btn.bare .icon{width:27px;height:27px}
+.btn.bare:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .btn.big{min-height:54px;padding:12px 26px;font-size:19px}
 .btn.on{color:var(--accent)}
 .btn[aria-pressed=true]{background:var(--accent-bg);color:var(--accent)}

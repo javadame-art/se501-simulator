@@ -9,6 +9,7 @@ import { store } from '../core/store.js';
 import { shapePath } from '../panels/flow-shapes.js';
 import { lessonMenu } from './lesson.js';
 import { lockedDialog } from './locked.js';
+import { lessonRing } from './ring.js';
 import { sceneHue, scenery } from './scenery.js';
 import { page } from './shell.js';
 
@@ -87,15 +88,13 @@ export function homeView() {
   const parts = nodes.filter((n) => n.kind === 'part');
   const { count, today } = store.streak;
 
-  // Цвет процентов: мало красный, середина жёлтый, 100% зелёный, между ними плавно.
-  const tint = (n) => `--to-mid:${Math.min(n, 50) * 2}%;--to-high:${Math.max(n - 50, 0) * 2}%`;
   const units = course.lessons.map((lesson) => {
-    if (!free.has(lesson)) return h('section.unit.shut', h('button.unit-head', { type: 'button', onclick: () => lockedDialog(lesson) }, h('span', h('small', `Урок ${lesson.number}`), h('b', lesson.title)), icon('lock', 22), h('span.only-read', 'Урок пока закрыт')));
+    if (!free.has(lesson)) return h('section.unit.shut', h('button.unit-head', { type: 'button', onclick: () => lockedDialog(lesson) }, h('i.dial', icon('lock', 22)), h('span', h('small', `Урок ${lesson.number}`), h('b', lesson.title)), h('span.only-read', 'Урок пока закрыт')));
     const p = lessonProgress(lesson);
-    const head = h('header.unit-head', { class: p.status },
-      h('div', h('small', `Урок ${lesson.number}`), h('h2', lesson.title)),
-      h('b.unit-percent', { style: tint(p.percent) }, p.done ? icon('check', 22) : `${p.percent}%`),
-      button('', { icon: 'list', kind: 'glass round', title: 'Все шаги урока', onclick: () => lessonMenu(lesson, -1) }));
+    const steps = () => lessonMenu(lesson, -1);
+    const head = h('header.unit-head', { class: p.status, onclick: (e) => !e.target.closest('button') && steps() },
+      lessonRing(lesson, { title: 'Все шаги урока', onclick: steps }),
+      h('div', h('small', `Урок ${lesson.number}`), h('h2', lesson.title)), icon('down', 20));
     return unit(lesson.title, head, nodes.filter((n) => n.lesson === lesson), now, ahead);
   });
   const exam = { kind: 'exam', status: 'none' };

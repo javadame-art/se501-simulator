@@ -12,6 +12,7 @@ import { gate, isOpen, lessonProgress, nextLesson, partProgress, partStart, prog
 import { mountPractice } from '../panels/practice.js';
 import { openSettings, rateSelect, voiceSelect } from './shell.js';
 import { pick, quizSession } from './quiz.js';
+import { lessonRing, tint } from './ring.js';
 
 let cleanup = () => {};
 let cameByNext = false;
@@ -34,10 +35,22 @@ function frame(lesson, position, content, nav) {
   const now = part ? position - part.steps[0].index + 1 : 1;
   const bar = h('header.top.lesson-top.glass-bar',
     button('Уроки', { icon: 'back', kind: 'glass leave', title: 'Выйти к списку уроков', onclick: () => exit(lesson) }),
+    lessonRing(lesson, { title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }),
     h('div.lesson-name', h('strong', lesson.title), h('span', part ? `Шаг ${now} из ${total}` : 'Проверь себя')),
-    h('div.top-actions', button('', { icon: 'list', kind: 'glass round', title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }), button('', { icon: 'gear', kind: 'glass round', title: 'Настройки', onclick: openSettings })),
-    h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс части', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': now }, h('i', { style: `width:${(now / total) * 100}%` })));
+    h('div.top-actions', button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings })),
+    h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс части', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': now }, part ? part.steps.map((s) => h('i', { class: stateOf(lesson, s, lesson.steps[position]) })) : h('i.now')));
   return h('div.lesson.tone-in', { style: `--hue:${sceneHue(lesson.id)}` }, bar, content, nav);
+}
+
+/** Как показать шаг на линии: сделан, пропущен, открыт сейчас. */
+const stateOf = (lesson, s, current) => `${store.isDone(lesson.id, s.id) ? 'done' : store.isSkipped(lesson.id, s.id) ? 'miss' : ''} ${s === current ? 'now' : ''}`;
+
+/** Шапка страницы: рисунок темы, раздел, название и линия шагов этой части. */
+function hero(lesson, section, title, step = null) {
+  const steps = step ? partOf(lesson, step).steps : [];
+  return h('header.hero', sceneArt(lesson.id), h('p.section-name', section), h('h1', title),
+    steps.length > 1 ? h('ol.line', { 'aria-label': 'Шаги этой части' }, steps.map((s) => h('li', { class: stateOf(lesson, s, step) },
+      h('button', { type: 'button', title: s.title, 'aria-label': s.title, 'aria-current': s === step ? 'step' : null, onclick: () => go('lesson', lesson.id, s.id) }, store.isDone(lesson.id, s.id) && s !== step ? icon('check', 16) : null)))) : null);
 }
 
 /** Все шаги урока: сколько сделано, что дальше, разделы раскрываются по одному. */
@@ -62,7 +75,7 @@ export function lessonMenu(lesson, position) {
     head: [sceneArt(lesson.id), h('div', h('small', `Урок ${lesson.number}`), h('h2', { tabindex: '-1', autofocus: true }, lesson.title))],
     body: [
       h('p', lesson.summary),
-      h('div.score', h('div.score-row', h('span', `Пройдено ${p.doneSteps} из ${p.steps}`, p.skipped.length ? `, пропущено ${p.skipped.length}` : ''), h('b.pct', { class: p.percent ? 'on' : '', style: `--to-mid:${Math.min(p.percent, 50) * 2}%;--to-high:${Math.max(p.percent - 50, 0) * 2}%` }, `${p.percent}%`)), bars),
+      h('div.score', h('div.score-row', h('span', `Пройдено ${p.doneSteps} из ${p.steps}`, p.skipped.length ? `, пропущено ${p.skipped.length}` : ''), h('b.pct', { class: p.percent ? 'on' : '', style: tint(p.percent) }, `${p.percent}%`)), bars),
       h('div.chapters', lesson.sections.map((sec) => {
         const done = sec.steps.filter((st) => state(st) === 'done').length;
         const all = done === sec.steps.length;
@@ -98,11 +111,11 @@ export function lessonView(lesson, step) {
   // ---------- Правая панель ----------
   const skipped = !solved && store.isSkipped(lesson.id, step.id);
   // Пропущенный шаг не засчитывается, но идти дальше можно.
-  const forward = button('Далее', { icon: 'next', kind: 'primary big next', disabled: !solved && !skipped, onclick: () => {
+  const forward = h('button.btn.primary.big.next', { type: 'button', disabled: !solved && !skipped, onclick: () => {
     if (solved) store.markDone(lesson.id, step.id);
     cameByNext = true;
     go('lesson', lesson.id, forwardTo);
-  } });
+  } }, h('span', 'Далее'), h('small', part.steps.at(-1) === step ? 'Итог части' : lesson.steps[step.index + 1].title), icon('next', 22));
   const skip = () => {
     const first = !lesson.steps.some((s) => store.isSkipped(lesson.id, s.id));
     store.markSkipped(lesson.id, step.id);
@@ -163,13 +176,13 @@ export function lessonView(lesson, step) {
 
   const voice = voicePlayer(lesson, step, blocks);
   const text = h('article.lesson-text',
-    h('p.section-name', step.section), h('h1', step.title),
+    hero(lesson, step.section, step.title, step),
     h('div.voice', voice.el, hintBtn),
     h('div.prose', body), task);
   if (solved && p) fill(success, h('p.verdict.ok', icon('check', 24), 'Задание выполнено'), p.review ? h('details', h('summary', 'Разбор: правильный порядок шагов'), renderMarkdown(p.review)) : null);
 
   const main = h('main.lesson-main', { id: 'main', class: panel ? `two ${p?.type === 'questions' ? 'ask' : ''}` : 'one' }, text, panel ? h('section.lesson-panel', { 'aria-label': 'Практика' }, panel.el) : null);
-  const nav = h('footer.lesson-nav', prev ? button('Назад', { icon: 'back', kind: 'glass big', onclick: () => go('lesson', lesson.id, prev.id) }) : button('К урокам', { icon: 'back', kind: 'glass big', onclick: () => exit(lesson) }), navNote, forward);
+  const nav = h('footer.lesson-nav', prev ? button('Назад', { icon: 'back', kind: 'glass big prev', onclick: () => go('lesson', lesson.id, prev.id) }) : button('К урокам', { icon: 'back', kind: 'glass big', onclick: () => exit(lesson) }), navNote, forward);
   cleanup = () => {
     panel?.destroy?.();
     voice.off();
@@ -250,12 +263,12 @@ export function lessonQuizView(lesson) {
   const pass = quiz.pass ?? 70;
   const main = h('main.lesson-main.one', { id: 'main' });
   const saved = store.quiz(lesson.id);
-  const start = () => fill(main, h('article.lesson-text', h('h1', 'Проверь себя'), quizSession({
+  const start = () => fill(main, h('article.lesson-text', hero(lesson, `Урок ${lesson.number}`, 'Проверь себя'), quizSession({
     questions: pick(quiz.questions, quiz.size ?? 8), pass, repeat: true,
     onFinish: ({ percent, right, total }) => store.saveScore('quiz', lesson.id, percent, pass, right, total),
     actions: ({ passed }) => finishActions(lesson, passed, start),
   })));
-  fill(main, h('article.lesson-text', h('h1', 'Проверь себя'),
+  fill(main, h('article.lesson-text', hero(lesson, `Урок ${lesson.number}`, 'Проверь себя'),
     h('p', `${plural(quiz.size ?? 8, 'вопрос', 'вопроса', 'вопросов')} по уроку. После каждого ответа сразу будет объяснение, а вопрос с ошибкой вернётся ещё раз. Чтобы урок засчитался, нужно ${pass}%.`),
     saved ? h('p.verdict', { class: saved.passed ? 'ok' : 'bad' }, icon(saved.passed ? 'check' : 'reset', 22), `Прошлый результат: ${saved.last}%, лучший: ${saved.best}%`) : null,
     h('div.row.start', button(saved ? 'Пройти ещё раз' : 'Начать тест', { kind: 'primary big', onclick: start }), ...(saved?.passed ? finishActions(lesson, true, null) : []))));
