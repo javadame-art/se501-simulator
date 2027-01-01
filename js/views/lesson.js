@@ -46,6 +46,22 @@ function frame(lesson, position, content, nav) {
   return h('div.lesson.tone-in', { class: way ? 'step' : 'opens', style: `--hue:${sceneHue(lesson.id)};--dx:${way * 30}px` }, bar, content, nav);
 }
 
+let scrolled = 0;
+addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true });
+/** Нижняя панель. Касание, которым останавливают прокрутку, нажатием не считается. */
+function bottomBar(...items) {
+  let stray = false;
+  const bar = h('footer.lesson-nav', items);
+  bar.addEventListener('pointerdown', () => { stray = performance.now() - scrolled < 160; }, true);
+  bar.addEventListener('click', (e) => {
+    if (!stray || !e.detail) return; // detail 0: нажали с клавиатуры
+    stray = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  return bar;
+}
+
 /** Как показать шаг на линии: сделан, пропущен, открыт сейчас. */
 const stateOf = (lesson, s, current) => `${store.isDone(lesson.id, s.id) ? 'done' : store.isSkipped(lesson.id, s.id) ? 'miss' : ''} ${s === current ? 'now' : ''}`;
 
@@ -191,7 +207,8 @@ export function lessonView(lesson, step) {
   if (solved && p) fill(success, h('p.verdict.ok', icon('check', 24), 'Задание выполнено'), p.review ? h('details', h('summary', 'Разбор: правильный порядок шагов'), renderMarkdown(p.review)) : null);
 
   const main = h('main.lesson-main', { id: 'main', class: panel ? `two ${p?.type === 'questions' ? 'ask' : ''}` : 'one' }, text, panel ? h('section.lesson-panel', { 'aria-label': 'Практика' }, panel.el) : null);
-  const nav = h('footer.lesson-nav', prev ? button('Назад', { icon: 'back', kind: 'glass big prev', onclick: () => go('lesson', lesson.id, prev.id) }) : button('К урокам', { icon: 'back', kind: 'glass big', onclick: () => exit(lesson) }), navNote, forward);
+  // «Назад» ходит только внутри части. На первом шаге её нет: случайное касание не должно уносить в другую часть. Выйти можно кнопкой «Уроки» вверху.
+  const nav = bottomBar(part.steps[0] === step ? null : button('Назад', { icon: 'back', kind: 'glass big prev', onclick: () => go('lesson', lesson.id, prev.id) }), navNote, forward);
   cleanup = () => {
     panel?.destroy?.();
     voice.off();
@@ -281,8 +298,7 @@ export function lessonQuizView(lesson) {
     h('p', `${plural(quiz.size ?? 8, 'вопрос', 'вопроса', 'вопросов')} по уроку. После каждого ответа сразу будет объяснение, а вопрос с ошибкой вернётся ещё раз. Чтобы урок засчитался, нужно ${pass}%.`),
     saved ? h('p.verdict', { class: saved.passed ? 'ok' : 'bad' }, icon(saved.passed ? 'check' : 'reset', 22), `Прошлый результат: ${saved.last}%, лучший: ${saved.best}%`) : null,
     h('div.row.start', button(saved ? 'Пройти ещё раз' : 'Начать тест', { kind: 'primary big', onclick: start }), ...(saved?.passed ? finishActions(lesson, true, null) : []))));
-  const last = lesson.steps.at(-1);
-  return frame(lesson, 'quiz', main, h('footer.lesson-nav', button('Назад', { icon: 'back', kind: 'glass big', onclick: () => go('lesson', lesson.id, last.id) }), h('span.nav-note'), button('К списку уроков', { icon: 'home', kind: 'glass big', onclick: () => exit(lesson) })));
+  return frame(lesson, 'quiz', main, null); // нижней панели нет: случайное касание сбросило бы ответы
 }
 
 function finishActions(lesson, passed, retry) {

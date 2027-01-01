@@ -5,7 +5,6 @@ import { icon } from './icons.js';
 import { inline, parseMarkdown } from './markdown.js';
 import { highlight } from './highlight.js';
 import { course, lessonById, loadLessons } from './content.js';
-import { href } from './router.js';
 import { compile } from '../sim/csharp/index.js';
 import { buildFlow, measure } from '../sim/csharp/flow.js';
 import { flowToSvg, nodeSvg } from '../panels/flow-shapes.js';
@@ -17,12 +16,27 @@ export function renderMarkdown(source) {
   return parseMarkdown(source).map(renderBlock);
 }
 
+/** Таблица. Если на узком экране она не помещается, строки становятся карточками: подпись колонки слева, значение справа. */
+function tableOf({ head, rows }) {
+  const table = h('table.data', head ? h('thead', h('tr', head.map((c) => h('th', { html: inline(c) })))) : null,
+    h('tbody', rows.map((r) => h('tr', r.map((c, i) => h('td', head?.[i] && (i || /^\d+$/.test(c)) ? h('span.col', { html: inline(head[i]), 'aria-hidden': 'true' }) : null, h('div', { html: inline(c) })))))));
+  const box = h('div.scroll-x', table);
+  let width = 0;
+  new ResizeObserver(() => {
+    if (!box.clientWidth || box.clientWidth === width) return;
+    width = box.clientWidth;
+    box.classList.remove('cards');
+    box.classList.toggle('cards', Boolean(head) && innerWidth <= 640 && table.offsetWidth > width + 1);
+  }).observe(box);
+  return box;
+}
+
 export function renderBlock(b) {
   switch (b.type) {
     case 'h': return h(`h${b.level}`, { html: inline(b.text) });
     case 'list': return h(b.ordered ? 'ol' : 'ul', b.items.map((t) => h('li', { html: inline(t) })));
     case 'note': return h('aside.note', { class: b.kind }, h('b', NOTES[b.kind] ?? NOTES.tip), h('p', { html: inline(b.text) }));
-    case 'table': return h('div.scroll-x', h('table.data', b.head ? h('thead', h('tr', b.head.map((c) => h('th', { html: inline(c) })))) : null, h('tbody', b.rows.map((r) => h('tr', r.map((c) => h('td', { html: inline(c) })))))));
+    case 'table': return tableOf(b);
     case 'code': return (CODE[b.lang] ?? CODE.text)(b);
     default: return h('p', { html: inline(b.text) });
   }
@@ -106,7 +120,7 @@ export function setupTermPopovers() {
     }
     if (!t?.text || !link.isConnected) return;
     close();
-    pop = h('div.popover', { role: 'dialog', dataset: { for: t.id } }, h('b', t.term), t.en ? h('small', t.en) : null, h('p', { html: inline(t.text) }), t.example ? h('p.muted', { html: inline(t.example) }) : null, h('a', { href: href('glossary', t.id), onclick: close }, 'Открыть в глоссарии'));
+    pop = h('div.popover', { role: 'dialog', dataset: { for: t.id } }, h('b', t.term), t.en ? h('small', t.en) : null, h('p', { html: inline(t.text) }), t.example ? h('p.muted', { html: inline(t.example) }) : null);
     (link.closest('dialog') ?? document.body).append(pop);
     const r = link.getBoundingClientRect();
     const box = pop.getBoundingClientRect();

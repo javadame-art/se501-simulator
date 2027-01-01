@@ -442,6 +442,17 @@ test('README: пример урока совпадает с шаблоном', (
   assert.deepEqual(JSON.parse(example), json('content/lessons/_template.json'));
 });
 test('Текст урока: код внутри жирного и звёздочки внутри кода', () => {
-  assert.equal(inline('**Условие `n > 0`**: и `**важно**`'), '<strong>Условие <code>n &gt; 0</code></strong>: и <code>**важно**</code>');
-  assert.equal(inline('*курсив* и `*.log`, `a * b * c`'), '<em>курсив</em> и <code>*.log</code>, <code>a * b * c</code>');
+  const plain = (text) => inline(text).replaceAll(' class="w"', '');
+  assert.equal(plain('**Условие `n > 0`**: и `**важно**`'), '<strong>Условие <code>n &gt; 0</code></strong>: и <code>**важно**</code>');
+  assert.equal(plain('*курсив* и `*.log`, `a * b * c`'), '<em>курсив</em> и <code>*.log</code>, <code>a * b * c</code>');
+});
+
+test('Код в тексте переносится целыми кусками, а сам текст не меняется', () => {
+  const cut = (code) => inline(`\`${code}\``).replace(/<wbr>/g, '¦').replace(/<[^>]+>/g, '').replaceAll('&quot;', '"');
+  assert.equal(inline('`git init`'), '<code class="w">git init</code>');
+  assert.equal(cut('../photos/2027/sea.jpg'), '../photos/¦2027/¦sea.jpg');
+  assert.equal(cut('C:\\Users\\student\\course'), 'C:\\Users\\¦student\\¦course');
+  assert.equal(cut('https://github.com/student/homework.git'), 'https://¦github.com/¦student/¦homework.git');
+  assert.equal(cut('Convert.ToInt32(Console.ReadLine())'), 'Convert¦.ToInt32(¦Console¦.ReadLine())');
+  assert.equal(cut('git config --global user.name "Имя"'), 'git config --global user.name "Имя"');
 });

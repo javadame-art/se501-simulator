@@ -422,5 +422,6 @@
   "индекс": "indeks",
   "Отсчёт с нуля.": "Sayma sıfırdandır.",
   "| Команда | Что делает |": "| Əmr | Nə edir |",
-  "В какой строке ошибка?": "Səhv hansı sətirdədir?"
+  "В какой строке ошибка?": "Səhv hansı sətirdədir?",
+  "Что выведет программа?": "Proqram ekrana nə yazacaq?"
 }
