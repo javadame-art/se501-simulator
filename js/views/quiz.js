@@ -1,5 +1,6 @@
 // Прохождение набора вопросов: тест урока, тренажёр, повторение, экзамен.
 import { button, dialog, fill, h, plural, shuffle } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { icon } from '../core/icons.js';
 import { inline } from '../core/markdown.js';
 import { instantiate, responseText } from '../core/questions.js';
@@ -88,8 +89,8 @@ export function quizSession({ questions, exam = false, pass = 70, repeat = false
       const lesson = lessonById(q.lesson);
       const term = q.terms?.map((id) => course.terms.get(id)).find((t) => t?.step && t.lesson === q.lesson);
       const step = lesson && stepById(lesson, q.step ?? term?.step);
-      return h('article.question', h('h3', { html: inline(q.q) }), q.code ? h('pre.mono.box', [].concat(q.code).join('\n')) : null,
-        q.commands ? h('pre.mono.box', q.commands.join('\n')) : null,
+      return h('article.question', h('h3', { html: inline(q.q) }), q.code ? sideways(h('pre.mono.box', [].concat(q.code).join('\n'))) : null,
+        q.commands ? sideways(h('pre.mono.box', q.commands.join('\n'))) : null,
         h('p', 'Твой ответ: ', q.type === 'choice' || q.type === 'order' || q.type === 'match' ? h('span', { html: inline(responseText(q, response)) }) : h('code', responseText(q, response) || 'пусто')), box,
         lesson ? h('p', h('a', { href: href('lesson', lesson.id, ...(step ? [step.id] : [])) }, icon('book', 18), ` Где это объяснялось: урок ${lesson.number}${step ? `, «${step.title}»` : ''}`)) : null);
     })) : null);

@@ -155,8 +155,8 @@
 .box{padding:14px 18px;border-radius:14px;background:var(--sunken);border:1px solid var(--line);overflow-x:auto;font-size:16px;line-height:1.6}
 .box.shell{background:var(--term-bg);color:var(--term-ink);border-color:transparent;white-space:pre}
 .box.shell b{color:#7fd3a4;font-weight:500}
-.code-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
-.code-card>pre{padding:16px 18px;overflow-x:auto;font-size:16px;line-height:1.65}
+.code-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;overflow:clip}
+.code-card pre{padding:16px 18px;overflow-x:auto;font-size:16px;line-height:1.65}
 .code-card.err{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
 .code-card figcaption{padding:10px 18px;background:var(--bad-bg);color:var(--bad);font-size:16px;line-height:1.45}
 .code-tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 13px}

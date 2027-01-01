@@ -1,8 +1,30 @@
 // Окно терминала: вывод, строка ввода, история стрелками, дополнение по Tab.
-import { fill, h } from '../core/dom.js';
+import { dialog, fill, h } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { paintTerminal } from '../core/highlight.js';
 import { store } from '../core/store.js';
+import { GIT_HELP } from '../sim/git-cli.js';
+import { HELP } from '../sim/shell.js';
+
+const codes = (text) => h('dt', text.replace(/[()]/g, '').split(/,\s*|\s{2,}/).map((c) => h('code', c)));
+/** Список команд отдельным окном: в терминал ничего не печатается, закрыл и работаешь дальше. */
+function showCommands() {
+  const group = (title, rows) => h('section.stack', h('h3', title), h('dl.commands', rows));
+  dialog({
+    title: 'Список команд',
+    kind: 'sheet plain',
+    body: [
+      HELP.map(([title, lines]) => group(title, lines.map((line) => {
+        const [, command, note] = t(line).match(/^ {2}(.+?) {2,}(?=[^\s(])(.+)$/);
+        return h('div', codes(command), h('dd', note.split(/(ls -a|cd \.\.)/).map((x, i) => (i % 2 ? h('code', x) : x))));
+      }))),
+      group('Git', GIT_HELP.map((line) => {
+        const [, note, list] = t(line).match(/^(.+?): +(.+)$/);
+        return h('div.wide', codes(list), h('dd', note));
+      })),
+    ],
+  });
+}
 
 export class TerminalView {
   constructor(world, { onOpen, onExplore, exam = false } = {}) {
@@ -22,7 +44,7 @@ export class TerminalView {
       this.input.focus();
     };
     this.el = h('div.terminal',
-      h('div.win-bar', this.kinds, exam ? null : h('button.link', { type: 'button', onclick: () => this.execute('help') }, 'Список команд')),
+      h('div.win-bar', this.kinds, exam ? null : h('button.link', { type: 'button', onclick: showCommands }, 'Список команд')),
       this.screen,
       h('div.term-keys', { 'aria-label': 'Клавиши для телефона' }, [['Tab', 'Tab'], ['ArrowUp', '↑'], ['ArrowDown', '↓']].map(([k, l]) => h('button', { type: 'button', onclick: press(k) }, l)),
         ['-', '"', '.', '/', '>'].map((ch) => h('button', { type: 'button', onclick: () => {
@@ -85,7 +107,7 @@ export class TerminalView {
       this.world.screen.length = 0;
       this.log.replaceChildren();
     }
-    for (const text of r.lines.flatMap((l) => l.split('\n'))) this.print({ text });
+    for (const text of r.lines.flatMap((l) => l.split('\n'))) this.print({ text, cls: line.trim() === 'help' ? 'hang' : '' });
     this.at = null;
     this.refresh();
     this.screen.scrollTop = this.screen.scrollHeight;

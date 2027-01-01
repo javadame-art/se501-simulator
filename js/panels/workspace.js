@@ -1,5 +1,6 @@
 // Учебный компьютер: терминал, папки, GitHub и «Что внутри» во вкладках одного окна.
 import { fill, h } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { icon } from '../core/icons.js';
 import { TerminalView } from './terminal.js';
 import { ExplorerView } from './explorer.js';
@@ -20,7 +21,7 @@ export class Workspace {
     this.world = world;
     this.tabs = h('div.tabs', { role: 'tablist' }, windows.map((id) => h('button', { type: 'button', role: 'tab', id: `tab-${id}`, dataset: { tab: id }, onclick: () => this.show(id) }, icon(TABS[id][1], 18), h('span', TABS[id][0]))));
     this.body = h('div.panel-body');
-    this.el = h('div.panel', this.tabs, this.body);
+    this.el = h('div.panel', sideways(this.tabs), this.body);
     this.views = {};
     const make = {
       terminal: () => new TerminalView(world, { exam, onOpen: (path) => this.openFile(path), onExplore: (path) => this.explore(path) }),

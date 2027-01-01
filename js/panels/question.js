@@ -1,5 +1,6 @@
 // Карточка одного вопроса. Все типы вопросов рисуются здесь, проверка живёт в core/questions.js.
 import { add, button, fill, h, shuffle } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { icon } from '../core/icons.js';
 import { inline } from '../core/markdown.js';
 import { highlight } from '../core/highlight.js';
@@ -106,7 +107,7 @@ export function questionCard(q, { exam = false, onAnswer, title = QUESTION_TITLE
         else if (i + 1 === q.line) b.classList.add('ok');
         else if (i + 1 === resp) b.classList.add('bad');
       });
-      return [h('p.muted', 'Нажми на строку, где ошибка.'), box];
+      return [h('p.muted', 'Нажми на строку, где ошибка.'), sideways(box)];
     },
     match() {
       const left = q.pairs.map((p) => p[0]);
@@ -146,7 +147,7 @@ export function questionCard(q, { exam = false, onAnswer, title = QUESTION_TITLE
       lock = () => rows.forEach((r) => r.querySelectorAll('button').forEach((b) => {
         b.disabled = true;
       }));
-      return [h('pre.mono.box.shell', q.commands.map((c) => h('div', h('b', '$ '), c))), h('p', 'В каком состоянии теперь каждый файл?'), rows];
+      return [sideways(h('pre.mono.box.shell', q.commands.map((c) => h('div', h('b', '$ '), c)))), h('p', 'В каком состоянии теперь каждый файл?'), rows];
     },
     shell() {
       const world = shellWorld(q);
@@ -201,7 +202,7 @@ export function questionCard(q, { exam = false, onAnswer, title = QUESTION_TITLE
 
   const showCode = q.code && !['bug', 'code', 'shell'].includes(q.type);
   fill(el, h('p.q-kind', title), rich('h3', q.q),
-    showCode ? h('pre.mono.box', { html: highlight(codeOf(q.code)) }) : null,
+    showCode ? sideways(h('pre.mono.box', { html: highlight(codeOf(q.code)) })) : null,
     q.input?.length && showCode ? h('p.muted', `Пользователь вводит: ${q.input.join(', ')}`) : null,
     bodies[q.type](), h('div.row.start', go), verdict);
   return el;

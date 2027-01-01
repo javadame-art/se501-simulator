@@ -96,27 +96,6 @@ function cells(line) {
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/**
- * Код внутри текста. Если строки не хватает, он переносится целыми кусками: после / \ ( , : _ и перед .Имя, а не посреди слова.
- * Короткая команда не рвётся никогда, а очень длинный кусок без разделителей браузер перенесёт сам.
- */
-function pieces(word) {
-  if (word.length <= 14) return [word];
-  const out = [];
-  for (const p of word.match(/https?:\/\/|[^/\\(,:_]*[/\\(,:_]+|[^/\\(,:_]+/g)) for (const q of p.split(/(?=\.[A-ZА-ЯЁ])/)) {
-    // Огрызки вроде «))» или «_» отдельной строкой не уходят.
-    if (out.length && (out.at(-1).length < 4 || /^[)\]}>;,."']+$/.test(q))) out.push(out.pop() + q);
-    else out.push(q);
-  }
-  return out;
-}
-function codeHtml(code) {
-  const words = code.split(/(\s+)/).map((w) => (/^\s*$/.test(w) ? [w] : pieces(w)));
-  const keep = (p) => p.length <= 26 && /\S/.test(p);
-  if (code.length <= 16 || (words.length === 1 && words[0].length === 1 && keep(code))) return `<code class="w">${escape(code)}</code>`;
-  return `<code>${words.map((list) => list.map((p) => (keep(p) ? `<span class="w">${escape(p)}</span>` : escape(p))).join('<wbr>')).join('')}</code>`;
-}
-
 /** Разметка внутри строки → HTML. */
 export function inline(text) {
   // Код на время прячем, чтобы звёздочки в нём не считались разметкой, а жирный текст мог содержать код.
@@ -126,7 +105,7 @@ export function inline(text) {
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, (_, label, url) => `<a href="${url}"${url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(«])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\uE000(\d+)\uE001/g, (_, n) => codeHtml(codes[n]));
+    .replace(/\uE000(\d+)\uE001/g, (_, n) => `<code${codes[n].length <= 18 ? ' class="w"' : ''}>${escape(codes[n])}</code>`);
 }
 
 /** Все термины, на которые ссылается текст. */

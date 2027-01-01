@@ -1,5 +1,6 @@
 // Пошаговое выполнение: строка кода, блок схемы, переменные и таблица цикла меняются вместе.
 import { button, fill, h } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { inline } from '../core/markdown.js';
 import { run } from '../sim/csharp/index.js';
 import { CodeEditor } from './editor.js';
@@ -47,7 +48,7 @@ export class Visualizer {
         this.delay = Number(e.target.value);
       } }, SPEEDS.map(([ms, label]) => h('option', { value: ms, selected: ms === 900 }, label)))),
       this.ask, this.note,
-      h('div.viz-main', h('div.viz-left', this.source.el, h('section', this.varsTitle, this.vars), this.loops, h('section', h('h4', 'Экран программы'), this.output)), this.flow?.el));
+      h('div.viz-main', h('div.viz-left', sideways(this.source.el), h('section', this.varsTitle, this.vars), this.loops, h('section', h('h4', 'Экран программы'), this.output)), this.flow?.el));
     this.execute();
     this.show(0);
   }

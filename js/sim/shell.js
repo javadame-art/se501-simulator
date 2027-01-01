@@ -13,6 +13,27 @@ const ALIASES = {
   'write-output': 'echo', 'write-host': 'echo', 'new-item': 'ni', nano: 'edit', vim: 'edit', vi: 'edit', notepad: 'edit', code: 'edit',
   start: 'explore', open: 'explore', explorer: 'explore', ii: 'explore',
 };
+/** Список команд: его печатает help и показывает окно «Список команд» (js/panels/terminal.js). */
+export const HELP = [
+  ['Команды терминала', [
+    '  pwd               показать, в какой папке ты сейчас',
+    '  ls  (dir)         что лежит в папке; ls -a покажет и скрытое',
+    '  cd папка          перейти в папку; cd .. выйти на уровень выше',
+    '  mkdir папка       создать папку',
+    '  touch файл  (ni)  создать пустой файл',
+    '  cat файл  (type)  показать текст файла',
+    '  echo "текст" > ф  записать текст в файл; >> дописать в конец',
+    '  cp, mv, rm        копировать, переместить или переименовать, удалить',
+    '  notepad файл      открыть файл в блокноте',
+    '  clear             очистить экран',
+  ]],
+  ['Программы', [
+    '  git help          команды Git',
+    '  dotnet new console, dotnet run   создать и запустить проект C#',
+    '  gh auth login     войти в GitHub из терминала',
+    '  ssh-keygen        создать SSH-ключ',
+  ]],
+];
 export const COMMANDS = ['pwd', 'ls', 'dir', 'cd', 'mkdir', 'touch', 'ni', 'cat', 'type', 'echo', 'rm', 'rmdir', 'mv', 'cp', 'clear', 'cls', 'history', 'tree', 'whoami', 'help', 'git', 'dotnet', 'gh', 'ssh-keygen', 'ssh', 'notepad', 'code', 'nano'];
 
 const GITIGNORE = `## Файлы, которые создаёт сборка .NET
@@ -359,26 +380,7 @@ export class Shell {
       if (!this.world.fs.isDir(result.explore)) throw this.noEntry('explorer', args[0]);
       return [];
     },
-    help() {
-      return [
-        B('Команды терминала'),
-        '  pwd               показать, в какой папке ты сейчас',
-        '  ls  (dir)         что лежит в папке; ls -a покажет и скрытое',
-        '  cd папка          перейти в папку; cd .. выйти на уровень выше',
-        '  mkdir папка       создать папку',
-        '  touch файл  (ni)  создать пустой файл',
-        '  cat файл  (type)  показать текст файла',
-        '  echo "текст" > ф  записать текст в файл; >> дописать в конец',
-        '  cp, mv, rm        копировать, переместить или переименовать, удалить',
-        '  notepad файл      открыть файл в блокноте',
-        '  clear             очистить экран',
-        B('Программы'),
-        '  git help          команды Git',
-        '  dotnet new console, dotnet run   создать и запустить проект C#',
-        '  gh auth login     войти в GitHub из терминала',
-        '  ssh-keygen        создать SSH-ключ',
-      ];
-    },
+    help: () => HELP.flatMap(([title, lines]) => [B(title), ...lines]),
 
     dotnet(args, result) {
       return this.dotnet(args, result);

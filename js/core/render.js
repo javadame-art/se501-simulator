@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { inline, parseMarkdown } from './markdown.js';
 import { highlight } from './highlight.js';
 import { course, lessonById, loadLessons } from './content.js';
+import { sideways } from './sideways.js';
 import { compile } from '../sim/csharp/index.js';
 import { buildFlow, measure } from '../sim/csharp/flow.js';
 import { flowToSvg, nodeSvg } from '../panels/flow-shapes.js';
@@ -28,7 +29,7 @@ function tableOf({ head, rows }) {
     box.classList.remove('cards');
     box.classList.toggle('cards', Boolean(head) && innerWidth <= 640 && table.offsetWidth > width + 1);
   }).observe(box);
-  return box;
+  return sideways(box);
 }
 
 export function renderBlock(b) {
@@ -43,12 +44,12 @@ export function renderBlock(b) {
 }
 
 const CODE = {
-  text: (b) => h('pre.mono.box', b.code),
-  tree: (b) => h('pre.mono.box.tree', b.code),
-  xml: (b) => h('pre.mono.box', b.code),
+  text: (b) => sideways(h('pre.mono.box', b.code)),
+  tree: (b) => sideways(h('pre.mono.box.tree', b.code)),
+  xml: (b) => sideways(h('pre.mono.box', b.code)),
   csharp(b) {
     const { program, error } = compile(b.code);
-    const card = h('figure.code-card', { class: b.flags.includes('err') ? 'err' : '' }, h('pre.mono', { html: highlight(b.code) }));
+    const card = h('figure.code-card', { class: b.flags.includes('err') ? 'err' : '' }, sideways(h('pre.mono', { html: highlight(b.code) })));
     if (b.flags.includes('err')) {
       if (error) card.append(h('figcaption', `Строка ${error.line}: ${error.message}`));
       return card;
@@ -67,18 +68,18 @@ const CODE = {
     card.append(h('div.code-tools', button('По шагам', { icon: 'steps', kind: 'small', onclick: () => {
       const viz = new Visualizer({ code: b.code, inputs: b.inputs });
       dialog({ title: 'Выполнение по шагам', body: viz.el, full: true, onclose: () => viz.destroy() });
-    } }), flowBtn), flowBox);
+    } }), flowBtn), sideways(flowBox));
     return card;
   },
   flow(b) {
     const { program } = compile(b.code);
     const el = h('figure.flow-figure');
     if (program) el.innerHTML = flowToSvg(buildFlow(program, b.code));
-    return el;
+    return sideways(el);
   },
   terminal(b) {
     const color = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\{([rgycb]):([^}]*)\}/g, '<span class="a-$1">$2</span>');
-    return h('pre.mono.box.shell', b.code.split('\n').map((l) => (l.startsWith('$ ') ? h('div', h('b', '$ '), l.slice(2)) : h('div', { html: color(l) || '&nbsp;' }))));
+    return sideways(h('pre.mono.box.shell', b.code.split('\n').map((l) => (l.startsWith('$ ') ? h('div', h('b', '$ '), l.slice(2)) : h('div', { html: color(l) || '&nbsp;' })))));
   },
   pipeline(b) {
     const items = b.code.split('->').map((s) => s.trim().split('|').map((x) => x.trim()));

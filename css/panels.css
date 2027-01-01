@@ -19,6 +19,13 @@
 .terminal .win-bar{justify-content:space-between}
 .terminal .win-bar .link{font-size:16px}
 .term-screen{flex:1;min-height:0;overflow:auto;padding:16px 18px 22px;background:var(--term-bg);color:var(--term-ink);font:15.5px/1.6 var(--mono);cursor:text;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.commands{display:grid}
+.commands>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 14px;padding:10px 0;align-items:baseline}
+.commands>div+div{border-top:1px solid var(--line)}.commands code{font-size:15px;white-space:nowrap}
+.commands>.wide{grid-template-columns:minmax(0,1fr)}.wide>dd{order:-1}
+.commands dt{display:flex;flex-wrap:wrap;gap:6px}.commands dd{line-height:1.45}
+/* help в терминале: пояснение стоит столбиком справа от команды и не сползает под неё. */
+.term-log .hang{padding-left:20ch;text-indent:-20ch}
 .term-log .dim{color:#93a2a6}
 .term-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0}
 .term-prompt{white-space:pre-wrap}
@@ -30,7 +37,7 @@
 .a-g{color:#7fdc9f}.a-r{color:#ff9a94}.a-y{color:#f0d27c}.a-c{color:#86d5e6}.a-b{font-weight:650;color:#fff}
 .a-h{display:block;font-family:var(--text);font-size:16px;line-height:1.45;color:#b9cdf9;padding:3px 0 3px 12px;border-left:3px solid #4a6bb8;margin:4px 0}
 .term-keys{display:none;gap:6px;padding:8px 10px;background:#1b2329;overflow-x:auto}
-.term-keys button{flex:1 0 42px;min-height:42px;border:0;border-radius:9px;background:#2f3b43;color:#fff;font-size:17px}
+.term-keys button{flex:1 1 0;min-width:0;min-height:42px;padding:0;border:0;border-radius:9px;background:#2f3b43;color:#fff;font-size:17px}
 @media (pointer:coarse){.term-keys{display:flex}}
 
 /* ---------- Проводник ---------- */
@@ -149,7 +156,8 @@
 .c-ours{background:color-mix(in srgb,var(--accent) 15%,transparent)}
 .c-theirs{background:color-mix(in srgb,var(--ok) 17%,transparent)}
 .code-tab{display:flex;flex-direction:column}
-.code-tab>.editor{flex:1 1 48%;min-height:210px;max-height:none;border:0;border-radius:0}
+.code-tab>.sideways{flex:1 1 48%;min-height:210px;grid-template-rows:minmax(0,1fr)}
+.code-tab .editor{max-height:none;border:0;border-radius:0}
 .code-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:11px 14px;border-block:1px solid var(--line);background:var(--surface)}
 .code-actions .btn{min-height:42px;padding:7px 16px;font-size:17px}
 .console{flex:1 1 30%;min-height:130px;overflow:auto;padding:14px 18px;background:var(--term-bg);color:var(--term-ink);font:15.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -314,7 +322,7 @@ circle.dio-hit{fill:transparent;stroke:none}
   .panel-body>.terminal,.panel-body>.explorer,.panel-body>.hub{height:min(560px,76dvh);flex:none}
   .dio-stage{flex:none;height:min(430px,58dvh)}
   .dio-foot{max-height:none}
-  .code-tab>.editor{max-height:380px;flex:none}
+  .code-tab>.sideways{flex:none}.code-tab .editor{min-height:210px;max-height:380px}
   .console{min-height:150px;max-height:320px}
   .report{max-height:none}
   .sandbox-body .panel{height:auto}

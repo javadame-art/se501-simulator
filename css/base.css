@@ -63,7 +63,9 @@ button{cursor:pointer}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
 code,.mono{font-family:var(--mono);font-variant-ligatures:none}
-code{font-size:.88em;background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:.08em .36em;overflow-wrap:anywhere;hyphens:none;-webkit-hyphens:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* Не поместилось: та же рамка продолжается на новой строке, у места переноса она открыта. Две отдельные рамки читались бы как два слова. */
+code{font-size:.88em;background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:.08em .36em;overflow-wrap:anywhere;hyphens:none;-webkit-hyphens:none}
+/* Короткая команда или путь (до 18 знаков) не переносится. */
 .w{white-space:nowrap}
 pre{margin:0}
 small{font-size:15px;color:var(--soft)}
@@ -79,6 +81,13 @@ small{font-size:15px;color:var(--soft)}
 .stack{display:grid;gap:14px;align-content:start}
 label.stack{gap:6px;font-weight:550}
 .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Листается вбок: пока справа есть продолжение, у края затемнение и стрелка (js/core/sideways.js). Там, где печатают, они не мешают. */
+.sideways{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;--edge:var(--surface)}
+.sideways:has(>:is(.box,.tabs)){--edge:var(--sunken)}.sideways:has(>.shell){--edge:var(--term-bg)}
+.more{position:absolute;z-index:3;inset:1px 1px 1px auto;width:76px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:5px 8px 5px 0;border-radius:0 13px 13px 0;background:linear-gradient(90deg,transparent,var(--edge) 62%);pointer-events:none;opacity:0;transition:opacity .2s}
+.more .icon{position:sticky;top:calc(var(--top) + 24px);bottom:130px;flex:none;box-sizing:content-box;padding:5px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.has-more>.more{opacity:1}
+.sideways:focus-within>.editor:not(.readonly)+.more{opacity:0}
 .empty{padding:28px 20px;text-align:center;color:var(--soft);display:grid;gap:12px;justify-items:center}
 
 /* Стекло матовое, как молочное: сплошной цвет, блик сверху и светлая кромка. Сквозь него ничего не просвечивает. Только у кнопок. */

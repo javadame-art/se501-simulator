@@ -1,5 +1,6 @@
 // Таблица трассировки: студент сам считает цикл по шагам, затем сверяется с визуализатором.
 import { button, dialog, fill, h, plural } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { icon } from '../core/icons.js';
 import { traceRows } from '../core/questions.js';
 import { CodeEditor } from './editor.js';
@@ -24,9 +25,9 @@ export class TraceTable {
     const source = new CodeEditor({ value: this.code, readOnly: true, label: 'Код цикла' });
     this.el = h('div.panel', h('div.panel-body.pad',
       practice.input?.length ? h('p.trace-in', 'Пользователь вводит: ', practice.input.map((v) => h('code', v)).flatMap((x, i) => (i ? [', ', x] : [x]))) : null,
-      source.el,
-      h('div.scroll-x', h('table.trace', h('thead', h('tr', h('th', '№'), h('th', practice.counter), h('th', cond), sums.map((s) => h('th', `${s} после тела`)))),
-        h('tbody', this.cells.map((c, i) => h('tr', h('td', i + 1), h('td', c.counter), h('td', c.cond), c.sums.map((s) => h('td', s))))))),
+      sideways(source.el),
+      sideways(h('div.scroll-x', h('table.trace', h('thead', h('tr', h('th', '№'), h('th', practice.counter), h('th', cond), sums.map((s) => h('th', `${s} после тела`)))),
+        h('tbody', this.cells.map((c, i) => h('tr', h('td', i + 1), h('td', c.counter), h('td', c.cond), c.sums.map((s) => h('td', s)))))))),
       h('p.muted', `В таблице ${plural(rows.length, 'проверка', 'проверки', 'проверок')} условия. Если условие false, тело не выполняется и значения остаются прежними.`),
       h('div.row.start', button('Проверить таблицу', { icon: 'check', kind: 'primary', onclick: () => this.check() }), button('Сверить с визуализатором', { icon: 'steps', onclick: () => this.compare() })),
       this.message));

@@ -16,6 +16,15 @@ export const C = paint('c');
 export const B = paint('b');
 export const HINT = paint('h');
 
+export const GIT_HELP = [
+  'Начало работы:    git init, git clone, git config',
+  'Каждый день:      git status, git add, git commit, git diff, git log, git show',
+  'Ветки:            git branch, git switch, git checkout, git merge, git rebase, git tag',
+  'Удалённый:        git remote, git push, git fetch, git pull',
+  'Исправить ошибку: git restore, git reset, git rm, git revert, git commit --amend',
+  'Отложить:         git stash, git stash pop',
+  'Взять коммит:     git cherry-pick',
+];
 const SUB = ['init', 'status', 'add', 'commit', 'log', 'diff', 'show', 'branch', 'checkout', 'switch', 'merge', 'rebase', 'remote', 'push', 'pull', 'fetch', 'clone', 'config', 'restore', 'reset', 'rm', 'tag', 'revert', 'stash', 'cherry-pick', 'help', 'mv'];
 export { SUB as GIT_COMMANDS };
 
@@ -70,16 +79,7 @@ class GitCli {
   }
 
   help() {
-    return [
-      'usage: git <command> [<args>]', '',
-      'Начало работы:    git init, git clone, git config',
-      'Каждый день:      git status, git add, git commit, git diff, git log, git show',
-      'Ветки:            git branch, git switch, git checkout, git merge, git rebase, git tag',
-      'Удалённый:        git remote, git push, git fetch, git pull',
-      'Исправить ошибку: git restore, git reset, git rm, git revert, git commit --amend',
-      'Отложить:         git stash, git stash pop',
-      'Взять коммит:     git cherry-pick',
-    ];
+    return ['usage: git <command> [<args>]', '', ...GIT_HELP];
   }
 
   // ---------- Рабочая папка ----------

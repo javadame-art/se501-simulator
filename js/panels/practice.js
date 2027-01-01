@@ -1,5 +1,6 @@
 // Правая панель шага: выбирает нужный симулятор и сообщает уроку, когда задание выполнено.
 import { add, button, dialog, fill, h } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { icon } from '../core/icons.js';
 import { inline } from '../core/markdown.js';
 import { highlight } from '../core/highlight.js';
@@ -96,8 +97,8 @@ function code(lesson, step, onSolved) {
     solution: () => {
       const text = joined(p.solution);
       const { program } = compile(text);
-      const box = h('div', h('pre.mono.box', { html: highlight(text) }));
-      if (program) box.append(h('details', h('summary', 'Блок-схема решения'), h('div.flow-figure', { html: flowToSvg(buildFlow(program, text)) })));
+      const box = h('div', sideways(h('pre.mono.box', { html: highlight(text) })));
+      if (program) box.append(h('details', h('summary', 'Блок-схема решения'), sideways(h('div.flow-figure', { html: flowToSvg(buildFlow(program, text)) }))));
       return box;
     },
     reset: () => panel.resetCode(),
@@ -112,7 +113,7 @@ function flow(lesson, step, onSolved) {
     el: editor.el,
     solution: () => {
       const text = joined(p.solutionCode);
-      return h('div.flow-figure', { html: flowToSvg(buildFlow(compile(text).program, text)) });
+      return sideways(h('div.flow-figure', { html: flowToSvg(buildFlow(compile(text).program, text)) }));
     },
     destroy: () => editor.destroy(),
   };
@@ -147,7 +148,7 @@ function questions(lesson, step, onSolved) {
     fill(box, card, foot);
   };
   show();
-  return { el: h('div.panel', box), solution: () => h('pre.mono.box', answerText(list[at])), destroy() {} };
+  return { el: h('div.panel', box), solution: () => sideways(h('pre.mono.box', answerText(list[at]))), destroy() {} };
 }
 
 export { dialog };

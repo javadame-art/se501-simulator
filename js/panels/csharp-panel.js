@@ -1,5 +1,6 @@
 // Панель C#: код и консоль, пошаговое выполнение, блок-схема, автопроверка.
 import { button, fill, h, toast } from '../core/dom.js';
+import { sideways } from '../core/sideways.js';
 import { icon } from '../core/icons.js';
 import { store } from '../core/store.js';
 import { checkCode } from '../core/code-check.js';
@@ -29,7 +30,7 @@ export class CSharpPanel {
     this.console = h('div.console', { role: 'log', 'aria-live': 'polite' }, h('p.muted', 'Здесь появится то, что напечатает программа.'));
     this.report = h('div.report', { role: 'status' });
     this.codeTab = h('div.code-tab',
-      this.editor.el,
+      sideways(this.editor.el, { still: true }),
       h('div.code-actions',
         button('Запустить', { icon: 'play', kind: 'primary', title: 'Ctrl+Enter', onclick: () => this.start() }),
         practice.tests ? button('Проверить решение', { icon: 'check', onclick: () => this.check() }) : null,
@@ -38,7 +39,7 @@ export class CSharpPanel {
     const tabs = [['code', 'Код', 'code'], ['steps', 'По шагам', 'steps'], ['flow', 'Блок-схема', 'flow']];
     this.tabs = h('div.tabs', { role: 'tablist' }, tabs.map(([id, label, name]) => h('button', { type: 'button', role: 'tab', dataset: { tab: id }, onclick: () => this.show(id) }, icon(name, 18), h('span', label))));
     this.body = h('div.panel-body');
-    this.el = h('div.panel', this.tabs, this.body);
+    this.el = h('div.panel', sideways(this.tabs), this.body);
     this.show('code');
   }
   destroy() {
