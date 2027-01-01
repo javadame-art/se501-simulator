@@ -1,5 +1,5 @@
 {
-  "version": "b3f7d343477e11c8",
+  "version": "1704067810e28aa9",
   "files": {
     "assets/fonts/geologica-cyrillic-wght-normal.woff2": ["db324662546e6df1",15520],
     "assets/fonts/geologica-latin-ext-wght-normal.woff2": ["dec5334024fccb0d",20868],
@@ -57,7 +57,7 @@
     "content/trainer.json": ["986cbe319c00cd49",40611],
     "css/base.css": ["97a6d98a111af540",15124],
     "css/layout.css": ["8c307ca5df341b9c",27211],
-    "css/motion.css": ["84f95e567f011ad0",10190],
+    "css/motion.css": ["d46a32706b7f587e",10192],
     "css/panels.css": ["67bcc84e03508db3",26090],
     "css/scenery.css": ["7097dc87293c4f6b",7844],
     "index.html": ["a610ab72ed24251b",15789],
@@ -115,7 +115,7 @@
     "js/views/cheatsheet.js": ["9a80e17d1d8c19a2",1501],
     "js/views/exams.js": ["f0023c67bbad0467",2932],
     "js/views/glossary.js": ["90ef645d9b1e5aac",2281],
-    "js/views/home.js": ["f80e15f57e172be3",11251],
+    "js/views/home.js": ["20be25169c5d7133",10514],
     "js/views/homework.js": ["0c86595810c75e67",1865],
     "js/views/lesson.js": ["276b3fa913629cca",21482],
     "js/views/locked.js": ["e6575df52674f6a4",2411],

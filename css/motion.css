@@ -79,7 +79,7 @@ details[open]>:not(summary){animation:unfold .32s var(--ease)}
 .ring .value{transition:stroke-dasharray .9s var(--ease)}
 
 /* ---------- Дорожка ---------- */
-.node.unseen{opacity:0}
+.waiting .node{opacity:0}
 .node.enter .node-btn{animation:arrive .62s var(--wait,0s) var(--spring) backwards}
 .node.enter .node-label{animation:fade .4s calc(var(--wait,0s) + .12s) backwards}
 @keyframes arrive{from{opacity:0;scale:.86;translate:0 16px}}

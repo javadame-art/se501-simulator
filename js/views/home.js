@@ -20,7 +20,7 @@ const BEND = [-64, -26, 26, 64, 26, -26];
 const ROW = 116;
 const outline = (shape, w, hh) => (shape === 'process' ? `M16 0H${w - 16}Q${w} 0 ${w} 16V${hh - 16}Q${w} ${hh} ${w - 16} ${hh}H16Q0 ${hh} 0 ${hh - 16}V16Q0 0 16 0Z` : shapePath(shape, w, hh));
 const keyOf = (n) => `${n.lesson?.id}/${n.kind}${n.part?.n ?? ''}`;
-const seen = new Set(); // какие части уже появлялись: второй раз они просто стоят на месте
+let entered = false; // появление показываем один раз за посещение
 let before = null; // что было пройдено, когда главную видели в прошлый раз
 const isFresh = (n) => n.status === 'done' && before !== null && before.get(keyOf(n)) !== 'done';
 
@@ -80,37 +80,29 @@ function unit(title, head, nodes, now, passedNow) {
     const btn = h('button.node-btn', { type: 'button', 'aria-label': [node.lesson ? t(`Урок ${node.lesson.number}.`) : '', t(nameOf(node))].join(' ').trim(), onclick: go2 });
     btn.innerHTML = `<svg viewBox="-4 -4 ${w + 8} ${hh + 8}" width="${w + 8}" height="${hh + 8}" aria-hidden="true"><path d="${outline(shape, w, hh)}"/></svg>`;
     btn.append(node.status === 'done' ? icon('check', 28) : node.kind === 'part' ? h('b', String(node.part.n)) : icon({ quiz: 'hint', test: 'edit', exam: 'cup' }[node.kind], 26));
-    return h('li.node', { dataset: { key: keyOf(node) }, class: `${node.kind} ${node.status} ${isFresh(node) ? 'fresh' : ''} ${node.p?.skipped.length ? 'missed' : ''} ${node === now ? 'now' : ''} ${x < 0 ? 'right' : 'left'}`, 'aria-current': node === now ? 'step' : null, style: `--x:${x}px;--half:${w / 2}px;height:${rows[i]}px` }, btn,
+    return h('li.node', { class: `${node.kind} ${node.status} ${isFresh(node) ? 'fresh' : ''} ${node.p?.skipped.length ? 'missed' : ''} ${node === now ? 'now' : ''} ${x < 0 ? 'right' : 'left'}`, 'aria-current': node === now ? 'step' : null, style: `--x:${x}px;--half:${w / 2}px;height:${rows[i]}px` }, btn,
       h('div.node-label', { onclick: (e) => !e.target.closest('button') && go2() }, h('strong', nameOf(node)), h('small', noteOf(node)),
         node === now ? button(node.status === 'started' ? 'Продолжить' : 'Начать', { kind: 'primary small', onclick: () => open(node) }) : null));
   }));
   return h('section.unit.tone', { 'aria-label': title, style: `--hue:${sceneHue(nodes[0].lesson?.id)}` }, head, h('div.unit-path', track, list));
 }
 
-/** Части дорожки появляются, когда до них долистали. Возвращает остановку. */
+/** При первом открытии части на экране появляются одна за другой. Остальные стоят на месте: прокрутка должна быть лёгкой. */
 function enliven(root) {
-  if (calm()) return () => {};
-  const waiting = [...root.querySelectorAll('.node')].filter((n) => !seen.has(n.dataset.key));
-  for (const n of waiting) n.classList.add('unseen');
-  let y = scrollY;
-  let time = 0;
-  const watch = new IntersectionObserver((list) => {
-    const come = list.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-    if (!come.length) return;
-    // Список пролистывают быстро: части сразу на месте, чтобы прокрутка не тормозила.
-    const now = performance.now();
-    const fast = time && Math.abs(scrollY - y) / (now - time) > 1.2;
-    [y, time] = [scrollY, now];
-    come.forEach(({ target }, i) => {
-      watch.unobserve(target);
-      seen.add(target.dataset.key);
-      target.style.setProperty('--wait', `${Math.min(i * 60, 480)}ms`);
-      target.classList.remove('unseen');
-      if (!fast) target.classList.add('enter');
+  if (calm() || entered) return;
+  entered = true;
+  root.classList.add('waiting');
+  afterBoot(() => {
+    const shown = [...root.querySelectorAll('.node')].filter((n) => {
+      const { top, bottom } = n.getBoundingClientRect();
+      return bottom > 0 && top < innerHeight;
     });
-  }, { rootMargin: '0px 0px 50px 0px' });
-  afterBoot(() => root.isConnected && waiting.forEach((n) => watch.observe(n)));
-  return () => watch.disconnect();
+    shown.forEach((n, i) => {
+      n.style.setProperty('--wait', `${i * 60}ms`);
+      n.classList.add('enter');
+    });
+    root.classList.remove('waiting');
+  });
 }
 
 export function homeView() {
@@ -136,15 +128,12 @@ export function homeView() {
   const ids = [...course.lessons.map((l) => l.id), 'exams'];
   const view = scenery((now ?? exam).lesson?.id ?? 'exams');
   let stop = () => {};
-  const still = enliven(root);
+  enliven(root);
   before = new Map(nodes.map((n) => [keyOf(n), n.status]));
   const jump = button('', { icon: 'down', kind: 'glass round jump', title: 'К текущей части', hidden: true, onclick: () => root.querySelector('.node.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) });
   requestAnimationFrame(() => {
     if (root.isConnected) stop = view.watch(new Map(units.map((u, i) => [u, ids[i]]).filter(([u]) => !u.classList.contains('shut'))));
-    cleanup = () => {
-      stop();
-      still();
-    };
+    cleanup = () => stop();
     const target = root.querySelector('.node.now');
     if (!root.isConnected || !target) return;
     if (target.getBoundingClientRect().bottom > innerHeight - 40) target.scrollIntoView({ block: 'center' });
@@ -155,7 +144,6 @@ export function homeView() {
     watch.observe(target);
     cleanup = () => {
       stop();
-      still();
       watch.disconnect();
     };
   });
