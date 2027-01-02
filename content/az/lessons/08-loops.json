@@ -1,6 +1,6 @@
 {
  "Циклы": "Dövrlər",
- "for, while и do-while: повторяем действия, считаем суммы и не боимся ошибки на единицу.": "for, while və do-while: əməlləri təkrarlayırıq, cəmləri hesablayırıq və bir vahidlik səhvdən qorxmuruq.",
+ "for, while и do-while: повторяем действия, считаем суммы и ловим ошибку на единицу.": "for, while və do-while: əməlləri təkrarlayırıq, cəmləri hesablayırıq və bir vahidlik səhvi tuturuq.",
  "Цикл for": "for dövrü",
  "Зачем нужны циклы": "Dövrlər nəyə lazımdır",
  "Вывести числа от 1 до 5 можно пятью командами. А до 1000? Копировать тысячу строк никто не станет.": "1-dən 5-ə qədər ədədləri beş əmrlə çıxarmaq olar. Bəs 1000-ə qədər? Min sətri heç kim kopyalamayacaq.",
@@ -40,7 +40,7 @@
  "2. Прибавлять **внутри** цикла.": "2. Dövrün **içində** əlavə et.",
  "3. Выводить **после** цикла.": "3. Dövrdən **sonra** çıxar.",
  "> [!warn] Если создать `sum` внутри цикла, она будет обнуляться на каждом повторе. Если вывести внутри, увидишь все промежуточные суммы.": "> [!warn] `sum`-u dövrün içində yaratsan, hər təkrarda sıfırlanacaq. İçəridə çıxarsan, bütün aralıq cəmləri görəcəksən.",
- "> [!life] Копилка одна на весь год. Ты не покупаешь новую каждый день, а докладываешь монеты в старую. Считаешь деньги в конце.": "> [!life] Pul qutusu bütün il üçün birdir. Hər gün yenisini almırsan, qəpikləri köhnəyə atırsan. Pulu sonda sayırsan.",
+ "> [!life] Копилка одна на весь год. Каждый день кладёшь в неё монету, а деньги считаешь в конце.": "> [!life] Bütün il üçün bir daxıl var. Hər gün içinə bir qəpik atırsan, pulu isə sonda sayırsan.",
  "Посчитай вручную: таблица трассировки": "Əl ilə hesabla: trassirovka cədvəli",
  "Чтобы по-настоящему понять цикл, нужно один раз пройти его **без компьютера**, с карандашом. Для этого делают [[trace-table|таблицу трассировки]]: по строке на каждую проверку условия.": "Dövrü həqiqətən başa düşmək üçün onu bir dəfə **kompütersiz**, qələmlə keçmək lazımdır. Bunun üçün [[trace-table|trassirovka cədvəli]] düzəldirlər: şərtin hər yoxlamasına bir sətir.",
  "Как заполнять:": "Necə doldurmalı:",

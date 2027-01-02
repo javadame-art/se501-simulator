@@ -70,9 +70,9 @@ details[data-shut]>:not(summary){opacity:0;transition:opacity .2s}
 :is(.lesson.opens .hero,.section-hero) .art{animation:drift .9s .1s var(--ease) backwards}
 /* Разделы меню: шапка стоит сразу, за ней по очереди подъезжают плитки и строки. */
 .hued .hero>:not(.art){animation:rise .42s .04s var(--ease) backwards}
-.tiles>*,.packs>*,.tools>*,.exams>*{animation:rise .42s calc(min(var(--i,0),7)*45ms + 60ms) var(--ease) backwards}
-.section>.tiles,.content>:is(.packs,.tools){animation:none!important}
-:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(2){--i:1}:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(3){--i:2}:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(4){--i:3}:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(5){--i:4}:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(6){--i:5}:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(7){--i:6}:is(.tiles,.packs,.tools,.exams,.top-links)>:nth-child(n+8){--i:7}
+.options-list>*,.packs>*,.exams>*{animation:rise .42s calc(min(var(--i,0),7)*45ms + 60ms) var(--ease) backwards}
+:is(.section,.content)>:is(.options-list,.packs,.exams){animation:none!important}
+:is(.options-list,.packs,.exams,.top-links)>:nth-child(2){--i:1}:is(.options-list,.packs,.exams,.top-links)>:nth-child(3){--i:2}:is(.options-list,.packs,.exams,.top-links)>:nth-child(4){--i:3}:is(.options-list,.packs,.exams,.top-links)>:nth-child(5){--i:4}:is(.options-list,.packs,.exams,.top-links)>:nth-child(6){--i:5}:is(.options-list,.packs,.exams,.top-links)>:nth-child(7){--i:6}:is(.options-list,.packs,.exams,.top-links)>:nth-child(n+8){--i:7}
 @keyframes drift{from{opacity:0;transform:translate(34px,-10px)}}
 /* Вперёд новый шаг выезжает справа, назад слева. Шапка при этом стоит, едет только её текст. */
 .step .hero>:is(h1,.section-name),.step .voice,.step .prose>*,.step .task,.step .lesson-panel,.step .lesson-text>.quiz,.step .lesson-text>p,.quiz-stage>*{animation:slide .4s var(--ease) backwards}

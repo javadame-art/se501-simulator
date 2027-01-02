@@ -1,4 +1,4 @@
-import { button, fill, h } from '../core/dom.js';
+import { button, fill, h, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { course, lessonById } from '../core/content.js';
 import { go } from '../core/router.js';
@@ -17,13 +17,17 @@ export function examsView() {
       return { title: l.homework?.find((x) => x.step === step)?.title ?? l.steps.find((x) => x.id === step).title, state: store.isDone(lesson, step) ? 'done' : '', onclick: () => go('lesson', lesson, step) };
     });
     const ready = practice.filter((x) => x.state).length;
-    return h('article.exam.tone', { class: r?.passed ? 'passed' : '' },
-      h('div.exam-top', h('span.mark', icon(r?.passed ? 'check' : 'cup', 24)), h('div', h('h2', e.title), h('p', e.text))),
-      h('dl.facts-row', h('div', h('dd', String(e.size)), h('dt', 'вопросов')), h('div', h('dd', `${e.pass}%`), h('dt', 'нужно для сдачи')), h('div', h('dd.pct', { class: r ? 'on' : '', style: tint(r?.best ?? 0) }, r ? `${r.best}%` : '–'), h('dt', r ? gradeOf(r.best) : 'лучший результат'))),
-      button(r ? 'Сдать ещё раз' : 'Начать экзамен', { kind: r?.passed ? 'glass' : 'primary', onclick: () => run(e) }),
-      practice.length ? pack({ mark: icon('code', 22), title: e.practiceTitle, small: h('small', `Сделано ${ready} из ${practice.length}`), state: ready === practice.length ? 'done' : '' }, h('p.muted', e.practiceText), track(practice)) : null);
+    return h('article.exam.tone', h('div.exam-top', h('h2', e.title), r ? h('b.pct.on', { style: tint(r.best), title: 'Лучший результат' }, `${r.best}%`) : null),
+      h('p', e.text), h('p.muted', `${plural(e.size, 'вопрос', 'вопроса', 'вопросов')}. Чтобы сдать, нужно ${e.pass}%.`),
+      button(r ? 'Сдать ещё раз' : 'Начать экзамен', { kind: e === next ? 'primary' : 'glass', onclick: () => run(e) }),
+      practice.length ? pack({ mark: icon('code', 24), title: e.practiceTitle, count: h('small', `${ready} из ${practice.length}`), state: ready === practice.length ? 'done' : '' }, h('p.muted', e.practiceText), track(practice)) : null);
   };
-  const menu = () => fill(root, sectionHero('exams', 'Итоговые экзамены', 'Без подсказок. Ошибки разберём в конце.'), h('div.exams', course.exams.map(card)));
+  // Главная кнопка одна: у первого экзамена, который ещё не сдан.
+  let next = null;
+  const menu = () => {
+    next = course.exams.find((e) => !store.exam(e.id)?.passed);
+    fill(root, sectionHero('exams', 'Итоговые экзамены', 'Без подсказок. Ошибки разберём в конце.'), h('div.exams', course.exams.map(card)));
+  };
   const run = (exam) => {
     // Вопросы берём из каждого урока поровну, чтобы экзамен охватил всё.
     const banks = exam.lessons.map((id) => pick([...course.questions.filter((q) => q.lesson === id), ...(lessonById(id).test?.questions ?? [])].filter((q) => !['code', 'shell'].includes(q.type)), exam.size, false));

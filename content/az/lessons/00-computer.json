@@ -1,6 +1,6 @@
 {
  "Компьютер с нуля": "Sıfırdan kompüter",
- "Файлы, папки, пути и первые команды терминала. Начинаем с самого начала.": "Fayllar, qovluqlar, yollar və terminalın ilk əmrləri. Lap əvvəldən başlayırıq.",
+ "Файлы, папки, пути и первые команды терминала.": "Fayllar, qovluqlar, yollar və terminalın ilk əmrləri.",
  "Файлы и папки": "Fayllar və qovluqlar",
  "Что такое файл": "Fayl nədir",
  "[[file|Файл]] это кусочек информации, который хранится на компьютере под своим именем. Фотография, песня, реферат, программа: всё это файлы.": "[[file|Fayl]] kompüterdə öz adı ilə saxlanan məlumat parçasıdır. Şəkil, mahnı, referat, proqram: bunların hamısı fayldır.",
@@ -197,7 +197,7 @@
  "Набери `rm sh` и нажми Tab: терминал сам допишет имя.": "`rm sh` yaz və Tab bas: terminal adı özü tamamlayacaq.",
  "Очистка экрана: `clear`.": "Ekranı təmizləmək: `clear`.",
  "Если терминал ругается": "Terminal narazıdırsa",
- "Ошибки в терминале это нормально. Они бывают даже у тех, кто пишет программы двадцать лет. Важно спокойно прочитать, что именно не понравилось.": "Terminalda səhv normal haldır. İyirmi il proqram yazanlarda da olur. Vacib olan nəyin xoşa gəlmədiyini sakitcə oxumaqdır.",
+ "Ошибки в терминале бывают и у тех, кто пишет программы двадцать лет. Прочитай сообщение: в нём написано, что не понравилось.": "Terminalda səhv iyirmi il proqram yazanlarda da olur. Mesajı oxu: orada nəyin xoşa gəlmədiyi yazılıb.",
  "| Ответ терминала | Что значит |": "| Terminalın cavabı | Nə deməkdir |",
  "| `command not found` | такой команды нет, скорее всего опечатка |": "| `command not found` | belə əmr yoxdur, çox güman yazı səhvidir |",
  "| `No such file or directory` | такого файла или папки здесь нет |": "| `No such file or directory` | burada belə fayl və ya qovluq yoxdur |",

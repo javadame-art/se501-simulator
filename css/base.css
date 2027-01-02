@@ -20,7 +20,7 @@
   --ok:#12734a; --ok-bg:#e2f4ea; --bad:#bf2733; --bad-bg:#fdeaeb; --mark:#ffec9c;
   --p-low:#d0202e; --p-mid:#8d6500; --p-high:#12803f;
   --glass-sheen:linear-gradient(#fff,#eef1f2); --glass-line:#fff; --glass-edge:rgba(27,33,48,.13);
-  --glass-shadow:0 1px 2px rgba(27,33,48,.07),0 8px 22px rgba(27,33,48,.08);
+  --glass-shadow:0 1px 3px rgba(27,33,48,.1);
   --term-bg:#10161b; --term-ink:#dfe7e6;
   --t-com:#5f7a5f; --t-str:#a3401b; --t-num:#0b6e7a; --t-type:#1f4fd8; --t-kw:#7a2fb0; --t-cls:#0f6b54; --t-fn:#6d5200;
   --text:"Golos","Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -38,7 +38,7 @@
   --ok:#74d9a0; --ok-bg:#16352a; --bad:#ff9896; --bad-bg:#3d2125; --mark:#5a5124;
   --p-low:#ff5757; --p-mid:#ffd43b; --p-high:#55d987;
   --glass-sheen:linear-gradient(#2c363d,#20292f); --glass-line:rgba(255,255,255,.16); --glass-edge:rgba(255,255,255,.1);
-  --glass-shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.3);
+  --glass-shadow:0 1px 3px rgba(0,0,0,.35);
   --term-bg:#0c1115;
   --t-com:#8ba58b; --t-str:#f0a583; --t-num:#7fd3dd; --t-type:#93b4ff; --t-kw:#d3a4f5; --t-cls:#82d8bd; --t-fn:#e6cd83;
 }
@@ -94,10 +94,10 @@ a[href^="#"],button{-webkit-touch-callout:none}
 
 /* Стекло матовое, как молочное: сплошной цвет, блик сверху и светлая кромка. Сквозь него ничего не просвечивает. Только у кнопок. */
 .btn{flex-shrink:0;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:9px 18px;border:1px solid var(--glass-edge);border-radius:999px;font-weight:570;line-height:1.2;text-align:center;
-  background:var(--glass-sheen);box-shadow:inset 0 1px 0 var(--glass-line),inset 0 -6px 12px -8px rgba(255,255,255,.35),var(--glass-shadow);
+  background:var(--glass-sheen);box-shadow:inset 0 1px 0 var(--glass-line),var(--glass-shadow);
   transition:transform .16s var(--ease),box-shadow .16s,background .16s,opacity .16s}
 .btn:disabled{opacity:.45;box-shadow:none}
-.btn.primary{background:linear-gradient(color-mix(in srgb,var(--accent) 92%,#fff),var(--accent));color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 70%,#000 12%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -8px 14px -8px rgba(255,255,255,.25),0 8px 20px color-mix(in srgb,var(--accent) 26%,transparent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 70%,#000 12%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 1px 2px rgba(10,16,24,.18)}
 .btn.primary:disabled{box-shadow:none}
 .btn.danger{background:var(--bad);color:var(--bg);border-color:transparent}
 .btn.quiet{background:none;border-color:transparent;box-shadow:none;color:var(--soft)}

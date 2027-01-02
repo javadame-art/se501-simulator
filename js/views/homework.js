@@ -1,5 +1,5 @@
 // Домашние задания: сначала то, что делать дальше, потом все задачи по урокам. Открыт только урок, где есть что сдать.
-import { h, plural } from '../core/dom.js';
+import { h } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { course, lessonById, stepById } from '../core/content.js';
 import { openLessons } from '../core/progress.js';
@@ -7,7 +7,7 @@ import { go } from '../core/router.js';
 import { store } from '../core/store.js';
 import { lockedDialog } from './locked.js';
 import { sceneHue } from './scenery.js';
-import { pack, sectionHero, track } from './section.js';
+import { lead, pack, sectionHero, track } from './section.js';
 import { page } from './shell.js';
 
 export function homeworkView() {
@@ -28,13 +28,13 @@ export function homeworkView() {
   return page('homework', [
     sectionHero('homework', 'Домашние задания', 'Решил задачу в уроке, и она сама отметится здесь.',
       h('div.share', h('b', `${done} из ${all.length}`), h('div.bars', { 'aria-hidden': 'true' }, h('i', { style: 'flex:1' }, h('u', { style: `width:${(done / all.length) * 100}%` }))))),
-    next ? h('button.btn.primary.next-up.tone', { type: 'button', onclick: () => visit(next) }, h('span', begun(next) ? 'Продолжить задание' : next.state === 'miss' ? 'Доделать пропущенное' : 'Следующее задание'), h('small', next.title), icon('next', 24))
+    next ? lead(begun(next) ? 'Продолжить задание' : next.state === 'miss' ? 'Доделать пропущенное' : 'Следующее задание', next.title, () => visit(next))
       : h('p.all-done', icon('check', 24), done === all.length ? 'Все задания сданы.' : 'Всё, что открыто, сдано. Следующие задания откроются вместе с уроками.'),
     h('div.packs', groups.map(([l, list]) => {
       const ready = list.filter((x) => x.state === 'done').length;
       const shut = !open.has(l);
       return pack({
-        mark: l.number, title: l.title, small: h('small', shut && !ready ? plural(list.length, 'задание', 'задания', 'заданий') : `Сдано ${ready} из ${list.length}`),
+        mark: l.number, title: l.title, count: h('small', shut && !ready ? String(list.length) : `${ready} из ${list.length}`),
         hue: sceneHue(l.id), open: next?.lesson === l.id, state: ready === list.length ? 'done' : shut ? 'shut' : '',
       }, track(list.map((x) => ({
         title: x.title, text: x.text, state: x === next && x.state !== 'miss' ? 'now' : x.state,

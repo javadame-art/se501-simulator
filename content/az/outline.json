@@ -8,7 +8,7 @@
    "id": "computer",
    "number": 0,
    "title": "Sıfırdan kompüter",
-   "summary": "Fayllar, qovluqlar, yollar və terminalın ilk əmrləri. Lap əvvəldən başlayırıq.",
+   "summary": "Fayllar, qovluqlar, yollar və terminalın ilk əmrləri.",
    "sections": [
     {
      "title": "Fayllar və qovluqlar",
@@ -1363,7 +1363,7 @@
      ]
     },
     {
-     "title": "Səhvlər: bu, normaldır",
+     "title": "Kompilyator səhvləri",
      "steps": [
       {
        "id": "compile-errors",
@@ -2111,7 +2111,7 @@
    "id": "loops",
    "number": 8,
    "title": "Dövrlər",
-   "summary": "for, while və do-while: əməlləri təkrarlayırıq, cəmləri hesablayırıq və bir vahidlik səhvdən qorxmuruq.",
+   "summary": "for, while və do-while: əməlləri təkrarlayırıq, cəmləri hesablayırıq və bir vahidlik səhvi tuturuq.",
    "sections": [
     {
      "title": "for dövrü",

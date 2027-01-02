@@ -49,7 +49,7 @@ export function sandboxView() {
     flow: () => new FlowEditor({ key: 'sandbox/flow' }),
     drawio: () => computer('drawio'),
   };
-  const tools = h('div.tools.tone', { role: 'group', 'aria-label': 'Симулятор' }, [['code', 'Код C#', 'code'], ['computer', 'Терминал и GitHub', 'terminal'], ['drawio', 'draw.io', 'edit'], ['flow', 'Блок-схема с проверкой', 'flow']].map(([id, label, name]) => h('button', { type: 'button', dataset: { id }, onclick: () => show(id) }, h('span.mark', icon(name, 22)), h('b', label))));
+  const tools = h('div.tools.tone', { role: 'group', 'aria-label': 'Симулятор' }, [['code', 'Код C#', 'code'], ['computer', 'Терминал и GitHub', 'terminal'], ['drawio', 'draw.io', 'edit'], ['flow', 'Блок-схема с проверкой', 'flow']].map(([id, label, name]) => h('button', { type: 'button', dataset: { id }, onclick: () => show(id) }, icon(name, 22), h('b', label))));
   const show = (id) => {
     leaveSandbox();
     view = make[id]();

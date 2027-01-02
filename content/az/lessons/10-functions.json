@@ -183,7 +183,6 @@
   "- готовый модуль можно взять в другой проект;": "- hazır modulu başqa layihədə götürmək olar;",
   "- проверять по частям проще, чем всё сразу.": "- hissə-hissə yoxlamaq hamısını birdən yoxlamaqdan asandır.",
   "В школьной программе сломался расчёт среднего балла. В какой файл заглянуть первым?": "Məktəb proqramında orta balın hesablanması xarab olub. Əvvəlcə hansı fayla baxmalı?",
-  "Там лежит `OrtaHesabla()`. В этом и смысл модулей: понятно, где искать.": "`OrtaHesabla()` oradadır. Modulların mənası da budur: harada axtarmaq aydındır.",
   "Что в C# обычно считают модулем?": "C#-da adətən nəyi modul sayırlar?",
   "Отдельный файл с классом": "Class olan ayrıca faylı",
   "Одну строку с точкой с запятой": "Nöqtəli vergüllü bir sətri",
@@ -413,5 +412,6 @@
   "Сначала внутренний вызов, потом внешний.": "Əvvəlcə içəridəki çağırış, sonra çöldəki.",
   "Что выведет программа?": "Proqram ekrana nə yazacaq?",
   "В какой строке ошибка?": "Səhv hansı sətirdədir?",
-  "Программа запущена": "Proqram işə salınıb"
+  "Программа запущена": "Proqram işə salınıb",
+  "Там лежит `OrtaHesabla()`. Модули для этого и нужны: понятно, где искать.": "`OrtaHesabla()` oradadır. Modullar da bunun üçün lazımdır: harada axtarmağın aydındır."
 }

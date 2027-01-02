@@ -22,9 +22,10 @@ const HUED = new Set(['homework', 'trainer', 'exams', 'cheatsheet', 'glossary', 
 // Три полоски складываются в крестик, пока меню открыто.
 const BURGER = '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>';
 
-export function page(name, content) {
+/** hue: цвет страницы, если это не раздел меню. */
+export function page(name, content, hue = HUED.has(name) ? sceneHue(name) : null) {
   const pill = document.querySelector('.top-links [aria-current]')?.getBoundingClientRect();
-  const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label, sign]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, h('span.mark.tone', { style: `--hue:${sceneHue(id)}` }, icon(sign, 21)), label)));
+  const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label, sign]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, h('span.mark.tone', { style: `--hue:${sceneHue(id)}` }, icon(sign, 24)), label)));
   requestAnimationFrame(() => glide(links.querySelector('[aria-current]'), pill));
   const menu = button('', { kind: 'round bare only-phone burger', title: 'Меню', 'aria-expanded': 'false', html: BURGER, onclick: () => {
     const open = links.classList.toggle('open');
@@ -36,7 +37,7 @@ export function page(name, content) {
       if (!menu.contains(e.target) && links.classList.contains('open')) menu.click();
     });
   } });
-  return h('div.page', HUED.has(name) ? { class: 'hued tone-in', style: `--hue:${sceneHue(name)}` } : {}, h('header.top', logo(name), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', hue === null ? {} : { class: 'hued tone-in', style: `--hue:${hue}` }, h('header.top', logo(name), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {

@@ -5,6 +5,7 @@ import { icon } from '../core/icons.js';
 import { isOpen, nextLesson } from '../core/progress.js';
 import { go } from '../core/router.js';
 import { store } from '../core/store.js';
+import { sceneArt, sceneHue } from './scenery.js';
 import { page } from './shell.js';
 import { gradeOf, pick, quizSession } from './quiz.js';
 
@@ -12,12 +13,12 @@ export function testView(lesson) {
   const { test } = lesson;
   const size = test.size ?? 8;
   const pass = test.pass ?? 70;
-  const root = h('div.test-page');
+  const root = h('div.section');
 
   const intro = () => {
     const saved = store.test(lesson.id);
     fill(root,
-      h('p.section-name', `Урок ${lesson.number}. ${lesson.title}`), h('h1', `Тест урока ${lesson.number}`),
+      h('header.hero.section-hero', sceneArt(lesson.id), h('p.section-name', lesson.title), h('h1', `Тест урока ${lesson.number}`)),
       h('div.prose',
         h('p', `${plural(size, 'вопрос', 'вопроса', 'вопросов')} из банка, в котором их ${test.questions.length}. Каждый раз набор, числа и имена файлов другие.`),
         h('p', `Подсказок нет, правильные ответы откроются в конце. Чтобы сдать, нужно ${pass}%. Пересдавать можно сколько угодно, сохранится лучший результат.`)),
@@ -40,11 +41,11 @@ export function testView(lesson) {
         button('К списку уроков', { icon: 'home', kind: 'quiet', onclick: () => go('home') }),
       ].filter(Boolean),
     });
-    const leave = button('Прервать тест', { kind: 'quiet small', onclick: () => dialog({ title: 'Прервать тест?', body: h('p', 'Ответы этой попытки не сохранятся.'), actions: [{ label: 'Продолжить тест', kind: 'primary' }, { label: 'Прервать', onclick: intro }] }) });
-    fill(root, h('div.row', h('h1', `Тест урока ${lesson.number}`), leave), session);
+    const leave = button('Прервать тест', { kind: 'glass small', onclick: () => dialog({ title: 'Прервать тест?', kind: 'tone', hue: sceneHue(lesson.id), body: h('p', 'Ответы этой попытки не сохранятся.'), actions: [{ label: 'Продолжить тест', kind: 'primary' }, { label: 'Прервать', onclick: intro }] }) });
+    fill(root, h('header.hero.work-hero', h('h1', `Тест урока ${lesson.number}`), leave), session);
     scrollTo(0, 0);
   }
 
   intro();
-  return page('test', root);
+  return page('test', root, sceneHue(lesson.id));
 }

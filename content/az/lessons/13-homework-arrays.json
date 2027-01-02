@@ -286,7 +286,6 @@
   "| Почему `a[0]`, а не 0? | чтобы работало и с отрицательными |": "| Niyə 0 yox, `a[0]`? | mənfilərlə də işləsin deyə |",
   "| Зачем `Statistika.cs`? | это модуль: расчёты отдельно, вызовы отдельно |": "| `Statistika.cs` nə üçündür? | bu, moduldur: hesablamalar ayrı, çağırışlar ayrı |",
   "Попробуй ответить вслух, не глядя на второй столбик. Больше вопросов есть в [тренажёре](#trainer), режим «Ответь своими словами».": "İkinci sütuna baxmadan ucadan cavab verməyə çalış. Daha çox sual [məşqçidə](#trainer), «Öz sözlərinlə cavab ver» rejimindədir.",
-  "> [!life] Актёр репетирует не потому, что не знает слов, а чтобы на сцене говорить спокойно.": "> [!life] Aktyor sözləri bilmədiyi üçün yox, səhnədə sakit danışmaq üçün məşq edir.",
   "Преподаватель убрал `if` из `EnBoyuk`, оставил только `enBoyuk = x;`. Что вернёт функция?": "Müəllim `EnBoyuk`-dən `if`-i silib, yalnız `enBoyuk = x;` saxladı. Funksiya nə qaytaracaq?",
   "Последний элемент": "Son elementi",
   "Первый элемент": "Birinci elementi",
@@ -394,5 +393,6 @@
   "Что выведет программа?": "Proqram ekrana nə yazacaq?",
   "В какой строке ошибка?": "Səhv hansı sətirdədir?",
   "Программа запущена": "Proqram işə salınıb",
-  "Сколько раз выполнится тело цикла?": "Dövrün gövdəsi neçə dəfə icra olunacaq?"
+  "Сколько раз выполнится тело цикла?": "Dövrün gövdəsi neçə dəfə icra olunacaq?",
+  "> [!life] Актёр знает слова и всё равно репетирует: на сцене так спокойнее.": "> [!life] Aktyor sözləri bilir, amma yenə məşq edir: səhnədə belə daha rahatdır."
 }

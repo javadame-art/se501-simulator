@@ -1026,7 +1026,7 @@
               "git remote add origin https://github.com/student/schemes.git",
               "git push -u origin main"
             ],
-            "done": "Это полный путь домашки: схема, файл, коммит, GitHub. Открой `loop.png` на вкладке GitHub."
+            "done": "Схема, файл, коммит, GitHub: так же сдаёшь и домашку. Открой `loop.png` на вкладке GitHub."
           }
         }
       ]
@@ -1420,7 +1420,7 @@
               "}",
               "Console.WriteLine(sum);"
             ],
-            "done": "Схема с циклом работает. Половина домашки по циклам уже у тебя в голове."
+            "done": "Схема с циклом работает. В уроке 8 такой же цикл напишешь на C#."
           }
         }
       ]

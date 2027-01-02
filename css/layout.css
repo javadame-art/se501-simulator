@@ -84,7 +84,6 @@
 .part-end .streak{font-size:20px}
 .part-actions{display:grid;gap:12px;width:min(420px,100%);margin-top:12px}
 .again{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--accent);font-weight:570}
-.test-page{display:grid;gap:22px}
 .attempts{display:grid;gap:8px;max-width:560px}
 
 /* ---------- Урок ---------- */
@@ -265,11 +264,12 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
 .flash{animation:flash 1.8s}
 @keyframes flash{0%,60%{background:color-mix(in srgb,var(--mark) 60%,transparent)}}
 .small-title{font-size:20px;margin-top:22px}
-/* Настройки: каждый раздел это плитка со значком. Переключатели стоят справа, друг под другом. */
-.settings{display:grid;gap:12px}
-.group-card{display:grid;gap:14px;justify-items:start;padding:16px 16px 18px;border-radius:20px;background:color-mix(in oklab,var(--accent) 6%,var(--sunken))}
+/* Настройки: разделы через линию. Переключатели стоят справа, друг под другом. */
+.settings{display:grid}
+.group-card{display:grid;gap:14px;justify-items:start;padding:20px 0 22px}
+.group-card+.group-card{border-top:1px solid var(--line)}.group-card:first-child{padding-top:2px}
 .group-card h3{display:flex;align-items:center;gap:11px;font-size:19px}
-.group-card h3 span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in oklab,var(--accent) 20%,var(--surface));color:var(--accent)}
+.group-card h3 span{display:grid;color:var(--accent)}
 .group-card .seg{display:flex;width:100%;border-color:transparent;background:color-mix(in oklab,var(--accent) 9%,var(--sunken))}
 .group-card .seg button{flex:1 1 auto;justify-content:center;min-height:42px;padding:6px 8px}
 .group-card .seg button[aria-pressed=true]::before{background:color-mix(in oklab,var(--accent) 26%,var(--surface))}

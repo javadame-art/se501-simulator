@@ -844,7 +844,7 @@
                 "q": "В школьной программе сломался расчёт среднего балла. В какой файл заглянуть первым?",
                 "options": ["`Qiymetler.cs`", "`Sagirdler.cs`", "`Hesabat.cs`", "`Program.cs`"],
                 "answer": 0,
-                "explain": "Там лежит `OrtaHesabla()`. В этом и смысл модулей: понятно, где искать.",
+                "explain": "Там лежит `OrtaHesabla()`. Модули для этого и нужны: понятно, где искать.",
                 "terms": ["module", "modular-programming"]
               },
               {
