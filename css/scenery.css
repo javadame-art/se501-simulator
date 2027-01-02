@@ -71,7 +71,7 @@
 .chapters summary small{font-variant-numeric:tabular-nums;white-space:nowrap}
 .chapters summary .icon{color:var(--soft);transition:transform .2s var(--ease)}
 .chapters summary .icon-check{color:var(--ok)}
-.chapters details[open] summary .icon-down{transform:rotate(180deg)}
+details[open]:not([data-shut])>summary .icon-down{transform:rotate(180deg)}
 .steps{list-style:none;padding:0 0 12px}
 .steps li{position:relative}
 .steps li:not(:last-child)::before{content:"";position:absolute;left:14px;top:34px;bottom:-8px;width:2px;background:var(--line-strong)}

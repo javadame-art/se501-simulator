@@ -99,6 +99,7 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <link rel="modulepreload" href="js/views/ring.js">
 <link rel="modulepreload" href="js/views/sandbox.js">
 <link rel="modulepreload" href="js/views/scenery.js">
+<link rel="modulepreload" href="js/views/section.js">
 <link rel="modulepreload" href="js/views/setting.js">
 <link rel="modulepreload" href="js/views/shell.js">
 <link rel="modulepreload" href="js/views/test.js">
@@ -107,11 +108,11 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <style>
 body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
 /* Заставка. Стоит прямо в странице, поэтому появляется раньше всех остальных файлов. */
-.boot{--back:#e9ebe7;--metal:#d3d6d8;--metal-2:#a9aeb2;--edge:#8d9397;position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--back);perspective:1400px;overflow:hidden;transition:opacity .34s ease-in .06s}
-[data-theme=dark] .boot{--back:#0a0e11;--metal:#4b5258;--metal-2:#2c3136;--edge:#656d74}
-.lap{width:min(92vw,640px,118vh);transition:transform .4s cubic-bezier(.6,0,.9,.4)}
-.lid{position:relative;padding:2.2%;border-radius:18px 18px 4px 4px;background:#0b0d10;box-shadow:0 0 0 2px var(--edge),0 0 90px -10px rgba(38,214,96,.5);transform-origin:50% 100%;animation:lid .5s cubic-bezier(.2,.8,.3,1) backwards}
-.screen{position:relative;display:flex;flex-direction:column;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:radial-gradient(110% 90% at 50% 42%,#0b2b16,#05150b 60%,#020a05);color:#62e88a;font:500 13px/1 ui-monospace,Menlo,Consolas,monospace}
+.boot{--back:#e9ebe7;position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--back);overflow:hidden;transition:opacity .34s ease-in .06s}
+[data-theme=dark] .boot{--back:#0a0e11}
+/* Окно терминала: плавно открывается, а в конце приближается и растворяется. */
+.win{width:min(92vw,640px,118vh);transition:transform .4s cubic-bezier(.6,0,.9,.4);animation:win .5s cubic-bezier(.23,1,.32,1) backwards}
+.screen{position:relative;display:flex;flex-direction:column;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(110% 90% at 50% 42%,#0b2b16,#05150b 60%,#020a05);color:#62e88a;font:500 13px/1 ui-monospace,Menlo,Consolas,monospace;box-shadow:0 0 0 1px rgba(98,232,138,.34),0 0 90px -10px rgba(38,214,96,.5),0 26px 60px -24px rgba(0,0,0,.6)}
 .screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.34) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 60px rgba(0,0,0,.55);pointer-events:none}
 .dots{display:flex;align-items:center;gap:7px;padding:9px 12px;background:rgba(80,230,130,.1)}
 .dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i+i{background:#febc2e}.dots i+i+i{background:#28c840}
@@ -119,16 +120,14 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
 .screen canvas{display:block;width:94%;margin:auto}
 .file{display:flex;justify-content:space-between;gap:12px;padding:0 4% 3.4%;white-space:nowrap}
 .file span{overflow:hidden;text-overflow:ellipsis}
-.deck{height:16px;margin:0 -4%;border-radius:3px 3px 14px 14px;background:linear-gradient(var(--metal),var(--metal-2));box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 22px 34px -14px rgba(0,0,0,.45)}
-.deck::before{content:"";display:block;width:17%;height:6px;margin:auto;border-radius:0 0 7px 7px;background:var(--metal-2)}
-.boot.out{opacity:0;pointer-events:none}.boot.out .lap{transform:scale(2.5)}
-@keyframes lid{from{transform:rotateX(-82deg);opacity:.3}}
-@media (prefers-reduced-motion:reduce){.lid{animation:none}.boot.out .lap{transform:none}}
+.boot.out{opacity:0;pointer-events:none}.boot.out .win{transform:scale(2.5)}
+@keyframes win{from{opacity:0;transform:translateY(14px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.win{animation:none}.boot.out .win{transform:none}}
 </style>
 </head>
 <body>
 <div id="boot" class="boot" role="progressbar" aria-label="Software Engineering" aria-valuemin="0" aria-valuemax="100">
-  <div class="lap"><div class="lid"><div class="screen"><div class="dots"><i></i><i></i><i></i><span>~/software-engineering</span></div><canvas></canvas><div class="file"><span></span><b>0%</b></div></div></div><div class="deck"></div></div>
+  <div class="win"><div class="screen"><div class="dots"><i></i><i></i><i></i><span>~/software-engineering</span></div><canvas></canvas><div class="file"><span></span><b>0%</b></div></div></div>
 </div>
 <script>
 // Заставка показывает настоящую загрузку: считает файлы сайта, которые уже пришли. Буквы собираются из точек вместе с ней.
@@ -163,7 +162,7 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
   write('BY MEHDIYEV CAVAD', 41, 1);
 
   // Что должно прийти: стили, программы и уроки. Остальное (шрифты, значки) на открытие не влияет.
-  const wait = new Set([...document.querySelectorAll('link[rel=modulepreload],link[as=fetch]')].map((l) => l.href).concat(['css/base.css', 'css/layout.css', 'css/panels.css', 'css/scenery.css', 'css/motion.css', 'css/account.css', 'js/app.js'].map((f) => new URL(f, location.href).href)));
+  const wait = new Set([...document.querySelectorAll('link[rel=modulepreload],link[as=fetch]')].map((l) => l.href).concat(['css/base.css', 'css/layout.css', 'css/panels.css', 'css/scenery.css', 'css/sections.css', 'css/motion.css', 'css/account.css', 'js/app.js'].map((f) => new URL(f, location.href).href)));
   const total = wait.size;
   const arrived = (list) => list.forEach(({ name }) => wait.delete(name) && (label.textContent = name.replace(/^.*?\/(?=(js|css|content)\/)/, '')));
   let observer = null;
@@ -264,6 +263,7 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/panels.css">
 <link rel="stylesheet" href="css/scenery.css">
+<link rel="stylesheet" href="css/sections.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/account.css">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main')?.scrollIntoView()">К содержанию</a>

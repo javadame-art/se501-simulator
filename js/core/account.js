@@ -19,7 +19,7 @@ async function call(path, { method = 'GET', body, token = session.account?.token
   if (r.ok || r.status === 409 && path.startsWith('/progress')) {
     const unlock = r.headers.get('X-Unlock');
     if (unlock !== null && session.account && session.account.unlock !== (unlock === '1')) {
-      session.update({ unlock: unlock === '1' }); // в Админке разрешили или запретили режим админа
+      session.update({ unlock: unlock === '1' }); // в Админке разрешили или запретили режим умника
       dispatchEvent(new Event('progress:merged'));
     }
     return r;

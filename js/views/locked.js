@@ -3,6 +3,7 @@ import { button, dialog, h, plural } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { gate, lessonProgress } from '../core/progress.js';
 import { go } from '../core/router.js';
+import { mayBeAdmin } from '../core/session.js';
 import { store } from '../core/store.js';
 import { sceneHue } from './scenery.js';
 import { page } from './shell.js';
@@ -20,7 +21,7 @@ function parts(lesson) {
       h('p', `Он откроется, когда все уроки выше будут пройдены на 100%. Сейчас на очереди урок ${first.number} «${first.title}».`),
       h('p', h('b', 'Осталось: '), rest.flatMap((x, i) => (i ? [' и ', x] : [x]))),
       p.skipped.length ? h('p.muted', `Пропущенные задания тоже нужно сделать: ${p.skipped.length}.`) : null,
-      h('p.muted', 'Открыть все уроки сразу можно в настройках: «Режим админа».'),
+      mayBeAdmin() ? h('p.muted', 'Открыть все уроки сразу можно в настройках: «Режим умника».') : null,
     ],
     label: `Перейти к уроку ${first.number}`,
     start: () => go('lesson', first.id, next?.id ?? 'quiz'),

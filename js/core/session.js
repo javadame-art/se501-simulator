@@ -28,5 +28,5 @@ export const session = {
   },
 };
 export const isAdmin = () => session.account?.role === 'admin';
-/** Режим админа: пока аккаунтов нет, его включает каждый, как раньше. С аккаунтами только тот, кому разрешили в Админке. */
+/** Режим умника: пока аккаунтов нет, его включает каждый, как раньше. С аккаунтами только тот, кому разрешили в Админке. */
 export const mayBeAdmin = () => !service || isAdmin() || Boolean(session.account?.unlock);

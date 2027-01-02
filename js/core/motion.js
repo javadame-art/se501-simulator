@@ -10,7 +10,7 @@ const less = matchMedia('(prefers-reduced-motion: reduce)');
 export const calm = () => less.matches;
 
 // ---------- Нажатия ----------
-const PRESS = 'button,.btn,summary,.row-link,.top-links a,.logo,label.setting,.unit-head';
+const PRESS = 'button,.btn,summary,.top-links a,.logo,label.setting,.unit-head';
 // Там, где печатают и рисуют, всё должно отвечать сразу и стоять на месте.
 const STILL = '.dio,.terminal,.keys,.editor,.term,.link,.bug-code,.node-btn,:disabled';
 const HOLD = 90; // быстрое касание пальцем длится меньше, чем видно глазу: держим нажатие хотя бы столько
@@ -45,9 +45,49 @@ export function glide(el, from) {
 }
 const CHOSEN = '[aria-pressed=true],[aria-selected=true]';
 function slideChoice(e) {
-  const group = e.target.closest?.('.seg,.tabs');
+  const group = e.target.closest?.('.seg,.tabs,.tools');
   const from = group?.querySelector(CHOSEN)?.getBoundingClientRect();
   if (from) requestAnimationFrame(() => group.isConnected && glide(group.querySelector(CHOSEN), from));
+}
+
+/** Список или окно сменились на том же месте: новое мягко проявляется. */
+export const appear = (el) => calm() || el.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 300, easing: EASE });
+
+// ---------- Раскрывающиеся разделы ----------
+const folds = new WeakMap(); // что сейчас раскрывается или сворачивается
+function stretch(box, from, to, done) {
+  box.style.overflow = 'clip';
+  const a = box.animate({ height: [`${from}px`, `${to}px`] }, { duration: 400, easing: DRAWER });
+  folds.set(box, a);
+  a.onfinish = () => {
+    folds.delete(box);
+    box.style.overflow = '';
+    done?.();
+  };
+}
+/** Раздел открывается и закрывается плавно, а не прыжком. Второе нажатие на полпути поворачивает его обратно. */
+function fold(e) {
+  const box = e.target.closest?.('summary')?.parentElement;
+  if (!box || e.defaultPrevented || calm()) return;
+  e.preventDefault();
+  const open = !box.open || 'shut' in box.dataset;
+  // В группе открыт только один раздел: прежний сворачивается одновременно с этим.
+  const others = open && box.name ? [...document.querySelectorAll('details[open]')].filter((d) => d !== box && d.name === box.name) : [];
+  const from = [box, ...others].map((d) => d.offsetHeight);
+  for (const d of [box, ...others]) folds.get(d)?.cancel();
+  if (open) {
+    delete box.dataset.shut;
+    box.open = true;
+    [box, ...others].forEach((d, i) => stretch(d, from[i], d.offsetHeight));
+    return;
+  }
+  const c = getComputedStyle(box);
+  const rim = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
+  box.dataset.shut = '';
+  stretch(box, from[0], box.firstElementChild.offsetHeight + rim, () => {
+    delete box.dataset.shut;
+    box.open = false;
+  });
 }
 
 export function startMotion() {
@@ -55,6 +95,7 @@ export function startMotion() {
   addEventListener('contextmenu', (e) => e.pointerType === 'touch' && e.target.closest?.('a[href^="#"]') && e.preventDefault());
   addEventListener('pointerdown', press, { passive: true });
   addEventListener('click', slideChoice, true);
+  addEventListener('click', fold);
 }
 
 // ---------- Уход ----------

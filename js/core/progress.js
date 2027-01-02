@@ -32,7 +32,7 @@ export function courseProgress() {
 export const nextLesson = (lesson) => course.lessons[course.lessons.indexOf(lesson) + 1] ?? null;
 
 // ---------- Какие уроки открыты ----------
-/** Следующий урок открывается, когда все уроки выше пройдены на 100%. Пройденный урок не закрывается, а в режиме админа открыты все. */
+/** Следующий урок открывается, когда все уроки выше пройдены на 100%. Пройденный урок не закрывается, а в режиме умника открыты все. */
 export function openLessons() {
   let free = true;
   return new Set(course.lessons.filter((lesson) => {

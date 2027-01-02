@@ -2,6 +2,7 @@
   "groups": [
     {
       "title": "Терминал",
+      "area": "terminal",
       "items": [
         {
           "code": "pwd",
@@ -59,6 +60,7 @@
     },
     {
       "title": "Git: настройка и начало",
+      "area": "git",
       "items": [
         {
           "code": "git config --global user.name \"Имя\"",
@@ -92,6 +94,7 @@
     },
     {
       "title": "Git: каждый день",
+      "area": "git",
       "items": [
         {
           "code": "git status",
@@ -125,6 +128,7 @@
     },
     {
       "title": "Git: исправить ошибку",
+      "area": "git",
       "items": [
         {
           "code": "git restore файл",
@@ -170,6 +174,7 @@
     },
     {
       "title": "Git: ветки",
+      "area": "git",
       "items": [
         {
           "code": "git branch",
@@ -231,6 +236,7 @@
     },
     {
       "title": "Git и GitHub",
+      "area": "git",
       "items": [
         {
           "code": "git remote add origin адрес",
@@ -292,6 +298,7 @@
     },
     {
       "title": "Сообщения коммитов",
+      "area": "git",
       "items": [
         {
           "code": "Add login form",
@@ -313,6 +320,7 @@
     },
     {
       "title": "Блок-схемы и draw.io",
+      "area": "flow",
       "items": [
         {
           "code": "Terminator",
@@ -354,6 +362,7 @@
     },
     {
       "title": "Проект C# в терминале",
+      "area": "csharp",
       "items": [
         {
           "code": "dotnet new console -o Имя",
@@ -375,6 +384,7 @@
     },
     {
       "title": "C#: основа",
+      "area": "csharp",
       "lang": "csharp",
       "items": [
         {
@@ -415,7 +425,11 @@
           "text": "Прочитать дробное число"
         },
         {
-          "code": ["// комментарий", "/* на несколько", "   строк */"],
+          "code": [
+            "// комментарий",
+            "/* на несколько",
+            "   строк */"
+          ],
           "text": "Заметка для человека"
         },
         {
@@ -426,6 +440,7 @@
     },
     {
       "title": "C#: типы",
+      "area": "csharp",
       "lang": "csharp",
       "items": [
         {
@@ -472,6 +487,7 @@
     },
     {
       "title": "C#: операторы",
+      "area": "csharp",
       "lang": "csharp",
       "items": [
         {
@@ -479,7 +495,10 @@
           "text": "Сложить, вычесть, умножить, разделить, остаток"
         },
         {
-          "code": ["7 / 2      // 3", "7.0 / 2    // 3.5"],
+          "code": [
+            "7 / 2      // 3",
+            "7.0 / 2    // 3.5"
+          ],
           "text": "Целое деление и деление с дробью"
         },
         {
@@ -506,6 +525,7 @@
     },
     {
       "title": "C#: условия",
+      "area": "csharp",
       "lang": "csharp",
       "items": [
         {
@@ -543,18 +563,35 @@
     },
     {
       "title": "C#: циклы",
+      "area": "csharp",
       "lang": "csharp",
       "items": [
         {
-          "code": ["for (int i = 1; i <= n; i++)", "{", "    …", "}"],
+          "code": [
+            "for (int i = 1; i <= n; i++)",
+            "{",
+            "    …",
+            "}"
+          ],
           "text": "Известно, сколько раз. Граница входит: `<=`"
         },
         {
-          "code": ["while (n > 0)", "{", "    n--;", "}"],
+          "code": [
+            "while (n > 0)",
+            "{",
+            "    n--;",
+            "}"
+          ],
           "text": "Пока верно условие. Меняй переменную внутри!"
         },
         {
-          "code": ["do", "{", "    …", "}", "while (x != 0);"],
+          "code": [
+            "do",
+            "{",
+            "    …",
+            "}",
+            "while (x != 0);"
+          ],
           "text": "Хотя бы один раз. В конце точка с запятой"
         },
         {
@@ -566,17 +603,32 @@
           "text": "Перейти к следующему повтору"
         },
         {
-          "code": ["int sum = 0;", "for (int i = m; i <= n; i++)", "{", "    sum += i;", "}", "Console.WriteLine(sum);"],
+          "code": [
+            "int sum = 0;",
+            "for (int i = m; i <= n; i++)",
+            "{",
+            "    sum += i;",
+            "}",
+            "Console.WriteLine(sum);"
+          ],
           "text": "Сумма чисел от m до n"
         },
         {
-          "code": ["if (m > n)", "{", "    int temp = m;", "    m = n;", "    n = temp;", "}"],
+          "code": [
+            "if (m > n)",
+            "{",
+            "    int temp = m;",
+            "    m = n;",
+            "    n = temp;",
+            "}"
+          ],
           "text": "Поменять числа местами"
         }
       ]
     },
     {
       "title": "Функции и модули",
+      "area": "csharp",
       "items": [
         {
           "code": "static int Topla(int a, int b)\n{\n    return a + b;\n}",
@@ -610,6 +662,7 @@
     },
     {
       "title": "Массивы и списки",
+      "area": "csharp",
       "items": [
         {
           "code": "int[] a = { 5, 3, 8 };\nint[] b = new int[4];",
@@ -643,6 +696,7 @@
     },
     {
       "title": "Стек, очередь, словарь",
+      "area": "csharp",
       "items": [
         {
           "code": "Stack<int> s = new Stack<int>();\ns.Push(1); s.Pop(); s.Peek();",
@@ -668,6 +722,7 @@
     },
     {
       "title": "Частые ошибки компилятора",
+      "area": "errors",
       "items": [
         {
           "code": "CS1002",

@@ -5,6 +5,7 @@ import { LANGUAGES } from '../core/i18n.js';
 import { checkUpdate, offline, onOffline } from '../core/offline.js';
 import { accountSection } from './account.js';
 import { remindersSection } from './reminders.js';
+import { icon } from '../core/icons.js';
 import { sceneArt, sceneHue } from './scenery.js';
 import { group, setting } from './setting.js';
 import { glide } from '../core/motion.js';
@@ -15,20 +16,27 @@ import { flush, store } from '../core/store.js';
 import { applyTheme } from '../core/theme.js';
 import { progressTools } from './progress-tools.js';
 
-const NAV = [['home', 'Уроки'], ['homework', 'Домашние задания'], ['trainer', 'Тренажёр'], ['exams', 'Экзамены'], ['cheatsheet', 'Шпаргалка'], ['glossary', 'Глоссарий'], ['sandbox', 'Песочница']];
+const NAV = [['home', 'Уроки', 'home'], ['homework', 'Домашние задания', 'edit'], ['trainer', 'Тренажёр', 'weights'], ['exams', 'Экзамены', 'cup'], ['cheatsheet', 'Шпаргалка', 'terminal'], ['glossary', 'Глоссарий', 'book'], ['sandbox', 'Песочница', 'castle']];
+const HUED = new Set(['homework', 'trainer', 'exams', 'cheatsheet', 'glossary', 'sandbox']);
 
 // Три полоски складываются в крестик, пока меню открыто.
 const BURGER = '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>';
 
 export function page(name, content) {
   const pill = document.querySelector('.top-links [aria-current]')?.getBoundingClientRect();
-  const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, label)));
+  const links = h('nav.top-links', { 'aria-label': 'Разделы' }, NAV.map(([id, label, sign]) => h('a', { href: href(id), 'aria-current': id === name ? 'page' : null }, h('span.mark.tone', { style: `--hue:${sceneHue(id)}` }, icon(sign, 21)), label)));
   requestAnimationFrame(() => glide(links.querySelector('[aria-current]'), pill));
   const menu = button('', { kind: 'round bare only-phone burger', title: 'Меню', 'aria-expanded': 'false', html: BURGER, onclick: () => {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
+    // Нажатие мимо меню его закрывает.
+    if (open) addEventListener('pointerdown', function away(e) {
+      if (links.contains(e.target)) return;
+      removeEventListener('pointerdown', away);
+      if (!menu.contains(e.target) && links.classList.contains('open')) menu.click();
+    });
   } });
-  return h('div.page', h('header.top', logo(name), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', HUED.has(name) ? { class: 'hued tone-in', style: `--hue:${sceneHue(name)}` } : {}, h('header.top', logo(name), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {
@@ -102,7 +110,7 @@ export function openSettings() {
     account,
     group('globe', 'Язык', language),
     group('moon', 'Тема', theme),
-    mayBeAdmin() ? group('book', 'Уроки', toggle('admin', 'Режим админа', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')) : null,
+    mayBeAdmin() ? group('book', 'Уроки', toggle('admin', 'Режим умника', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')) : null,
     remindersSection(),
     group('sound', 'Озвучка', h('div.pair', h('label', 'Голос', voiceSelect()), h('label', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),

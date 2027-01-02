@@ -100,6 +100,6 @@ export async function accounts(request, url, env) {
     return { ok: true };
   }
   const answer = path === 'GET /progress' ? await give(env, me, Number(url.searchParams.get('rev') ?? -1)) : await take(env, me, Number(url.searchParams.get('base')), await request.text());
-  answer.headers.set('X-Unlock', String(me.unlock)); // можно ли человеку включать режим админа
+  answer.headers.set('X-Unlock', String(me.unlock)); // можно ли человеку включать режим умника
   return answer;
 }

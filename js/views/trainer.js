@@ -4,14 +4,17 @@ import { course } from '../core/content.js';
 import { instantiate } from '../core/questions.js';
 import { lessonProgress } from '../core/progress.js';
 import { store } from '../core/store.js';
+import { icon } from '../core/icons.js';
 import { inline } from '../core/markdown.js';
+import { pack, sectionHero, tile, workHero } from './section.js';
 import { page } from './shell.js';
 import { pick, quizSession } from './quiz.js';
 
 export function trainerView() {
   const passed = course.lessons.filter((l) => lessonProgress(l).status !== 'none');
   const chosen = new Set((passed.length ? passed : course.lessons.slice(0, 1)).map((l) => l.id));
-  const root = h('div');
+  const root = h('div.section');
+  const count = h('small');
   const chips = h('div.chips', { role: 'group', 'aria-label': 'Темы' });
   const drawChips = () => fill(chips, course.lessons.map((l) => h('button.chip-btn', { type: 'button', 'aria-pressed': String(chosen.has(l.id)), onclick: () => {
     if (chosen.has(l.id) && chosen.size > 1) chosen.delete(l.id);
@@ -19,7 +22,7 @@ export function trainerView() {
     drawChips();
     drawModes();
   } }, `${l.number}. ${l.title}`)));
-  const modes = h('div.modes');
+  const modes = h('div.tiles.tone');
 
   const bank = () => course.questions.filter((q) => chosen.has(q.lesson));
   const templates = () => course.trainer.templates.filter((t) => chosen.has(t.lesson));
@@ -30,7 +33,7 @@ export function trainerView() {
   const due = () => Object.entries(store.terms).filter(([, t]) => t.wrong > 0 && t.box < 3).length;
 
   const run = (title, options) => {
-    fill(root, h('div.row', h('h1', title), button('К выбору режима', { icon: 'back', kind: 'quiet', onclick: menu })), quizSession({
+    fill(root, workHero(title, 'К выбору режима', menu), quizSession({
       ...options, actions: () => [button('Ещё раз', { icon: 'reset', kind: 'primary', onclick: () => run(title, { ...options, questions: options.again() }) }), button('К выбору режима', { onclick: menu })],
     }));
   };
@@ -66,24 +69,30 @@ export function trainerView() {
       } }));
       fill(box, h('p.muted', `Осталось вопросов: ${queue.length + 1}`), h('h2', { html: inline(q.q) }), h('p.muted', 'Скажи ответ вслух, как преподавателю. Потом открой и сравни.'), answer, foot);
     };
-    fill(root, h('div.row', h('h1', 'Ответь своими словами'), button('К выбору режима', { icon: 'back', kind: 'quiet', onclick: menu })), box);
+    fill(root, workHero('Ответь своими словами', 'К выбору режима', menu), box);
     next();
   };
 
   function drawModes() {
     const weakTerms = due();
-    const mode = (title, text, action, fn, disabled) => h('article.mode', h('h2', title), h('p', text), button(action, { kind: 'primary', disabled, onclick: fn }));
-    const codeTasks = course.trainer.tasks.filter((t) => chosen.has(t.lesson)).length;
-    fill(modes,
-      mode('Случайные вопросы', 'Десять вопросов по выбранным темам. Числа в задачах каждый раз новые.', 'Начать', () => run('Случайные вопросы', { questions: mix(), again: mix, repeat: true })),
-      mode('Повторение', weakTerms ? `${plural(weakTerms, 'термин', 'термина', 'терминов')}, где были ошибки. Они возвращаются чаще, пока не запомнишь.` : 'Здесь собираются термины, на которых были ошибки. Пока их нет.', 'Повторить', () => run('Повторение', { questions: review(), again: () => (weak().length ? review() : mix()), repeat: true }), !weakTerms),
-      mode('Ответь своими словами', 'Вопросы, которые преподаватель задаёт на уроке. Отвечаешь вслух, потом сверяешь с ответом.', 'Отвечать', talk, !course.trainer.oral.some((q) => chosen.has(q.lesson))),
-      mode('Мини-задачи', codeTasks ? 'Три короткие программы с автопроверкой.' : 'Задачи с кодом есть в темах начиная с урока 3. Выбери их выше.', 'Решать', () => run('Мини-задачи', { questions: tasks(), again: tasks }), !codeTasks));
+    const repeat = tile({
+      name: 'reset', title: 'Повторение', main: weakTerms > 0, onclick: () => run('Повторение', { questions: review(), again: review, repeat: true }),
+      text: `${plural(weakTerms, 'термин', 'термина', 'терминов')}, где были ошибки. Возвращаются, пока не запомнишь.`, off: weakTerms ? '' : 'Ошибок пока нет. Появятся, и мы вернём их сюда.',
+    });
+    const tiles = [
+      tile({ name: 'play', title: 'Случайные вопросы', main: !weakTerms, text: 'Десять вопросов. Числа в задачах каждый раз новые.', onclick: () => run('Случайные вопросы', { questions: mix(), again: mix, repeat: true }) }),
+      tile({ name: 'user', title: 'Ответь своими словами', text: 'Вопросы, как на уроке: отвечаешь вслух, потом сверяешь.', onclick: talk, off: course.trainer.oral.some((q) => chosen.has(q.lesson)) ? '' : 'Для выбранных тем таких вопросов ещё нет.' }),
+      tile({ name: 'code', title: 'Мини-задачи', text: 'Три короткие программы с автопроверкой.', onclick: () => run('Мини-задачи', { questions: tasks(), again: tasks }), off: course.trainer.tasks.some((t) => chosen.has(t.lesson)) ? '' : 'Задачи с кодом есть в темах начиная с урока 3.' }),
+    ];
+    // Если есть что повторить, начинаем с этого.
+    fill(modes, weakTerms ? [repeat, tiles] : [tiles[0], repeat, tiles.slice(1)]);
+    fill(count, `Выбрано ${chosen.size} из ${course.lessons.length}`);
   }
   function menu() {
     drawChips();
     drawModes();
-    fill(root, h('h1', 'Тренажёр'), h('p.lead', 'Короткие подходы лучше одного длинного: десять минут в день, и темы не забываются.'), h('h2.small-title', 'По каким темам спрашивать'), chips, modes);
+    fill(root, sectionHero('trainer', 'Тренажёр', 'Десять минут в день, и темы не забываются.'), modes,
+      pack({ mark: icon('list', 22), title: 'Темы вопросов', small: count }, h('p.muted', 'Сначала выбраны уроки, которые ты уже начал.'), chips));
   }
   menu();
   return page('trainer', root);

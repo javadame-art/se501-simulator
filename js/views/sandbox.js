@@ -2,11 +2,13 @@
 import { fill, h } from '../core/dom.js';
 import { t, tAll } from '../core/i18n.js';
 import { icon } from '../core/icons.js';
+import { appear } from '../core/motion.js';
 import { store } from '../core/store.js';
 import { World } from '../sim/world.js';
 import { CSharpPanel } from '../panels/csharp-panel.js';
 import { FlowEditor } from '../panels/flow-editor.js';
 import { Workspace } from '../panels/workspace.js';
+import { sectionHero } from './section.js';
 import { page } from './shell.js';
 
 const STARTER = `using System;
@@ -47,13 +49,14 @@ export function sandboxView() {
     flow: () => new FlowEditor({ key: 'sandbox/flow' }),
     drawio: () => computer('drawio'),
   };
-  const tabs = h('div.seg.big', { role: 'group', 'aria-label': 'Симулятор' }, [['code', 'Код C#', 'code'], ['computer', 'Терминал и GitHub', 'terminal'], ['drawio', 'draw.io', 'edit'], ['flow', 'Блок-схема с проверкой', 'flow']].map(([id, label, name]) => h('button', { type: 'button', dataset: { id }, onclick: () => show(id) }, icon(name, 18), label)));
+  const tools = h('div.tools.tone', { role: 'group', 'aria-label': 'Симулятор' }, [['code', 'Код C#', 'code'], ['computer', 'Терминал и GitHub', 'terminal'], ['drawio', 'draw.io', 'edit'], ['flow', 'Блок-схема с проверкой', 'flow']].map(([id, label, name]) => h('button', { type: 'button', dataset: { id }, onclick: () => show(id) }, h('span.mark', icon(name, 22)), h('b', label))));
   const show = (id) => {
     leaveSandbox();
     view = make[id]();
-    for (const t of tabs.children) t.setAttribute('aria-pressed', String(t.dataset.id === id));
+    for (const t of tools.children) t.setAttribute('aria-pressed', String(t.dataset.id === id));
     fill(body, view.el);
+    appear(body);
   };
   show('code');
-  return page('sandbox', [h('h1', 'Песочница'), h('p.lead', 'Все симуляторы без заданий: пробуй что угодно, сломать ничего нельзя.'), tabs, body]);
+  return page('sandbox', [sectionHero('sandbox', 'Песочница', 'Пробуй что угодно: сломать ничего нельзя.'), tools, body]);
 }

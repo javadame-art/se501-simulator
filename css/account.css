@@ -1,4 +1,4 @@
-/* Вход на экране ноутбука из заставки. Заставка та же, что и всегда: надпись поднимается, под ней появляется терминал. */
+/* Вход в окне терминала из заставки. Заставка та же, что и всегда: надпись поднимается, под ней появляется терминал. */
 .boot.ask{inset:0 0 auto;height:var(--see,100%);align-items:safe center;overflow:auto;padding:max(10px,env(safe-area-inset-top)) 0 10px}
 .ask .screen{aspect-ratio:auto;min-height:var(--was)}
 .ask .screen canvas{width:66%;margin:10px auto -2%}

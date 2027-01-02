@@ -70,4 +70,34 @@ dialog::backdrop{background:rgba(4,8,10,.66)}
 dialog>form,dialog>div{display:grid;gap:18px;padding:24px 22px}
 pre{margin:0;padding:14px;border-radius:13px;background:var(--back);font:500 15px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .toast{position:fixed;z-index:20;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(440px,90vw);padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--back)}.toast.bad{background:var(--bad)}
-@media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s cubic-bezier(.23,1,.32,1)}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
+
+/* Движение: мягкое и короткое, как в курсе. Двигаются только transform и opacity. */
+@media (prefers-reduced-motion:no-preference){
+  :root{--ease:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1)}
+  .btn,.person,.tabs button,.chips button{transition:transform .28s var(--ease),background-color .18s,color .18s,border-color .18s}
+  :is(.btn,.tabs button,.chips button):active{transform:scale(.95);transition-duration:.08s}.person:active{transform:scale(.985);transition-duration:.08s}
+  .switch::after{transition:transform .36s var(--ease)}
+  .enter>*,.gate>*{animation:rise .44s var(--ease) backwards}
+  .enter>:nth-child(2),.gate>:nth-child(2){animation-delay:45ms}.enter>:nth-child(3),.gate>:nth-child(3){animation-delay:85ms}.enter>:nth-child(4){animation-delay:120ms}.enter>:nth-child(n+5){animation-delay:150ms}
+  .enter .bars i::after{animation:stretch .8s .2s var(--ease) backwards}
+  .tabs [aria-current] svg{animation:pop .42s var(--ease)}
+  dialog[open]{animation:grow .32s var(--ease)}dialog[open]::backdrop{animation:fade .26s}
+  dialog.gone{animation:shrink .18s var(--ease) forwards}dialog.gone::backdrop{animation:vanish .2s forwards}
+  .toast{animation:toast .4s var(--ease)}.toast.gone{animation:drop .24s var(--ease) forwards}
+  @media (max-width:640px){
+    dialog{width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:24px 24px 0 0}dialog>*{padding-bottom:max(24px,env(safe-area-inset-bottom))!important}
+    dialog[open]{animation:sheet .46s var(--drawer)}dialog.gone{animation:down .28s var(--drawer) forwards}
+  }
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes stretch{from{transform:scaleX(0)}}
+@keyframes pop{from{transform:scale(.8)}}
+@keyframes grow{from{opacity:0;transform:scale(.95)}}
+@keyframes fade{from{opacity:0}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,16px)}}
+/* У ухода свои имена: одинаковое имя браузер считает той же, уже законченной анимацией. */
+@keyframes shrink{to{opacity:0;transform:scale(.96)}}
+@keyframes vanish{to{opacity:0}}
+@keyframes down{to{transform:translateY(100%)}}
+@keyframes drop{to{opacity:0;transform:translate(-50%,10px)}}

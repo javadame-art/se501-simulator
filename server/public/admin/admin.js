@@ -48,10 +48,20 @@ function toast(text, bad = false) {
   document.querySelector('.toast')?.remove();
   const el = h(`div.toast${bad ? '.bad' : ''}`, { role: 'status' }, text);
   (document.querySelector('dialog[open]') ?? document.body).append(el);
-  setTimeout(() => el.remove(), 3200);
+  setTimeout(() => leave(el, 'gone', () => el.remove()), 3000);
+}
+/** Уход с анимацией. Если движение отключено в системе, всё происходит сразу. */
+function leave(el, name, done) {
+  el.classList.add(name);
+  Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(done);
 }
 function dialog(...content) {
-  const el = h('dialog', { onclose: () => el.remove(), onmousedown: (e) => e.target === el && el.close() }, content);
+  const el = h('dialog', { onclose: () => el.remove(), oncancel: (e) => {
+    e.preventDefault();
+    el.close();
+  }, onmousedown: (e) => e.target === el && el.close() }, content);
+  const close = el.close.bind(el);
+  el.close = () => leave(el, 'gone', close);
   document.body.append(el);
   el.showModal();
   return el;
@@ -182,8 +192,9 @@ async function act(work, done) {
     return false;
   }
 }
+let drawn = ''; // какая страница на экране: появление нужно только новой, а не после каждого переключателя
 const frame = (...content) => root.replaceChildren(
-  h('main.app.page', content),
+  h('main.app.page', { className: `app page ${drawn === (drawn = location.hash || '#people') ? '' : 'enter'}` }, content),
   h('nav.tabs', { 'aria-label': 'Разделы' }, TABS.map(([id, label, name]) => h('button', { type: 'button', 'aria-current': id === tab ? 'page' : null, onclick: () => go(id) }, icon(name), label))));
 const go = (where) => {
   if (location.hash === `#${where}`) draw();
@@ -207,7 +218,7 @@ const FILTERS = { all: ['Все', () => true], today: ['Были сегодня'
 let filter = 'all';
 let query = '';
 const bars = (list) => h('span.bars', { 'aria-hidden': 'true' }, lessons.map((_, i) => h('i', { p: percent(list?.[i]) / 100 })));
-const tags = (p) => [p.role === 'admin' ? h('span.tag', 'это ты') : null, p.unlock ? h('span.tag', 'режим админа') : null, p.blocked ? h('span.tag.no', 'отключён') : null];
+const tags = (p) => [p.role === 'admin' ? h('span.tag', 'это ты') : null, p.unlock ? h('span.tag', 'режим умника') : null, p.blocked ? h('span.tag.no', 'отключён') : null];
 
 function peoplePage() {
   const { people } = data;
@@ -232,6 +243,7 @@ function peoplePage() {
       h('div.chips', { role: 'group', 'aria-label': 'Кого показать' }, Object.entries(FILTERS).map(([id, [label, test]]) => h('button', { type: 'button', 'aria-pressed': String(id === filter), onclick: () => {
         filter = id;
         draw();
+        root.querySelector('.list').classList.add('enter');
       } }, `${label} ${people.filter(test).length}`))),
       list),
     h('label.toggle', h('span', h('b', 'Регистрация открыта'), h('small', 'Если выключить, новые аккаунты создаёшь только ты.')), h('input.switch', { type: 'checkbox', role: 'switch', checked: data.open, onchange: (e) => act(() => api('open', { on: e.target.checked }), e.target.checked ? 'Регистрация открыта' : 'Регистрация закрыта') })));
@@ -299,7 +311,7 @@ function personPage(p) {
     h('dl.facts', [['Пройдено', `${percent(p.summary?.percent)}%`], ['Дней занятий', Number(p.summary?.days) || 0], ['Дней подряд', Number(p.summary?.streak) || 0], ['Устройств с напоминаниями', p.devices]].map(([name, value]) => h('div', h('dt', name), h('dd', String(value))))),
     me ? null : h('section.stack', h('h2', 'Доступ'),
       toggle('Аккаунт включён', 'Если выключить, человек не сможет заниматься. Прогресс сохранится.', !p.blocked, 'block', 'Аккаунт включён', 'Аккаунт отключён'),
-      toggle('Может включать режим админа', 'В его настройках появится переключатель, который открывает все уроки сразу.', p.unlock, 'unlock', 'Разрешено', 'Запрещено')),
+      toggle('Может включать режим умника', 'В его настройках появится переключатель, который открывает все уроки сразу.', p.unlock, 'unlock', 'Разрешено', 'Запрещено')),
     h('div.row', btn('Новый пароль', () => newPassword(p), '', 'key'), p.devices ? btn('Написать', () => {
       to = p.id;
       go('messages');
@@ -311,7 +323,7 @@ function personPage(p) {
         if (await act(() => api('change', { id: p.id, action: 'delete' }), 'Аккаунт удалён')) go('people');
       }, 'bad'), btn('Отмена', () => el.close(), 'bare'))));
     }, 'bad')));
-  api(`person?id=${p.id}`).then((x) => body.isConnected && body.replaceChildren(...story(x, p)), (e) => body.isConnected && body.replaceChildren(h('p.no', say(e))));
+  api(`person?id=${p.id}`).then((x) => body.isConnected && (body.classList.add('enter'), body.replaceChildren(...story(x, p))), (e) => body.isConnected && body.replaceChildren(h('p.no', say(e))));
 }
 
 /** Что человек прошёл, где ошибается и что пропустил. */
