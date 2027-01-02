@@ -1,5 +1,5 @@
 {
-  "version": "04280326f97683ef",
+  "version": "baf24facd0ab1e4f",
   "files": {
     "assets/fonts/geologica-cyrillic-wght-normal.woff2": ["db324662546e6df1",15520],
     "assets/fonts/geologica-latin-ext-wght-normal.woff2": ["dec5334024fccb0d",20868],
@@ -61,12 +61,12 @@
     "css/motion.css": ["ef500b871afe57ce",11798],
     "css/panels.css": ["376f05e668819a53",26812],
     "css/scenery.css": ["a87d496b8724f6da",8232],
-    "css/sections.css": ["eaf4ec5179513b11",9389],
+    "css/sections.css": ["1a3fc7409b2ed11c",9542],
     "index.html": ["a3d10195d0e2d44f",16842],
     "js/app.js": ["06881c2e80d7d466",6238],
     "js/core/account.js": ["06410c807aab09b4",8240],
     "js/core/code-check.js": ["03f3ac306f6399f6",4313],
-    "js/core/config.js": ["e662d321797fd2cc",570],
+    "js/core/config.js": ["2057ad5b494b59f2",748],
     "js/core/content.js": ["65b4cfc786393f55",5987],
     "js/core/dom.js": ["4ca1df3cf9623817",6292],
     "js/core/highlight.js": ["d293e2d5086297ae",1495],

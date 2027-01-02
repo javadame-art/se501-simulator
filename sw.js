@@ -11,20 +11,37 @@ const LINES = 6; // сколько файлов качаем одновреме�
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
+/** Сохранённая версия сайта: { version, files, name } или null. */
+const stored = async () => (await (await caches.open(META)).match(ACTIVE))?.json() ?? null;
 let known = null;
-/** Сохранённая версия сайта: { version, files, name } или null. Читаем один раз, а не на каждый файл. */
-const active = () => (known ??= caches.open(META).then((c) => c.match(ACTIVE)).then((r) => r?.json() ?? null));
+/** Версия, из которой открыта страница. Меняется только вместе со страницей: программа и оформление всегда из одной версии. */
+const active = () => (known ??= stored());
+/** Прежние версии больше не нужны: страница уже открывается из новой. */
+async function tidy() {
+  const now = await active();
+  if (now) for (const key of await caches.keys()) if (key.startsWith(FILES) && key !== now.name && key !== building) await caches.delete(key);
+}
+let building = ''; // версия, которая сейчас скачивается
 
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || !request.url.startsWith(BASE) || request.headers.has('range')) return;
   const path = request.url.slice(BASE.length).split(/[?#]/)[0] || 'index.html';
   if (path === 'files.json' || path === 'sw.js') return;
+  const opens = request.mode === 'navigate' && path === 'index.html';
+  if (opens) known = null;
   e.respondWith((async () => {
     const now = await active();
     const saved = now?.files[path] && await (await caches.open(now.name)).match(BASE + path);
-    return saved || fetch(request);
+    if (saved) return saved;
+    // Пока сайт не скачан целиком, спрашиваем сервер про каждый файл. Иначе браузер до десяти минут отдаёт старые копии и смешивает их с новыми.
+    if (request.mode === 'navigate' && !opens) return fetch(request);
+    const r = await fetch(request.url, { cache: 'no-cache' });
+    const headers = new Headers(r.headers);
+    headers.set('Cache-Control', 'no-cache'); // и сам браузер не должен брать эту копию в следующий раз без спроса
+    return new Response(r.body, { status: r.status, statusText: r.statusText, headers });
   })());
+  if (opens) e.waitUntil(tidy());
 });
 
 async function print(buffer) {
@@ -48,11 +65,12 @@ const sizeOf = (files) => Object.values(files).reduce((sum, [, bytes]) => sum + 
 /** Новая версия собирается рядом со старой и включается, только когда скачана вся. Прерванная загрузка продолжится с того же места. */
 async function update(tell) {
   const next = await (await fetch(`${BASE}files.json`, { cache: 'no-store' })).json();
-  const now = await active();
+  const now = await stored();
   const paths = Object.keys(next.files);
   const size = sizeOf(next.files);
   if (now?.version === next.version) return { state: 'ready', changed: 0, size };
   const name = FILES + next.version;
+  building = name;
   const [fresh, old] = [await caches.open(name), now && await caches.open(now.name)];
   let done = 0;
   let changed = 0;
@@ -72,8 +90,6 @@ async function update(tell) {
   }));
   const saved = { version: next.version, files: next.files, name };
   await (await caches.open(META)).put(ACTIVE, new Response(JSON.stringify(saved)));
-  known = Promise.resolve(saved);
-  for (const key of await caches.keys()) if (key.startsWith(FILES) && key !== name) await caches.delete(key);
   return { state: 'ready', changed, size, first: !now };
 }
 
@@ -85,7 +101,7 @@ self.addEventListener('message', (e) => {
   listeners.add(port);
   running ??= update((data) => listeners.forEach((p) => p.postMessage(data)))
     .catch(async () => {
-      const now = await active(); // проверить не вышло, но сохранённая версия работает
+      const now = await stored(); // проверить не вышло, но сохранённая версия работает
       return now ? { state: 'saved', size: sizeOf(now.files) } : { state: 'error' };
     })
     .then((result) => {
@@ -106,7 +122,7 @@ const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 
 /** Новый урок или обновление. Об одной версии говорим один раз, а про обычное обновление только днём. */
 async function news(plan, hour) {
   const load = async (path) => (await fetch(BASE + path, { cache: 'no-store', signal: AbortSignal.timeout(WAIT) })).json();
-  const now = await active();
+  const now = await stored();
   const meta = await caches.open(META);
   const next = await load('files.json');
   const told = await (await meta.match(TOLD))?.json();
