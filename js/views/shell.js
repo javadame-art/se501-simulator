@@ -3,8 +3,9 @@ import { course } from '../core/content.js';
 import { button, dialog, fill, h, toast } from '../core/dom.js';
 import { LANGUAGES } from '../core/i18n.js';
 import { checkUpdate, offline, onOffline } from '../core/offline.js';
+import { remindersSection } from './reminders.js';
 import { glide } from '../core/motion.js';
-import { href } from '../core/router.js';
+import { go, href } from '../core/router.js';
 import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
 import { flush, store } from '../core/store.js';
 import { applyTheme } from '../core/theme.js';
@@ -23,7 +24,7 @@ export function page(name, content) {
     const open = links.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
   } });
-  return h('div.page', h('header.top', h('a.logo', { href: href('home') }, course.title, h('small', `by ${course.author}`)), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', h('header.top', logo(name), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {
@@ -54,6 +55,12 @@ function storageBox() {
   };
   draw();
   return [box, onOffline(draw)];
+}
+
+/** Название курса: на главной обновляет приложение, с других страниц возвращает на главную. Это кнопка, а не ссылка: при долгом нажатии телефон не открывает сайт поверх приложения. */
+function logo(name) {
+  const home = name === 'home';
+  return h('button.logo', { type: 'button', title: home ? 'Обновить' : 'На главную', onclick: () => (home ? location.reload() : go('home')) }, course.title, h('small', `by ${course.author}`));
 }
 
 export function openSettings() {
@@ -89,6 +96,7 @@ export function openSettings() {
     h('section', h('h3', 'Язык'), language),
     h('section', h('h3', 'Тема'), theme),
     h('section', h('h3', 'Уроки'), toggle('admin', 'Режим админа', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')),
+    remindersSection(),
     h('section', h('h3', 'Озвучка'), h('div.row.start', h('label.stack', 'Голос', voiceSelect()), h('label.stack', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),
     h('section', h('h3', 'Терминал'), toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.')),

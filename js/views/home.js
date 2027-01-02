@@ -10,6 +10,7 @@ import { store } from '../core/store.js';
 import { shapePath } from '../panels/flow-shapes.js';
 import { lessonMenu } from './lesson.js';
 import { lockedDialog } from './locked.js';
+import { reminderOffer } from './reminders.js';
 import { lessonRing } from './ring.js';
 import { sceneHue, scenery } from './scenery.js';
 import { page } from './shell.js';
@@ -152,6 +153,6 @@ export function homeView() {
     h('h1.only-read', course.title),
     h('p.streak', { class: today ? 'on' : '' }, icon('flame', 24), h('span', count ? h('b', plural(count, 'день подряд', 'дня подряд', 'дней подряд')) : 'Начни серию дней сегодня'),
       h('span.muted', `Частей пройдено: ${parts.filter((n) => n.status === 'done').length} из ${parts.length}`)),
-    root, jump, view.el,
+    reminderOffer(), root, jump, view.el,
   ]);
 }

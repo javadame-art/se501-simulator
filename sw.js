@@ -1,3 +1,5 @@
+// Работает, даже когда приложение закрыто: хранит сайт на устройстве и показывает напоминания.
+//
 // Память устройства: сайт один раз скачивается целиком, потом открывается без интернета.
 // Список файлов лежит в files.json (его делает tools/make-files.mjs). Докачиваются только файлы, у которых изменился отпечаток.
 const BASE = new URL('./', self.location).href;
@@ -92,4 +94,73 @@ self.addEventListener('message', (e) => {
       running = null;
     });
   e.waitUntil(running);
+});
+
+// ---------- Напоминания ----------
+// Будит служба из папки server: она присылает только час. Тексты заранее сохранило приложение (js/core/reminders.js).
+const PLAN = `${BASE}plan.json`;
+const TOLD = `${BASE}told.json`; // о какой версии сайта уже сказали
+const WAIT = 5000;
+const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Новый урок или обновление. Об одной версии говорим один раз, а про обычное обновление только днём. */
+async function news(plan, hour) {
+  const load = async (path) => (await fetch(BASE + path, { cache: 'no-store', signal: AbortSignal.timeout(WAIT) })).json();
+  const now = await active();
+  const meta = await caches.open(META);
+  const next = await load('files.json');
+  const told = await (await meta.match(TOLD))?.json();
+  if (!now || next.version === now.version || told === next.version) return null;
+  const { lessons } = await load(`content/${plan.lang === 'ru' ? '' : `${plan.lang}/`}outline.json`);
+  const fresh = lessons.filter((l) => !plan.lessons.includes(l.id));
+  if (!fresh.length && hour !== 16) return null;
+  await meta.put(TOLD, new Response(JSON.stringify(next.version)));
+  return fresh.length ? { ...plan.lesson, body: fresh.map((l) => l.title).join(', ') } : plan.update;
+}
+
+/** Утром зовём продолжить, днём доделать, вечером позаниматься. Кто давно не заходил, получает приглашение вернуться. */
+function choose(plan, hour) {
+  const now = new Date();
+  const day = (back) => dayOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back));
+  const silent = (now - plan.seen) / 3600e3; // сколько часов приложение не открывали
+  if (plan.day === day(0) && hour === 20) return plan.done;
+  if (silent >= 72) return hour === 20 ? plan.evening[now.getDate() % plan.evening.length] : plan.long;
+  if (hour === 10) return silent >= 24 ? plan.away : plan.task ?? plan.next;
+  if (hour === 16) return plan.finish;
+  if (plan.day === day(1)) return plan.streak;
+  return silent >= 24 ? plan.away : plan.task ?? plan.evening[now.getDate() % plan.evening.length];
+}
+
+async function remind(hour) {
+  let note = { title: 'Время позаниматься', body: 'Открой приложение и продолжи с того же места.', url: '' };
+  let plan = null;
+  try {
+    plan = await (await (await caches.open(META)).match(PLAN))?.json();
+    if (plan) note = hour === 'test' ? plan.test : await news(plan, hour).catch(() => null) ?? choose(plan, hour);
+  } catch {
+    /* показать что-то нужно в любом случае: за молчание iPhone отключает уведомления */
+  }
+  // Один общий tag: новое напоминание заменяет старое, они не копятся.
+  await self.registration.showNotification(note.title, { body: note.body, lang: plan?.lang ?? 'ru', tag: 'study', renotify: true, icon: `${BASE}assets/icons/se501-192.png`, data: { url: note.url } });
+}
+self.addEventListener('push', (e) => {
+  let hour = 20;
+  try {
+    hour = e.data.json().hour;
+  } catch {
+    /* без данных: обычное вечернее напоминание */
+  }
+  e.waitUntil(remind(hour));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = e.notification.data?.url ?? '';
+  e.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find((w) => w.url.startsWith(BASE) && !w.url.startsWith(`${BASE}app/`));
+    if (!open) return self.clients.openWindow(BASE + url);
+    await open.focus().catch(() => {});
+    open.postMessage({ open: url });
+  })());
 });

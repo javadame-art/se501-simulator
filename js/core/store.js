@@ -107,6 +107,11 @@ export const store = {
     return { count, today };
   },
 
+  /** Последний день, когда было что-то сделано: '2026-12-27' или null. */
+  get lastDay() {
+    return [...data.days, ...Object.values(data.steps).map(dayOf)].sort().at(-1) ?? null;
+  },
+
   quiz: (lesson) => data.quiz[lesson] ?? null,
   exam: (id) => data.exams[id] ?? null,
   test: (lesson) => data.tests[lesson] ?? null,

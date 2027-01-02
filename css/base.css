@@ -81,6 +81,8 @@ small{font-size:15px;color:var(--soft)}
 .stack{display:grid;gap:14px;align-content:start}
 label.stack{gap:6px;font-weight:550}
 .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Долгое нажатие на ссылку внутри приложения не открывает ещё один сайт. */
+a[href^="#"],button{-webkit-touch-callout:none}
 /* Листается вбок: пока справа есть продолжение, у края затемнение и стрелка (js/core/sideways.js). Там, где печатают, они не мешают. */
 .sideways{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;--edge:var(--surface)}
 .sideways:has(>:is(.box,.tabs)){--edge:var(--sunken)}.sideways:has(>.shell){--edge:var(--term-bg)}

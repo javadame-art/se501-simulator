@@ -51,6 +51,8 @@ function slideChoice(e) {
 }
 
 export function startMotion() {
+  // Android при долгом нажатии на ссылку предлагает открыть её отдельно. Внутри приложения это только мешает.
+  addEventListener('contextmenu', (e) => e.pointerType === 'touch' && e.target.closest?.('a[href^="#"]') && e.preventDefault());
   addEventListener('pointerdown', press, { passive: true });
   addEventListener('click', slideChoice, true);
 }

@@ -34,7 +34,7 @@
 @media (prefers-reduced-motion:reduce){.scene{transition:none}}
 
 /* ---------- Название в верхней панели ---------- */
-.logo{display:grid;gap:4px;font-size:20px}
+.logo{display:grid;gap:4px;padding:6px 0;border:0;background:none;font-size:20px;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none}
 .logo small{font:500 14px/1 var(--text);letter-spacing:0;color:var(--soft)}
 
 /* ---------- Окно со всеми шагами урока ---------- */

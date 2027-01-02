@@ -6,6 +6,7 @@ import { setupTermPopovers } from './core/render.js';
 import { isOpen, trail } from './core/progress.js';
 import { go, route, startRouter } from './core/router.js';
 import { startOffline } from './core/offline.js';
+import { keepPlan, startReminders } from './core/reminders.js';
 import { loadAudioManifest } from './core/speech.js';
 import { keepStill } from './core/still.js';
 import { loadStore, store } from './core/store.js';
@@ -64,6 +65,7 @@ async function show(where) {
   }
   draw(where);
   shown();
+  keepPlan();
 }
 
 function draw({ name, parts }) {
@@ -110,8 +112,9 @@ async function start() {
   startRouter(show);
   addEventListener('app:refresh', () => route(true));
   startOffline();
+  startReminders();
   // Урок, который откроют следующим, готовим заранее.
   const next = trail().now?.lesson;
-  if (next) setTimeout(() => loadLessons([next]).catch(() => {}), 600);
+  if (next) setTimeout(() => loadLessons([next]).then(keepPlan).catch(() => {}), 600);
 }
 start();
