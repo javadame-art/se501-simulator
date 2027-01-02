@@ -11,8 +11,8 @@ import { shapePath } from '../panels/flow-shapes.js';
 import { lessonMenu } from './lesson.js';
 import { lockedDialog } from './locked.js';
 import { reminderOffer } from './reminders.js';
-import { lessonRing } from './ring.js';
-import { sceneHue, scenery } from './scenery.js';
+import { lessonRing, tint } from './ring.js';
+import { sceneArt, sceneHue, scenery } from './scenery.js';
 import { page } from './shell.js';
 
 // Дорожка читается как блок-схема: части урока это действия, вопросы это ромб, тест это конец.
@@ -47,20 +47,32 @@ const noteOf = ({ kind, status, p, part, result }) => {
   return part.pieces > 1 ? `часть ${part.piece} из ${part.pieces}` : plural(p.total, 'шаг', 'шага', 'шагов');
 };
 
-/** Окно части: что внутри и кнопка. Закрытых частей нет, вперёд тоже можно. */
+/** Окно части: рисунок и цвет урока, шаги дорожкой и большая кнопка. Закрытых частей нет, вперёд тоже можно. */
 function preview(node, ahead) {
-  const { lesson, kind, part, status } = node;
+  const { lesson, kind, part, status, result } = node;
   const label = status === 'done' ? 'Повторить' : status === 'started' ? 'Продолжить' : ahead ? 'Перейти сюда' : 'Начать';
-  const close = dialog({ title: nameOf(node), kind: 'tone', hue: sceneHue(lesson.id), body: h('div.node-info',
-    h('p.muted', `Урок ${lesson.number}. ${lesson.title}`),
-    kind === 'part' ? h('ul', part.steps.map((s) => h('li', { class: store.isDone(lesson.id, s.id) ? 'done' : '' }, icon(store.isDone(lesson.id, s.id) ? 'check' : 'next', 16), h('span', s.title), store.isSkipped(lesson.id, s.id) ? h('small.skipped', 'пропущено') : null)))
-      : h('p', kind === 'quiz' ? 'Вопросы по всему уроку. После каждого ответа сразу будет объяснение, а ошибки вернутся ещё раз.' : 'Отдельный тест без подсказок. Правильные ответы откроются в конце.'),
-    ahead && status === 'none' ? h('p.muted', 'Обычно сюда приходят после предыдущих частей, но можно начать и сейчас.') : null),
-  actions: [{ label, kind: 'primary big', onclick: () => {
-    close();
-    open(node);
-    return false;
-  } }] });
+  const state = (s) => (store.isDone(lesson.id, s.id) ? 'done' : store.isSkipped(lesson.id, s.id) ? 'miss' : '');
+  const next = kind === 'part' ? partStart(lesson, part) : null;
+  const close = dialog({
+    title: nameOf(node), kind: 'sheet tone', hue: sceneHue(lesson.id),
+    head: [sceneArt(lesson.id), h('div', h('small', `Урок ${lesson.number}. ${lesson.title}`), h('h2', { tabindex: '-1', autofocus: true }, nameOf(node)))],
+    body: kind === 'part' ? [
+      h('div.score', h('div.score-row', h('span', status === 'done' ? 'Всё пройдено' : `Сделано ${node.p.done} из ${node.p.total}`)),
+        h('div.bars', { 'aria-hidden': 'true' }, part.steps.map((s) => h('i', { style: 'flex:1' }, state(s) ? h('u', { class: state(s), style: 'width:100%' }) : null)))),
+      h('ol.steps', part.steps.map((s) => h('li', { class: `${state(s)} ${s === next && status !== 'done' ? 'now' : ''}` }, h('button', { type: 'button', onclick: () => {
+        close();
+        go('lesson', lesson.id, s.id);
+      } }, h('span', state(s) === 'done' ? icon('check', 16) : null), h('b', s.title), state(s) === 'miss' ? h('small', 'пропущено') : null)))),
+      ahead && status === 'none' ? h('p.muted', 'Обычно сюда приходят после предыдущих частей, но можно начать и сейчас.') : null,
+    ] : [
+      result ? h('div.score', h('div.score-row', h('span', 'Лучший результат'), h('b.pct.on', { style: tint(result.best) }, `${result.best}%`)), h('div.bars', { 'aria-hidden': 'true' }, h('i', { style: 'flex:1' }, h('u', { style: `width:${result.best}%` })))) : null,
+      h('p', kind === 'quiz' ? 'Вопросы по всему уроку. После каждого ответа сразу будет объяснение, а ошибки вернутся ещё раз.' : 'Отдельный тест без подсказок. Правильные ответы откроются в конце.'),
+    ],
+    foot: h('button.btn.primary', { type: 'button', onclick: () => {
+      close();
+      open(node);
+    } }, h('span', label), h('small', next ? next.title : kind === 'quiz' ? 'Вопросы с объяснениями' : 'Чтобы сдать, нужно 70%'), icon('next', 24)),
+  });
 }
 
 function unit(title, head, nodes, now, passedNow) {

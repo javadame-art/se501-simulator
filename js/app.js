@@ -1,4 +1,5 @@
 // Запуск приложения: загрузка уроков, адреса страниц.
+import { mustEnter, startAccount } from './core/account.js';
 import { button, fill, h } from './core/dom.js';
 import { t } from './core/i18n.js';
 import { course, lessonById, loadCourse, loadLessons, stepById } from './core/content.js';
@@ -15,6 +16,7 @@ import { applyTheme, paintTop } from './core/theme.js';
 import { homeView, leaveHome } from './views/home.js';
 import { leaveLesson, lessonQuizView, lessonView, partDoneView } from './views/lesson.js';
 import { lockedView } from './views/locked.js';
+import { askLogin } from './views/login.js';
 import { testView } from './views/test.js';
 import { homeworkView } from './views/homework.js';
 import { trainerView } from './views/trainer.js';
@@ -108,11 +110,15 @@ async function start() {
   }
   const skip = document.querySelector('.skip');
   if (skip) fill(skip, 'К содержанию');
+  if (mustEnter()) await askLogin();
   setupTermPopovers();
   startRouter(show);
   addEventListener('app:refresh', () => route(true));
+  // С другого устройства пришёл прогресс: дорожка показывает его сразу, а открытый урок не трогаем.
+  addEventListener('progress:merged', () => document.querySelector('.page-home') && !document.querySelector('dialog[open]') && route(true));
   startOffline();
   startReminders();
+  startAccount();
   // Урок, который откроют следующим, готовим заранее.
   const next = trail().now?.lesson;
   if (next) setTimeout(() => loadLessons([next]).then(keepPlan).catch(() => {}), 600);

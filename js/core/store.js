@@ -1,4 +1,6 @@
-// Прогресс и настройки. Всё лежит в localStorage этого браузера.
+// Прогресс и настройки. Всё лежит в localStorage этого браузера, а с аккаунтом ещё и в базе курса (account.js).
+import { mergeProgress, sameProgress } from './merge.js';
+
 const KEY = 'se501.progress.v1';
 
 const blank = () => ({
@@ -16,6 +18,8 @@ const blank = () => ({
   last: null, // { lesson, step }
   places: {}, // урок: шаг, на котором остановились
   days: [], // дни, когда было что-то сделано: '2026-12-27'
+  at: {}, // когда менялись код и место в уроке: по этому времени объединяется прогресс с двух устройств
+  epoch: 0, // когда прогресс сбросили или загрузили из файла
 });
 const defaults = { theme: 'auto', rate: 1, voice: 'svetlana', autoVoice: false, shell: 'bash', explain: true, lang: 'ru', admin: false };
 
@@ -50,6 +54,22 @@ function save() {
   clearTimeout(timer);
   timer = setTimeout(flush, 150);
 }
+const watchers = new Set();
+/** Прогресс изменился. Настройки сюда не входят: на каждом устройстве они свои. */
+function changed() {
+  save();
+  watchers.forEach((fn) => fn());
+}
+const mark = (name) => { data.at[name] = Date.now(); };
+/** Всё, кроме снимков учебного компьютера: они большие и восстанавливаются сами. */
+const portableBlank = () => {
+  const { worlds, ...rest } = blank();
+  return rest;
+};
+const portable = () => {
+  const { worlds, ...rest } = data;
+  return rest;
+};
 export function flush() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ data, settings }));
@@ -80,20 +100,23 @@ export const store = {
     data.steps[`${lesson}/${step}`] = Date.now();
     delete data.skipped[`${lesson}/${step}`];
     markToday();
-    save();
+    changed();
   },
   isSkipped: (lesson, step) => Boolean(data.skipped[`${lesson}/${step}`]),
   markSkipped(lesson, step) {
     data.skipped[`${lesson}/${step}`] = Date.now();
-    save();
+    changed();
   },
   get last() {
     return data.last;
   },
   setLast(lesson, step) {
+    if (data.last?.lesson === lesson && data.last.step === step && data.places[lesson] === step) return;
     data.last = { lesson, step };
     data.places[lesson] = step;
-    save();
+    mark('last:');
+    mark(`place:${lesson}`);
+    changed();
   },
   position: (lesson) => data.places[lesson] ?? null,
   /** Сколько дней подряд идут занятия. Сегодняшний день ещё не прошёл, поэтому серия не обрывается, если сегодня ничего не сделано. */
@@ -120,17 +143,18 @@ export const store = {
     const old = data[kind][id];
     data[kind][id] = { best: Math.max(old?.best ?? 0, percent), last: percent, passed: Boolean(old?.passed) || percent >= pass, attempts: [...(old?.attempts ?? []), { at: Date.now(), percent, right, total }].slice(-50) };
     markToday();
-    save();
+    changed();
   },
 
   code: (key) => data.code[own(key)] ?? null,
   saveCode(key, text) {
     data.code[own(key)] = text;
-    save();
+    mark(`code:${own(key)}`);
+    changed();
   },
   dropCode(key) {
     delete data.code[own(key)];
-    save();
+    changed();
   },
 
   world: (key) => data.worlds[own(key)] ?? null,
@@ -154,7 +178,7 @@ export const store = {
       t.due = Date.now() + pauses[t.box];
       data.terms[id] = t;
     }
-    save();
+    changed();
   },
 
   // ---------- Записи для отчёта ----------
@@ -164,25 +188,25 @@ export const store = {
     const old = data.mistakes[note.id];
     const { id, ...rest } = note;
     data.mistakes[id] = { ...rest, times: (old?.times ?? 0) + 1, fixed: false };
-    save();
+    changed();
   },
   fixMistake(id) {
     if (!data.mistakes[id]) return;
     data.mistakes[id].fixed = true;
-    save();
+    changed();
   },
   recordCommand(lesson, step, line, say) {
     const old = data.commands.find((c) => c.lesson === lesson && c.step === step && c.line === line);
     if (old) old.times++;
     else data.commands.push({ lesson, step, line, say, times: 1 });
     if (data.commands.length > 300) data.commands.shift();
-    save();
+    changed();
   },
   recordHelp(lesson, step, kind) {
     const h = (data.help[`${lesson}/${step}`] ??= { hints: 0, solution: false });
     if (kind === 'solution') h.solution = true;
     else h.hints++;
-    save();
+    changed();
   },
   get mistakes() {
     return data.mistakes;
@@ -195,21 +219,43 @@ export const store = {
   },
 
   /** Всё, что нужно для переноса на другое устройство. Снимки учебного компьютера восстановятся сами. */
-  export() {
-    const { worlds, ...rest } = data;
-    return structuredClone({ data: rest, settings });
-  },
+  export: () => structuredClone({ data: portable(), settings }),
   import(saved) {
     if (!saved?.data || typeof saved.data !== 'object') throw new Error('В файле нет сохранённого прогресса.');
-    data = { ...blank(), ...structuredClone(saved.data), worlds: {} };
+    data = { ...blank(), ...structuredClone(saved.data), worlds: {}, epoch: Date.now() };
     settings = { ...defaults, ...saved.settings };
-    save();
+    changed();
+    flush();
+  },
+  reset() {
+    data = { ...blank(), epoch: Date.now() };
+    changed();
     flush();
   },
 
-  reset() {
+  // ---------- Для аккаунта ----------
+  onChange: (fn) => watchers.add(fn),
+  progress: portable,
+  /** Добавляет прогресс с другого устройства. here: что-то изменилось здесь, there: в базе не хватает того, что есть здесь. */
+  merge(remote) {
+    const mine = portable();
+    const all = { ...blank(), ...mergeProgress(mine, remote) };
+    delete all.worlds;
+    const result = { here: !sameProgress(all, mine), there: !sameProgress(all, { ...portableBlank(), ...remote }) };
+    if (result.here) {
+      data = { ...all, worlds: all.epoch === mine.epoch ? data.worlds : {} };
+      flush();
+    }
+    return result;
+  },
+  /** Прогресс без хозяина становится прогрессом того, кто вошёл. */
+  adopt(epoch = 0) {
+    data.epoch = epoch;
+  },
+  /** После выхода на устройстве не остаётся чужого прогресса. Язык и тема остаются. */
+  clear() {
     data = blank();
-    save();
+    settings.admin = false;
     flush();
   },
 };

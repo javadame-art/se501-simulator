@@ -2,8 +2,10 @@
 // Он знает только адрес устройства для уведомлений, часовой пояс и выбранное время. Прогресс он не видит:
 // текст напоминания составляет само приложение на телефоне (sw.js).
 import { from64, join, text, to64 } from './bytes.js';
+import { Refuse, option, prepare, setOption } from './db.js';
 
-export const HOURS = [10, 16, 20];
+/** Три напоминания: утреннее, дневное и вечернее. Номер это час по умолчанию, настоящий час и выключатель задаются в Админке. */
+export const SLOTS = [10, 16, 20];
 const GROUPS = 10; // группа = минута часа, см. расписание в wrangler.jsonc
 const AT_ONCE = 45; // на бесплатном тарифе за один запуск можно отправить не больше 50 запросов
 const LIFE = 3 * 3600; // телефон был выключен: через три часа напоминание уже не нужно
@@ -67,18 +69,18 @@ export async function encrypt(message, { p, a }) {
 }
 
 /** Отправляет одно напоминание. Возвращает код ответа: 404 и 410 значат, что приложение удалили или напоминания выключили. */
-async function send(device, hour, sign) {
+async function send(device, message, sign, life = LIFE) {
   const r = await fetch(device.e, {
     method: 'POST',
     headers: {
       Authorization: await sign(new URL(device.e).origin, device.k),
       'Content-Encoding': 'aes128gcm',
       'Content-Type': 'application/octet-stream',
-      TTL: String(LIFE),
-      Topic: 'study',
+      TTL: String(life),
+      ...(message.title ? {} : { Topic: 'study' }),
       Urgency: 'normal',
     },
-    body: await encrypt(JSON.stringify({ hour }), device),
+    body: await encrypt(JSON.stringify(message), device),
   });
   await r.body?.cancel();
   return r.status;
@@ -99,7 +101,7 @@ function readDevice({ subscription, key, zone, hours } = {}) {
   } catch {
     /* незнакомый часовой пояс: остаётся Баку */
   }
-  return { e, p, a, k: key, z, h: HOURS.filter((x) => Array.isArray(hours) && hours.includes(x)) };
+  return { e, p, a, k: key, z, h: SLOTS.filter((x) => Array.isArray(hours) && hours.includes(x)) };
 }
 async function place(endpoint) {
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', text.encode(endpoint)));
@@ -107,28 +109,65 @@ async function place(endpoint) {
 }
 const hourIn = (zone, time) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', hourCycle: 'h23' }).format(time));
 
+/** { 10: { on, hour }, … } */
+export async function times(env) {
+  await prepare(env);
+  const saved = JSON.parse(await option(env, 'times') ?? '{}');
+  return Object.fromEntries(SLOTS.map((x) => [x, { on: saved[x]?.on ?? true, hour: saved[x]?.hour ?? x }]));
+}
+export async function setTimes(env, next) {
+  const good = SLOTS.every((x) => Number.isInteger(next?.[x]?.hour) && next[x].hour >= 0 && next[x].hour < 24) && new Set(SLOTS.map((x) => next[x].hour)).size === SLOTS.length;
+  if (!good) throw new Refuse(400, 'times');
+  await setOption(env, 'times', JSON.stringify(Object.fromEntries(SLOTS.map((x) => [x, { on: Boolean(next[x].on), hour: next[x].hour }]))));
+}
+
 export async function remind(env, time) {
   const minute = new Date(time).getUTCMinutes();
+  const plan = await times(env);
   const { keys: list } = await env.DEVICES.list({ prefix: `d:${minute}:` });
   const clock = new Map();
   const due = list.map(({ name, metadata: device }) => {
     if (!clock.has(device.z)) clock.set(device.z, hourIn(device.z, time));
-    return { name, device, hour: clock.get(device.z) };
-  }).filter(({ device, hour }) => device.h.includes(hour));
+    return { name, device, hour: device.h.find((x) => plan[x]?.on && plan[x].hour === clock.get(device.z)) };
+  }).filter(({ hour }) => hour);
   if (!due.length) return;
   const sign = signer(env, await keys(env));
   const result = {};
   await Promise.all(due.slice(0, AT_ONCE).map(async ({ name, device, hour }) => {
-    const status = await send(device, hour, sign).catch((e) => e.message);
+    const status = await send(device, { hour }, sign).catch((e) => e.message);
     result[status] = (result[status] ?? 0) + 1;
     if (status === 404 || status === 410) await env.DEVICES.delete(name);
   }));
   console.log(JSON.stringify({ minute, due: due.length, result }));
 }
 
+/** Все устройства с напоминаниями. */
+export async function devices(env) {
+  const found = [];
+  let cursor;
+  do {
+    const part = await env.DEVICES.list({ prefix: 'd:', cursor });
+    found.push(...part.keys);
+    cursor = part.list_complete ? null : part.cursor;
+  } while (cursor);
+  return found;
+}
+const BY = 15; // шифрование занимает время, поэтому своё сообщение уходит небольшими частями
+/** Своё сообщение из Админки всем или одному человеку. from: сколько устройств уже обработано. */
+export async function announce(env, { title, body, to, from = 0 }) {
+  const list = (await devices(env)).filter(({ metadata: d }) => !to || d.u === to);
+  const sign = signer(env, await keys(env));
+  const result = await Promise.all(list.slice(from, from + BY).map(async ({ name, metadata }) => {
+    const status = await send(metadata, { title, body }, sign, 24 * 3600).catch(() => 0);
+    if (status === 404 || status === 410) await env.DEVICES.delete(name);
+    return status >= 200 && status < 300;
+  }));
+  return { sent: result.filter(Boolean).length, next: from + BY < list.length ? from + BY : null, all: list.length };
+}
+
 /** Ответы приложению: ключ службы, включить, выключить, прислать пробное. */
-export async function reminders(method, path, body, env) {
-  if (method === 'GET') return path === '/key' ? { key: await publicKey(env) } : null;
+export async function reminders(method, path, body, env, user) {
+  if (method === 'GET') return path === '/key' ? { key: await publicKey(env) } : path === '/times' ? { times: await times(env) } : null;
   if (path === '/off') {
     if (typeof body?.endpoint !== 'string') return null;
     await env.DEVICES.delete(await place(body.endpoint));
@@ -137,9 +176,9 @@ export async function reminders(method, path, body, env) {
   const device = ['/on', '/test'].includes(path) && readDevice(body ?? {});
   if (!device) return null;
   if (path === '/on') {
-    await env.DEVICES.put(await place(device.e), '', { metadata: device });
+    await env.DEVICES.put(await place(device.e), '', { metadata: user ? { ...device, u: user } : device });
     return { ok: true };
   }
-  const status = await send(device, 'test', signer(env, await keys(env)));
+  const status = await send(device, { hour: 'test' }, signer(env, await keys(env)));
   return { ok: status < 300, status };
 }

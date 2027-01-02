@@ -66,12 +66,6 @@
 .node.done .node-label small{color:var(--ok)}
 .node.missed .node-label small{color:var(--bad)}
 .node-label .btn{margin-top:7px}
-.node-info{display:grid;gap:14px}
-.node-info ul{list-style:none;display:grid;gap:9px}
-.node-info li{display:flex;gap:10px;align-items:baseline;line-height:1.35}
-.node-info li .icon{flex:none;position:relative;top:2px;color:var(--soft)}
-.node-info li.done .icon{color:var(--ok)}
-.node-info .skipped{margin-left:auto}
 /* Закрытый урок: только название и замок, без частей. */
 .unit.shut+.unit.shut{margin-top:-14px}
 .shut .unit-head{position:static;width:100%;text-align:left;box-shadow:none;background:color-mix(in srgb,var(--surface) 62%,var(--back));color:var(--soft)}
@@ -299,16 +293,23 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
 .chip-btn[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:570}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:8px 0 14px}
 .mode{display:grid;grid-template-rows:auto 1fr;gap:12px;justify-items:start;align-content:start;padding:26px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
-.settings{display:grid;gap:26px}
-.settings section{display:grid;gap:13px;justify-items:start}
-.reminders{display:grid;gap:15px;justify-items:start;width:100%;transition:opacity .2s}
+/* Настройки: каждый раздел это плитка со значком. Переключатели стоят справа, друг под другом. */
+.settings{display:grid;gap:12px}
+.group-card{display:grid;gap:14px;justify-items:start;padding:16px 16px 18px;border-radius:20px;background:color-mix(in oklab,var(--accent) 6%,var(--sunken))}
+.group-card h3{display:flex;align-items:center;gap:11px;font-size:19px}
+.group-card h3 span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in oklab,var(--accent) 20%,var(--surface));color:var(--accent)}
+.group-card .seg{display:flex;width:100%;border-color:transparent;background:color-mix(in oklab,var(--accent) 9%,var(--sunken))}
+.group-card .seg button{flex:1 1 auto;justify-content:center;min-height:42px;padding:6px 8px}
+.group-card .seg button[aria-pressed=true]::before{background:color-mix(in oklab,var(--accent) 26%,var(--surface))}
+.pair{display:grid;grid-template-columns:3fr 2fr;gap:12px;width:100%}.pair label{display:grid;gap:7px;font-weight:570}.pair select{width:100%}
+.reminders,.storage{display:grid;gap:15px;justify-items:start;width:100%}
+.reminders{transition:opacity .2s}
 .reminders[aria-busy],.offer[aria-busy]{opacity:.55}
 /* Предложение включить напоминания: строка над дорожкой, как остальные карточки. */
 .offer{position:relative;z-index:1;display:grid;grid-template-columns:24px 1fr;gap:6px 14px;max-width:520px;margin:18px auto 4px;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 .offer>.icon{color:var(--accent);margin-top:1px}.offer p{margin-top:4px;color:var(--soft);font-size:16px;line-height:1.45}.offer .row{grid-column:2;margin-top:8px}
-.storage{display:grid;gap:13px;justify-items:start;width:100%}
-.setting{display:grid;grid-template-columns:48px 1fr;gap:14px;cursor:pointer}
-.setting small{display:block}
+.setting{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:16px;width:100%;cursor:pointer}
+.setting b{line-height:1.35}.setting small{display:block;margin-top:2px;line-height:1.45}
 .drop{display:grid;gap:8px;padding:20px;border:2px dashed var(--line-strong);border-radius:16px}
 .drop span{color:var(--soft);font-size:16px}
 #app h1+.lead{margin-top:-10px}

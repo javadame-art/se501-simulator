@@ -1,0 +1,8 @@
+/admin/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src https://javadame-art.github.io; img-src 'self' https://javadame-art.github.io; manifest-src 'self'; connect-src 'self' https://javadame-art.github.io; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache

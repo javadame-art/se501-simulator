@@ -3,10 +3,14 @@ import { course } from '../core/content.js';
 import { button, dialog, fill, h, toast } from '../core/dom.js';
 import { LANGUAGES } from '../core/i18n.js';
 import { checkUpdate, offline, onOffline } from '../core/offline.js';
+import { accountSection } from './account.js';
 import { remindersSection } from './reminders.js';
+import { sceneArt, sceneHue } from './scenery.js';
+import { group, setting } from './setting.js';
 import { glide } from '../core/motion.js';
 import { go, href } from '../core/router.js';
 import { bestVoice, hasAudio, onVoices, recordedVoices, speaker, speechSupported } from '../core/speech.js';
+import { mayBeAdmin } from '../core/session.js';
 import { flush, store } from '../core/store.js';
 import { applyTheme } from '../core/theme.js';
 import { progressTools } from './progress-tools.js';
@@ -66,7 +70,7 @@ function logo(name) {
 export function openSettings() {
   const { settings } = store;
   const { admin } = settings;
-  const toggle = (key, label, note) => h('label.setting', h('input.switch', { type: 'checkbox', role: 'switch', checked: settings[key], onchange: (e) => store.set(key, e.target.checked) }), h('span', h('b', label), note ? h('small', note) : null));
+  const toggle = (key, label, note) => setting(label, note, settings[key], (on) => store.set(key, on));
   const theme = h('div.seg', { role: 'group', 'aria-label': 'Тема' }, [['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(settings.theme === id), onclick: (e) => {
     store.set('theme', id);
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(applyTheme);
@@ -87,20 +91,23 @@ export function openSettings() {
   describeVoice();
   const off = onVoices(describeVoice);
   const [storage, offStorage] = storageBox();
-  dialog({ title: 'Настройки', onclose: () => {
+  const [account, offAccount] = accountSection();
+  dialog({ title: 'Настройки', kind: 'sheet tone settings-sheet', hue: sceneHue('settings'), head: [sceneArt('settings'), h('div', h('h2', { tabindex: '-1', autofocus: true }, 'Настройки'), h('small', course.title))], onclose: () => {
     off();
     offStorage();
+    offAccount();
     // Список уроков меняется сразу, как закрыли настройки.
     if (settings.admin !== admin && document.querySelector('.page-home,.page-homework,.page-locked')) dispatchEvent(new Event('app:refresh'));
   }, body: h('div.settings',
-    h('section', h('h3', 'Язык'), language),
-    h('section', h('h3', 'Тема'), theme),
-    h('section', h('h3', 'Уроки'), toggle('admin', 'Режим админа', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')),
+    account,
+    group('globe', 'Язык', language),
+    group('moon', 'Тема', theme),
+    mayBeAdmin() ? group('book', 'Уроки', toggle('admin', 'Режим админа', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')) : null,
     remindersSection(),
-    h('section', h('h3', 'Озвучка'), h('div.row.start', h('label.stack', 'Голос', voiceSelect()), h('label.stack', 'Скорость', rateSelect())), info,
+    group('sound', 'Озвучка', h('div.pair', h('label', 'Голос', voiceSelect()), h('label', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),
-    h('section', h('h3', 'Терминал'), toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.')),
-    offline.state === 'off' ? null : h('section', h('h3', 'Память устройства'), storage),
-    h('section', h('h3', 'Прогресс'), progressTools())) });
+    group('terminal', 'Терминал', toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.')),
+    offline.state === 'off' ? null : group('phone', 'Память устройства', storage),
+    group('chart', 'Прогресс', progressTools())) });
 }
 export { toast };

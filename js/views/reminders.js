@@ -1,7 +1,8 @@
 // Напоминания на экране: раздел в настройках и предложение на главной.
 import { button, fill, h, toast } from '../core/dom.js';
 import { icon } from '../core/icons.js';
-import { TIMES, offerLater, remindHours, remindOff, remindOn, remindState, remindTest, shouldOffer } from '../core/reminders.js';
+import { loadTimes, offerLater, remindHours, remindOff, remindOn, remindState, remindTest, remindTimes, shouldOffer } from '../core/reminders.js';
+import { group, setting } from './setting.js';
 
 const LOST = 'Не получилось: нет связи. Попробуй ещё раз.';
 const BLOCKED = 'Уведомления запрещены. Открой настройки телефона или браузера, найди Software Engineering и разреши уведомления.';
@@ -35,16 +36,16 @@ export function remindersSection() {
     if (state === 'install') return fill(box, h('p', 'На iPhone напоминания приходят только в приложение с экрана «Домой».'), h('a', { href: 'app/' }, 'Как поставить приложение'));
     if (state === 'denied') return fill(box, h('p', BLOCKED));
     if (state === 'off') {
-      return fill(box, h('p', 'Каждый день в 10:00, 16:00 и 20:00: продолжить урок, доделать тест, позаниматься. Ещё скажем, когда появится новый урок или обновление.'),
+      return fill(box, h('p', 'Каждый день: продолжить урок, доделать тест, позаниматься. Ещё скажем, когда появится новый урок или обновление.'),
         button('Включить напоминания', { icon: 'bell', kind: 'primary', onclick: () => run(box, () => turnOn()).then(draw) }));
     }
     const hours = remindHours();
     const change = (hour, on) => {
-      const next = TIMES.map((x) => x.hour).filter((x) => (x === hour ? on : hours.includes(x)));
+      const next = [10, 16, 20].filter((x) => (x === hour ? on : hours.includes(x)));
       run(box, () => (next.length ? remindOn(next) : remindOff())).then(draw);
     };
     return fill(box,
-      TIMES.map(({ hour, label, note }) => h('label.setting', h('input.switch', { type: 'checkbox', role: 'switch', checked: hours.includes(hour), onchange: (e) => change(hour, e.target.checked) }), h('span', h('b', label), h('small', note)))),
+      remindTimes().map(({ hour, at, note }) => setting(at < 12 ? `Утром, в ${at}:00` : at < 18 ? `Днём, в ${at}:00` : `Вечером, в ${at}:00`, note, hours.includes(hour), (on) => change(hour, on))),
       h('div.row.start',
         button('Прислать пробное', { icon: 'bell', kind: 'glass small', onclick: () => run(box, async () => {
           await remindTest();
@@ -53,7 +54,8 @@ export function remindersSection() {
         button('Выключить', { kind: 'quiet small', onclick: () => run(box, remindOff).then(draw) })));
   };
   draw();
-  return h('section', h('h3', 'Напоминания'), box);
+  loadTimes().then((fresh) => fresh && box.isConnected && draw(), () => {});
+  return group('bell', 'Напоминания', box);
 }
 
 /** Предложение на главной. Показывается один раз. */
@@ -63,7 +65,7 @@ export function reminderOffer() {
     offerLater();
     box.remove();
   };
-  const box = h('aside.offer', icon('bell', 24), h('div', h('b', 'Напоминать о занятиях?'), h('p', 'Три раза в день: продолжить урок, доделать тест, позаниматься. Время можно выбрать в настройках.')),
+  const box = h('aside.offer', icon('bell', 24), h('div', h('b', 'Напоминать о занятиях?'), h('p', 'Каждый день: продолжить урок, доделать тест, позаниматься. Лишние можно выключить в настройках.')),
     h('div.row.start',
       button('Включить', { kind: 'primary small', onclick: () => run(box, () => turnOn()).then((ok) => {
         if (ok === null) return;

@@ -84,7 +84,8 @@ export function dialog({ title, head, foot, kind = '', hue, body, actions = [], 
     closed = true;
   });
   add(el, [
-    h('header', head ?? h('h2', title), button('', { icon: 'close', kind: 'quiet round', title: 'Закрыть', onclick: close })),
+    // Внимание сразу на заголовке, а не на крестике: вокруг него телефон рисовал синий круг.
+    h('header', head ?? h('h2', { tabindex: '-1', autofocus: true }, title), button('', { icon: 'close', kind: 'quiet round', title: 'Закрыть', onclick: close })),
     h('div.dialog-body', body),
     foot ? h('footer', foot) : actions.length ? h('footer', actions.map((a) => button(a.label, { kind: a.kind, onclick: () => (a.onclick?.() === false ? null : close()) }))) : null,
   ]);

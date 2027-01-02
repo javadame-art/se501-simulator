@@ -451,3 +451,42 @@ test('Код в тексте: одна команда или один путь �
   assert.equal(inline('`../photos/sea.jpg`'), '<code class="w">../photos/sea.jpg</code>');
   assert.equal(inline('`git clone https://github.com/student/homework.git`'), '<code>git clone https://github.com/student/homework.git</code>');
 });
+
+// ---------- Прогресс с двух устройств ----------
+const { mergeProgress, sameProgress } = await import('../js/core/merge.js');
+const score = (best, at, passed = best >= 70) => ({ best, last: best, passed, attempts: [{ at, percent: best, right: 1, total: 2 }] });
+const phone = {
+  steps: { 'git/a': 10, 'git/b': 20 }, skipped: { 'git/c': 5 }, quiz: { git: score(40, 1) }, tests: {}, exams: {}, code: { 'x/1': 'старый', 'x/2': 'только здесь' }, places: { git: 'b' }, last: { lesson: 'git', step: 'b' },
+  terms: { commit: { box: 2, right: 3, wrong: 1, due: 9 } }, mistakes: { q1: { times: 2, fixed: false } }, commands: [{ lesson: 'git', step: 'a', line: 'gti', times: 1 }], help: { 'git/a': { hints: 2, solution: false } }, days: ['2027-01-01'], at: { 'code:x/1': 1, 'last:': 5, 'place:git': 5 }, epoch: 0,
+};
+const mac = {
+  steps: { 'git/a': 30, 'git/c': 40 }, skipped: {}, quiz: { git: score(90, 2) }, tests: { git: score(80, 3) }, exams: {}, code: { 'x/1': 'новый' }, places: { git: 'c' }, last: { lesson: 'git', step: 'c' },
+  terms: { commit: { box: 0, right: 1, wrong: 1, due: 3 } }, mistakes: { q1: { times: 2, fixed: true } }, commands: [{ lesson: 'git', step: 'a', line: 'gti', times: 4 }], help: { 'git/a': { hints: 0, solution: true } }, days: ['2027-01-02'], at: { 'code:x/1': 7, 'last:': 9, 'place:git': 9 }, epoch: 0,
+};
+test('Прогресс с двух устройств: ничего не пропадает', () => {
+  const all = mergeProgress(phone, mac);
+  assert.deepEqual(all.steps, { 'git/a': 10, 'git/b': 20, 'git/c': 40 });
+  assert.deepEqual(all.skipped, {}); // пропущенное на телефоне сделано на компьютере
+  assert.equal(all.quiz.git.best, 90);
+  assert.equal(all.quiz.git.passed, true);
+  assert.equal(all.quiz.git.attempts.length, 2);
+  assert.deepEqual(all.code, { 'x/1': 'новый', 'x/2': 'только здесь' });
+  assert.deepEqual(all.last, { lesson: 'git', step: 'c' });
+  assert.equal(all.terms.commit.right, 3);
+  assert.equal(all.mistakes.q1.fixed, true);
+  assert.deepEqual(all.commands.map((c) => c.times), [4]);
+  assert.deepEqual(all.help['git/a'], { hints: 2, solution: true });
+  assert.deepEqual(all.days, ['2027-01-01', '2027-01-02']);
+});
+test('Прогресс с двух устройств: порядок не важен, повтор ничего не меняет', () => {
+  const all = mergeProgress(phone, mac);
+  assert.ok(sameProgress(all, mergeProgress(mac, phone)));
+  assert.ok(sameProgress(all, mergeProgress(all, phone)));
+  assert.ok(sameProgress(all, mergeProgress(mac, all)));
+  assert.ok(!sameProgress(all, phone));
+});
+test('Прогресс с двух устройств: сброшенное не возвращается', () => {
+  const clean = { steps: {}, epoch: 100 };
+  assert.deepEqual(mergeProgress(phone, clean).steps, {});
+  assert.deepEqual(mergeProgress(clean, phone).steps, {});
+});

@@ -1,5 +1,6 @@
 // Что считать пройденным. Все страницы берут статусы отсюда, чтобы цифры везде совпадали.
 import { course, partsOf } from './content.js';
+import { mayBeAdmin } from './session.js';
 import { store } from './store.js';
 
 export const STATUS = { done: 'пройден', started: 'начат', none: 'не пройден' };
@@ -36,7 +37,7 @@ export function openLessons() {
   let free = true;
   return new Set(course.lessons.filter((lesson) => {
     const { done } = lessonProgress(lesson);
-    const open = free || done || store.settings.admin;
+    const open = free || done || (store.settings.admin && mayBeAdmin());
     free &&= done;
     return open;
   }));

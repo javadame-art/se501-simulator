@@ -97,7 +97,7 @@ self.addEventListener('message', (e) => {
 });
 
 // ---------- Напоминания ----------
-// Будит служба из папки server: она присылает только час. Тексты заранее сохранило приложение (js/core/reminders.js).
+// Будит служба из папки server: она присылает только номер напоминания (10, 16 или 20). Тексты заранее сохранило приложение (js/core/reminders.js).
 const PLAN = `${BASE}plan.json`;
 const TOLD = `${BASE}told.json`; // о какой версии сайта уже сказали
 const WAIT = 5000;
@@ -141,16 +141,19 @@ async function remind(hour) {
     /* показать что-то нужно в любом случае: за молчание iPhone отключает уведомления */
   }
   // Один общий tag: новое напоминание заменяет старое, они не копятся.
-  await self.registration.showNotification(note.title, { body: note.body, lang: plan?.lang ?? 'ru', tag: 'study', renotify: true, icon: `${BASE}assets/icons/se501-192.png`, data: { url: note.url } });
+  await self.registration.showNotification(note.title, { body: note.body, lang: plan?.lang ?? 'ru', tag: 'study', renotify: true, icon: `${BASE}assets/icons/app-192.png`, data: { url: note.url } });
 }
 self.addEventListener('push', (e) => {
-  let hour = 20;
+  let data = { hour: 20 };
   try {
-    hour = e.data.json().hour;
+    data = e.data.json();
   } catch {
     /* без данных: обычное вечернее напоминание */
   }
-  e.waitUntil(remind(hour));
+  // Сообщение из Админки показываем как есть. Оно не заменяет напоминание и не заменяется им.
+  e.waitUntil(data.title
+    ? self.registration.showNotification(data.title, { body: data.body, tag: `message-${Date.now()}`, icon: `${BASE}assets/icons/app-192.png`, data: { url: '#home' } })
+    : remind(data.hour));
 });
 
 self.addEventListener('notificationclick', (e) => {

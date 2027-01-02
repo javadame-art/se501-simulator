@@ -1,19 +1,34 @@
 // Напоминания: включение на этом устройстве и тексты. Закрытое приложение три раза в день будит служба из папки server,
 // а что показать, решает sw.js: он берёт готовые тексты, которые приложение заранее сохранило в keepPlan().
-import { REMINDERS } from './config.js';
+import { service } from './config.js';
 import { course, partsOf } from './content.js';
 import { plural } from './dom.js';
 import { lang, t } from './i18n.js';
 import { offline } from './offline.js';
 import { partProgress, trail } from './progress.js';
 import { href } from './router.js';
+import { session } from './session.js';
 import { store } from './store.js';
 
-export const TIMES = [
-  { hour: 10, label: 'Утром, в 10:00', note: 'Продолжить урок.' },
-  { hour: 16, label: 'Днём, в 16:00', note: 'Доделать тест или повторить ошибки. Здесь же скажем про обновление.' },
-  { hour: 20, label: 'Вечером, в 20:00', note: 'Время позаниматься.' },
-];
+const HOURS = 'se501.reminders.times';
+/** Часы задаются в Админке. hour это постоянный номер напоминания, at настоящий час. */
+const planned = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(HOURS) ?? '{}');
+  } catch {
+    return {};
+  }
+})();
+const NOTES = { 10: 'Продолжить урок.', 16: 'Доделать тест или повторить ошибки. Здесь же скажем про обновление.', 20: 'Время позаниматься.' };
+export const remindTimes = () => [10, 16, 20].map((hour) => ({ hour, at: planned[hour]?.hour ?? hour, on: planned[hour]?.on ?? true, note: NOTES[hour] })).filter((x) => x.on).sort((a, b) => a.at - b.at);
+/** Узнаёт часы у службы. Возвращает true, если они изменились. */
+export async function loadTimes() {
+  const before = JSON.stringify(planned);
+  const { times } = await ask('/times');
+  Object.assign(planned, times);
+  localStorage.setItem(HOURS, JSON.stringify(planned));
+  return JSON.stringify(planned) !== before;
+}
 
 // ---------- Тексты ----------
 const note = (title, body, url) => ({ title: t(title), body: t(body), url });
@@ -107,14 +122,12 @@ const saved = () => {
 };
 const save = (data) => localStorage.setItem(KEY, JSON.stringify(data));
 
-const local = /^(localhost|127\.)/.test(location.hostname);
-const server = (local && new URLSearchParams(location.search).get('push')) || REMINDERS;
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 /** none: здесь нельзя, install: сначала поставить на экран «Домой», denied: запрещены в телефоне, off, on. */
 export function remindState() {
-  if (!server || offline.state === 'off') return 'none';
+  if (!service || offline.state === 'off') return 'none';
   if (!('PushManager' in window) || !('Notification' in window)) return apple && !standalone() ? 'install' : 'none';
   if (Notification.permission === 'denied') return 'denied';
   return saved()?.hours?.length && Notification.permission === 'granted' ? 'on' : 'off';
@@ -122,7 +135,8 @@ export function remindState() {
 export const remindHours = () => saved()?.hours ?? [];
 
 async function ask(path, body) {
-  const r = await fetch(server + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const token = session.account?.token; // с аккаунтом из Админки можно написать именно этому человеку
+  const r = await fetch(service + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) } : {});
   const data = await r.json();
   if (!r.ok || data.ok === false) throw new Error(`Служба напоминаний ответила ${data.status ?? r.status}`);
   return data;
@@ -143,17 +157,18 @@ async function subscribe() {
 async function register(hours) {
   const { subscription, key } = await subscribe();
   await ask('/on', { subscription, key, zone: zone(), hours });
-  save({ key, hours, endpoint: subscription.endpoint, zone: zone(), at: Date.now() });
+  save({ key, hours, endpoint: subscription.endpoint, zone: zone(), who: session.account?.login, at: Date.now() });
   keepPlan();
 }
 
 /** Вызывать сразу по нажатию: иначе iPhone не покажет вопрос про уведомления. */
-export async function remindOn(hours = TIMES.map((x) => x.hour)) {
+export async function remindOn(hours = [10, 16, 20]) {
   if (await Notification.requestPermission() !== 'granted') return false;
   await register(hours);
   return true;
 }
 export async function remindOff() {
+  if (!saved()) return; // здесь напоминания не включали
   const { pushManager } = await navigator.serviceWorker.ready;
   const subscription = await pushManager.getSubscription();
   localStorage.removeItem(KEY);
@@ -177,7 +192,7 @@ export async function startReminders() {
   try {
     const was = saved();
     const now = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
-    if (now?.endpoint !== was.endpoint || was.zone !== zone() || Date.now() - was.at > WEEK) await register(was.hours);
+    if (now?.endpoint !== was.endpoint || was.zone !== zone() || was.who !== session.account?.login || Date.now() - was.at > WEEK) await register(was.hours);
   } catch {
     /* нет связи: попробуем при следующем запуске */
   }

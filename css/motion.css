@@ -48,6 +48,11 @@ details[open]>:not(summary){animation:unfold .32s var(--ease)}
 .steps li:nth-child(2){animation-delay:30ms}.steps li:nth-child(3){animation-delay:55ms}.steps li:nth-child(4){animation-delay:78ms}.steps li:nth-child(5){animation-delay:98ms}.steps li:nth-child(n+6){animation-delay:115ms}
 .bars u{transform-origin:0 50%;animation:stretch .7s .16s var(--ease) backwards}
 @keyframes stretch{from{transform:scaleX(0)}}
+/* Плитки настроек и рисунок в шапке появляются следом за окном. */
+.sheet>header .art{animation:art .7s .1s var(--ease) backwards}
+@keyframes art{from{opacity:0;transform:translate(26px,-10px) rotate(6deg)}}
+.group-card{animation:rise .36s var(--ease) backwards}
+.group-card:nth-child(1){animation-delay:60ms}.group-card:nth-child(2){animation-delay:95ms}.group-card:nth-child(3){animation-delay:130ms}.group-card:nth-child(n+4){animation-delay:160ms}
 @media (max-width:640px){
   .dialog.sheet[open]{animation:sheet .46s var(--ease-drawer)}
   /* Ручка: шторку можно смахнуть вниз. */

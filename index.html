@@ -8,8 +8,8 @@
 <meta name="author" content="Mehdiyev Cavad">
 <meta name="theme-color" content="#e9ebe7">
 <meta name="apple-mobile-web-app-title" content="Software Engineering">
-<link rel="icon" href="assets/icons/tab-64.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/se501-180.png">
+<link rel="icon" href="assets/icons/app-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/app-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -28,6 +28,7 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 </script>
 <!-- Список программ делает npm run files: браузер загружает их все сразу, а не по цепочке. -->
 <!-- modules -->
+<link rel="modulepreload" href="js/core/account.js">
 <link rel="modulepreload" href="js/core/code-check.js">
 <link rel="modulepreload" href="js/core/config.js">
 <link rel="modulepreload" href="js/core/content.js">
@@ -36,6 +37,7 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <link rel="modulepreload" href="js/core/i18n.js">
 <link rel="modulepreload" href="js/core/icons.js">
 <link rel="modulepreload" href="js/core/markdown.js">
+<link rel="modulepreload" href="js/core/merge.js">
 <link rel="modulepreload" href="js/core/motion.js">
 <link rel="modulepreload" href="js/core/offline.js">
 <link rel="modulepreload" href="js/core/progress.js">
@@ -44,6 +46,7 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <link rel="modulepreload" href="js/core/render.js">
 <link rel="modulepreload" href="js/core/report.js">
 <link rel="modulepreload" href="js/core/router.js">
+<link rel="modulepreload" href="js/core/session.js">
 <link rel="modulepreload" href="js/core/sideways.js">
 <link rel="modulepreload" href="js/core/speech.js">
 <link rel="modulepreload" href="js/core/still.js">
@@ -81,6 +84,7 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <link rel="modulepreload" href="js/sim/practice-world.js">
 <link rel="modulepreload" href="js/sim/shell.js">
 <link rel="modulepreload" href="js/sim/world.js">
+<link rel="modulepreload" href="js/views/account.js">
 <link rel="modulepreload" href="js/views/cheatsheet.js">
 <link rel="modulepreload" href="js/views/exams.js">
 <link rel="modulepreload" href="js/views/glossary.js">
@@ -88,12 +92,14 @@ for (const f of saved.lang && saved.lang !== 'ru' ? ['outline', 'pronunciation',
 <link rel="modulepreload" href="js/views/homework.js">
 <link rel="modulepreload" href="js/views/lesson.js">
 <link rel="modulepreload" href="js/views/locked.js">
+<link rel="modulepreload" href="js/views/login.js">
 <link rel="modulepreload" href="js/views/progress-tools.js">
 <link rel="modulepreload" href="js/views/quiz.js">
 <link rel="modulepreload" href="js/views/reminders.js">
 <link rel="modulepreload" href="js/views/ring.js">
 <link rel="modulepreload" href="js/views/sandbox.js">
 <link rel="modulepreload" href="js/views/scenery.js">
+<link rel="modulepreload" href="js/views/setting.js">
 <link rel="modulepreload" href="js/views/shell.js">
 <link rel="modulepreload" href="js/views/test.js">
 <link rel="modulepreload" href="js/views/trainer.js">
@@ -127,6 +133,7 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
 <script>
 // Заставка показывает настоящую загрузку: считает файлы сайта, которые уже пришли. Буквы собираются из точек вместе с ней.
 // Когда первая страница готова, приложение вызывает bootDone(), и заставка уходит.
+// Если нужен вход, приложение вызывает bootHold(): загрузка доходит до конца, и на этом же экране появляется вход (js/views/login.js).
 (() => {
   const FONT = { S: 'fgge11u', O: 'ehhhhhe', F: 'vgguggg', T: 'v444444', W: 'hhhllrh', A: 'ehhvhhh', R: 'uhhukih', E: 'vgguggv', N: 'hpljhhh', G: 'ehgnhhe', I: 'v44444v', B: 'uhhuhhu', Y: 'hha4444', M: 'hrllhhh', H: 'hhhvhhh', D: 'uhhhhhu', V: 'hhhhha4', C: 'ehggghe' };
   const COLS = 71;
@@ -156,7 +163,7 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
   write('BY MEHDIYEV CAVAD', 41, 1);
 
   // Что должно прийти: стили, программы и уроки. Остальное (шрифты, значки) на открытие не влияет.
-  const wait = new Set([...document.querySelectorAll('link[rel=modulepreload],link[as=fetch]')].map((l) => l.href).concat(['css/base.css', 'css/layout.css', 'css/panels.css', 'css/scenery.css', 'css/motion.css', 'js/app.js'].map((f) => new URL(f, location.href).href)));
+  const wait = new Set([...document.querySelectorAll('link[rel=modulepreload],link[as=fetch]')].map((l) => l.href).concat(['css/base.css', 'css/layout.css', 'css/panels.css', 'css/scenery.css', 'css/motion.css', 'css/account.css', 'js/app.js'].map((f) => new URL(f, location.href).href)));
   const total = wait.size;
   const arrived = (list) => list.forEach(({ name }) => wait.delete(name) && (label.textContent = name.replace(/^.*?\/(?=(js|css|content)\/)/, '')));
   let observer = null;
@@ -171,7 +178,10 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
   let end = 0;
   let drawn = 0;
   const pace = first ? 750 : 260; // быстрее полоску не разглядеть
+  let hold = null; // заставка ждёт, пока человек войдёт
+  let bar = 1; // яркость полоски загрузки: во время входа она гаснет
   const size = () => {
+    canvas.style.width = '';
     const unit = Math.max(1, Math.floor(canvas.clientWidth * devicePixelRatio / COLS / 2));
     canvas.width = unit * 2 * COLS;
     canvas.height = unit * 2 * ROWS;
@@ -209,14 +219,16 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
     }
     const lit = Math.round(shown * BLOCKS);
     const from = COLS - BLOCKS * 2.5;
+    pen.globalAlpha = bar;
     for (let i = 0; i < BLOCKS; i++) {
       pen.fillStyle = i < lit ? color(from + i * 5, 60, 56) : 'rgba(90,235,140,.13)';
       pen.fillRect((from + i * 5) * unit, 60 * unit, 4 * unit, 6 * unit);
     }
+    pen.globalAlpha = 1;
   }
 
   function frame(now) {
-    const real = ready ? 1 : Math.min(0.97, 1 - wait.size / total);
+    const real = ready || hold ? 1 : Math.min(0.97, 1 - wait.size / total);
     shown = Math.min(real, shown + Math.min(now - at, 50) / pace);
     at = now;
     // 25 кадров в секунду: рывки как у старого компьютера, а телефону остаются силы на загрузку.
@@ -228,6 +240,12 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
     percent.textContent = `${n}%`;
     root.setAttribute('aria-valuenow', n);
     if (shown < 1) return requestAnimationFrame(frame);
+    if (hold && !ready) {
+      hold.full?.(root);
+      hold.full = null;
+      bar = Math.max(0, bar - 0.06);
+      return requestAnimationFrame(frame);
+    }
     end ||= now + (first && !calm ? 420 : 60);
     if (now < end) return requestAnimationFrame(frame);
     observer?.disconnect();
@@ -238,6 +256,7 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
   }
   requestAnimationFrame(frame);
   addEventListener('resize', () => root.isConnected && (unit = size()));
+  window.bootHold = () => new Promise((full) => { hold = { full }; });
   window.bootDone = () => { ready = true; };
 })();
 </script>
@@ -246,6 +265,7 @@ body{background:#e9ebe7}:where([data-theme=dark]) body{background:#0a0e11}
 <link rel="stylesheet" href="css/panels.css">
 <link rel="stylesheet" href="css/scenery.css">
 <link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/account.css">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main')?.scrollIntoView()">К содержанию</a>
 <div id="app"></div>
 <noscript><style>.boot{display:none}</style>Для работы курса нужен включённый JavaScript.</noscript>
