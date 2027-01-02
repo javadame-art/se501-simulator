@@ -1,5 +1,5 @@
 {
-  // Служба напоминаний на Cloudflare. Как подключить, написано в README.md.
+  // Служба курса на Cloudflare: напоминания и аккаунты. Как подключить, написано в README.md.
   "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
   "name": "software-engineering-reminders",
   "main": "worker.js",
@@ -7,9 +7,10 @@
   "workers_dev": true,
   // Первые десять минут каждого часа. Устройства поделены на десять групп, по одной в минуту.
   "triggers": { "crons": ["0-9 * * * *"] },
-  // Список устройств. Без id: Cloudflare создаёт хранилище сам при первом запуске.
+  // Устройства для напоминаний и база с аккаунтами. Без id: Cloudflare создаёт их сам при первом запуске.
   "kv_namespaces": [{ "binding": "DEVICES" }],
-  // Только с этого адреса можно включить напоминания.
+  "d1_databases": [{ "binding": "DB" }],
+  // Только с этого адреса можно обращаться к службе.
   "vars": { "SITE": "https://javadame-art.github.io" },
   "observability": { "enabled": true }
 }
