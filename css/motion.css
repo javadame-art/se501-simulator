@@ -25,6 +25,8 @@
 .node-btn[data-push] svg:first-child{transition-duration:.06s}
 .node .node-btn[data-push] svg:first-child{filter:drop-shadow(0 1px 0 var(--key-side))}
 .switch::after{transition:transform .38s var(--spring)}
+.to-settings.alert::after{animation:badge .5s .5s var(--spring) backwards}
+@keyframes badge{from{opacity:0;transform:scale(.4)}}
 /* Три полоски меню складываются в крестик. */
 .burger path{transform-origin:12px 12px;transition:transform .32s var(--ease),opacity .16s}
 .burger[aria-expanded=true] path:nth-child(1){transform:translateY(5px) rotate(45deg)}

@@ -10,6 +10,7 @@ import { store } from '../core/store.js';
 import { partOf, partsOf } from '../core/content.js';
 import { gate, isOpen, lessonProgress, nextLesson, partProgress, partStart, progressText } from '../core/progress.js';
 import { mountPractice } from '../panels/practice.js';
+import { settingsButton } from './reminders.js';
 import { openSettings, rateSelect, voiceSelect } from './shell.js';
 import { pick, quizSession } from './quiz.js';
 import { lessonRing, tint } from './ring.js';
@@ -38,7 +39,7 @@ function frame(lesson, position, content, nav) {
     button('Уроки', { icon: 'back', kind: 'flat leave', title: 'Выйти к списку уроков', onclick: () => exit(lesson) }),
     lessonRing(lesson, { title: 'Меню урока', onclick: () => lessonMenu(lesson, position) }),
     h('div.lesson-name', h('strong', lesson.title), h('span', part ? `Шаг ${now} из ${total}` : 'Проверь себя')),
-    h('div.top-actions', button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings })),
+    h('div.top-actions', settingsButton(openSettings)),
     h('div.track', { role: 'progressbar', 'aria-label': 'Прогресс части', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': now }, part ? part.steps.map((s) => h('i', { class: stateOf(lesson, s, lesson.steps[position]) })) : h('i.now')));
   const at = part ? position : lesson.steps.length;
   const way = lastPlace.lesson === lesson.id ? Math.sign(at - lastPlace.at) : 0;

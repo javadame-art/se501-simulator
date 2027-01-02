@@ -93,7 +93,7 @@ export function makePlan() {
     done: note('На сегодня план выполнен', 'Если есть время, повтори слабые темы в тренажёре.', href('trainer')),
     lesson: note('Появился новый урок', '', href('home')),
     update: note('Сайт обновился', 'Открой и посмотри, что нового.', href('home')),
-    test: note('Напоминания работают', 'Вот так они будут выглядеть.', href('home')),
+    test: note('Уведомления работают', 'Вот так они будут выглядеть.', href('home')),
   };
 }
 
@@ -198,7 +198,10 @@ export async function startReminders() {
   }
 }
 
-const LATER = 'se501.reminders.later';
-/** Предложение на главной: один раз, только в приложении с экрана «Домой» и когда занятия уже начались. */
-export const shouldOffer = () => remindState() === 'off' && standalone() && Boolean(store.lastDay) && !localStorage.getItem(LATER);
-export const offerLater = () => localStorage.setItem(LATER, '1');
+/** Здесь уведомления возможны, но не включены. */
+export const remindMissing = () => ['off', 'denied'].includes(remindState());
+
+const ASKED = 'se501.reminders.later';
+/** Вопрос при входе: один раз на устройстве. */
+export const mayAsk = () => remindState() === 'off' && !localStorage.getItem(ASKED);
+export const askedOnce = () => localStorage.setItem(ASKED, '1');

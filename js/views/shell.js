@@ -4,7 +4,7 @@ import { button, dialog, fill, h, toast } from '../core/dom.js';
 import { LANGUAGES } from '../core/i18n.js';
 import { checkUpdate, offline, onOffline } from '../core/offline.js';
 import { accountSection } from './account.js';
-import { remindersSection } from './reminders.js';
+import { remindersSection, settingsButton } from './reminders.js';
 import { icon } from '../core/icons.js';
 import { sceneArt, sceneHue } from './scenery.js';
 import { group, setting } from './setting.js';
@@ -37,7 +37,7 @@ export function page(name, content, hue = HUED.has(name) ? sceneHue(name) : null
       if (!menu.contains(e.target) && links.classList.contains('open')) menu.click();
     });
   } });
-  return h('div.page', hue === null ? {} : { class: 'hued tone-in', style: `--hue:${hue}` }, h('header.top', logo(name), links, h('div.top-actions', menu, button('', { icon: 'gear', kind: 'round bare', title: 'Настройки', onclick: openSettings }))), h('main.content', { id: 'main', class: `page-${name}` }, content));
+  return h('div.page', hue === null ? {} : { class: 'hued tone-in', style: `--hue:${hue}` }, h('header.top', logo(name), links, h('div.top-actions', menu, settingsButton(openSettings))), h('main.content', { id: 'main', class: `page-${name}` }, content));
 }
 
 export function voiceSelect(onchange) {
@@ -101,6 +101,7 @@ export function openSettings() {
   const off = onVoices(describeVoice);
   const [storage, offStorage] = storageBox();
   const [account, offAccount] = accountSection();
+  const [reminders, first] = remindersSection();
   dialog({ title: 'Настройки', kind: 'sheet tone settings-sheet', hue: sceneHue('settings'), head: [sceneArt('settings'), h('div', h('h2', { tabindex: '-1', autofocus: true }, 'Настройки'), h('small', course.title))], onclose: () => {
     off();
     offStorage();
@@ -108,11 +109,12 @@ export function openSettings() {
     // Список уроков меняется сразу, как закрыли настройки.
     if (settings.admin !== admin && document.querySelector('.page-home,.page-homework,.page-locked')) dispatchEvent(new Event('app:refresh'));
   }, body: h('div.settings',
+    first ? reminders : null,
     account,
     group('globe', 'Язык', language),
     group('moon', 'Тема', theme),
     mayBeAdmin() ? group('book', 'Уроки', toggle('admin', 'Режим умника', 'Все уроки открыты сразу. Если выключить, следующий урок откроется, когда пройдёшь все уроки выше на 100%.')) : null,
-    remindersSection(),
+    first ? null : reminders,
     group('sound', 'Озвучка', h('div.pair', h('label', 'Голос', voiceSelect()), h('label', 'Скорость', rateSelect())), info,
       toggle('autoVoice', 'Озвучивать каждый шаг сразу', 'Голос включится сам при переходе по кнопке «Далее».')),
     group('terminal', 'Терминал', toggle('explain', 'Пояснения на русском под выводом команд', 'Настоящий терминал отвечает только по-английски. Когда освоишься, попробуй выключить.')),

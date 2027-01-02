@@ -16,6 +16,7 @@ import { applyTheme, paintTop } from './core/theme.js';
 import { homeView, leaveHome } from './views/home.js';
 import { leaveLesson, lessonQuizView, lessonView, partDoneView } from './views/lesson.js';
 import { lockedView } from './views/locked.js';
+import { askReminders } from './views/reminders.js';
 import { askLogin } from './views/login.js';
 import { testView } from './views/test.js';
 import { homeworkView } from './views/homework.js';
@@ -119,6 +120,7 @@ async function start() {
   startOffline();
   startReminders();
   startAccount();
+  askReminders();
   // Урок, который откроют следующим, готовим заранее.
   const next = trail().now?.lesson;
   if (next) setTimeout(() => loadLessons([next]).then(keepPlan).catch(() => {}), 600);

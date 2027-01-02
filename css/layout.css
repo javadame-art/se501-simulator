@@ -276,10 +276,11 @@ details summary{cursor:pointer;font-weight:570;padding:4px 0}
 .pair{display:grid;grid-template-columns:3fr 2fr;gap:12px;width:100%}.pair label{display:grid;gap:7px;font-weight:570}.pair select{width:100%}
 .reminders,.storage{display:grid;gap:15px;justify-items:start;width:100%}
 .reminders{transition:opacity .2s}
-.reminders[aria-busy],.offer[aria-busy]{opacity:.55}
-/* Предложение включить напоминания: строка над дорожкой, как остальные карточки. */
-.offer{position:relative;z-index:1;display:grid;grid-template-columns:24px 1fr;gap:6px 14px;max-width:520px;margin:18px auto 4px;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
-.offer>.icon{color:var(--accent);margin-top:1px}.offer p{margin-top:4px;color:var(--soft);font-size:16px;line-height:1.45}.offer .row{grid-column:2;margin-top:8px}
+.reminders[aria-busy]{opacity:.55}
+/* Красная единица: уведомления выключены. Стоит на кнопке настроек и у раздела внутри. */
+.to-settings{position:relative}
+.to-settings.alert::after,.group-card.alert h3::after{content:"1";display:grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:#e5343d;color:#fff;font:700 13px/1 var(--text)}
+.to-settings.alert::after{position:absolute;top:1px;right:0;box-shadow:0 0 0 2px var(--chrome,var(--bg))}
 .setting{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:16px;width:100%;cursor:pointer}
 .setting b{line-height:1.35}.setting small{display:block;margin-top:2px;line-height:1.45}
 .drop{display:grid;gap:8px;padding:20px;border:2px dashed var(--line-strong);border-radius:16px}

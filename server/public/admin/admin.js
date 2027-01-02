@@ -399,7 +399,7 @@ function messagesPage() {
   }
   frame(
     h('div', h('h1', 'Уведомления'), h('p.soft', data.devices ? `Напоминания включили на ${plural(data.devices, 'устройстве', 'устройствах', 'устройствах')}.` : 'Пока никто не включил напоминания.')),
-    h('section.stack', h('h2', 'Каждый день'), h('ul.list', Object.entries(SLOTS).map(([slot, [name, note]]) => h('li.slot', h('span', h('b', name), h('br'), h('small', note)), hour(slot, data.times[slot].hour), h('input.switch', { type: 'checkbox', role: 'switch', 'aria-label': name, checked: data.times[slot].on, onchange: (e) => save(slot, { on: e.target.checked }) })))), h('small', 'Час по времени телефона. Текст приложение подбирает само по прогрессу. Человек может выключить любое напоминание у себя.')),
+    h('section.stack', h('h2', 'Каждый день'), h('ul.list', Object.entries(SLOTS).map(([slot, [name, note]]) => h('li.slot', h('span', h('b', name), h('br'), h('small', note)), hour(slot, data.times[slot].hour), h('input.switch', { type: 'checkbox', role: 'switch', 'aria-label': name, checked: data.times[slot].on, onchange: (e) => save(slot, { on: e.target.checked }) })))), h('small', 'Час по времени телефона. Текст приложение подбирает само по прогрессу. Человек включает уведомления один раз, выключить их может в настройках телефона.')),
     h('section.stack', h('h2', 'Своё сообщение'),
       h('label.label', 'Кому', h('select.field', { onchange: (e) => {
         to = Number(e.target.value);
